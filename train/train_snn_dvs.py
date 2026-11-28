@@ -65,7 +65,17 @@ POOL = 4           # --pool: spatial pooling kernel (4 -> 32x32, 8 -> 16x16)
 N_IN, N_HID, N_OUT = 2 * (128 // POOL) ** 2, 64, 11
 MERGED = False     # --merged: collapse the two polarities into one channel
 RANDOM_WINDOW = False  # --random-window: random 1 s training crop from raw events
-NMAX = 84          # for N >= NMAX, beta^N * 32768 rounds to 0 -> any 16-bit V becomes 0
+V_BITS = 16                              # --v-bits: membrane accumulator width
+V_MAX = (1 << (V_BITS - 1)) - 1           # 32767 at 16 bits
+V_MIN = -(1 << (V_BITS - 1))              # -32768 at 16 bits
+
+
+def _nmax(beta):
+    """First Q15 decay exponent that rounds to zero at the current V width."""
+    return math.ceil(math.log(0.5 / (V_MAX + 1)) / math.log(beta))
+
+
+NMAX = _nmax(BETA)                       # 84 at 16 bits
 BETA_POW = [0] + [min(32767, round(BETA ** n * 32768))
                   for n in range(1, NMAX)]  # Q15, index 0 unused
 # --beta-mix: fraction of hidden-1 neurons on a slower membrane (15/16 = 84 ms
@@ -73,7 +83,7 @@ BETA_POW = [0] + [min(32767, round(BETA ** n * 32768))
 BETA_MIX = 0.0
 BETA_SLOW_NUM, BETA_SLOW_DEN = 15, 16
 BETA_SLOW = BETA_SLOW_NUM / BETA_SLOW_DEN
-NMAX_SLOW = 176    # for N >= NMAX_SLOW (15/16) the Q15 table entry rounds to 0
+NMAX_SLOW = _nmax(BETA_SLOW) + 4         # 176 at 16 bits
 BETA_POW_SLOW = [0] + [min(32767, round(BETA_SLOW ** n * 32768))
                        for n in range(1, NMAX_SLOW)]
 # --hidden2: neurons of a second spiking hidden LIF layer (0 = off)
@@ -809,7 +819,7 @@ def mulsRN(v, b):
 
 
 def sat16(v):
-    return v.clamp(-32768, 32767)
+    return v.clamp(V_MIN, V_MAX)
 
 
 def decay(v, n):
@@ -860,7 +870,7 @@ def layer(v, i_int, th):
     raw = v + i_int
     peak = int(raw.abs().max())
     STATS["max_v"] = max(STATS["max_v"], peak)
-    STATS["saturations"] += int(((raw > 32767) | (raw < -32768)).sum())
+    STATS["saturations"] += int(((raw > V_MAX) | (raw < V_MIN)).sum())
     v = sat16(raw)
     s = (v > th).long()
     return v - s * th, s, peak
@@ -1048,7 +1058,8 @@ def eval_integer(p, loader, n_eval):
     print(f"integer event-driven accuracy : {ok_event / done:.4f}")
     print(f"identical spike counts        : {agree / done:.4f} of samples")
     print(f"steps processed (event mode)  : {awake_steps / max(total_steps, 1):.3f} of all steps")
-    print(f"largest |V| seen (limit 32767): {peak_v}  (headroom x{32767 / max(peak_v, 1):.1f})")
+    print(f"largest |V| seen (limit {V_MAX}): {peak_v}  "
+          f"(headroom x{V_MAX / max(peak_v, 1):.1f})")
     if HIDDEN2 > 0:
         print(f"peak |V| layer1 / layer2 / out : {peak_l1} / {peak_l2} / {peak_l3}  "
               f"(total {peak_v})")
@@ -1058,10 +1069,10 @@ def eval_integer(p, loader, n_eval):
     print(f"avg active inputs / used step : {proc_active / max(awake_steps, 1):.1f} of {N_IN}")
     print(f"STATS                         : {STATS}")
     max_v = max(peak_v, STATS["max_v"])
-    safe = max_v <= 32767 and STATS["saturations"] == 0
-    cmp = "<=" if max_v <= 32767 else ">"
+    safe = max_v <= V_MAX and STATS["saturations"] == 0
+    cmp = "<=" if max_v <= V_MAX else ">"
     print(f"{'hardware safe':<30}: {'PASS' if safe else 'FAIL'}  "
-          f"(max_v {max_v} {cmp} 32767, saturations {STATS['saturations']})")
+          f"(max_v {max_v} {cmp} {V_MAX}, saturations {STATS['saturations']})")
 
 
 # ---------------------------------------------------------------- export
@@ -1187,6 +1198,9 @@ if __name__ == "__main__":
                     help="fraction of hidden-layer-1 neurons on the slow membrane "
                          "beta 15/16 (0 = off); interleaved, even indices slow, "
                          "the rest keep beta 7/8")
+    ap.add_argument("--v-bits", type=int, choices=(16, 20), default=16,
+                    help="membrane accumulator width in bits; 16 keeps the shipped "
+                         "hardware semantics, 20 models the HWPE guard-bit range")
     ap.add_argument("--hidden2", type=int, default=0,
                     help="neurons in a second spiking hidden LIF layer between "
                          "hidden-1 and the output (0 = off, dense arch only)")
@@ -1236,9 +1250,16 @@ if __name__ == "__main__":
             ap.error("--hidden2 must be a multiple of 4 (4 neurons per hardware loop)")
     BETA_MIX = args.beta_mix
     HIDDEN2 = args.hidden2
+    V_BITS = args.v_bits
+    V_MAX = (1 << (V_BITS - 1)) - 1
+    V_MIN = -(1 << (V_BITS - 1))
     BETA = args.beta_num / args.beta_den
+    NMAX = _nmax(BETA)
+    NMAX_SLOW = _nmax(BETA_SLOW) + 4
     BETA_POW = [0] + [min(32767, round(BETA ** n * 32768))
                       for n in range(1, NMAX)]
+    BETA_POW_SLOW = [0] + [min(32767, round(BETA_SLOW ** n * 32768))
+                           for n in range(1, NMAX_SLOW)]
     FRAC_CAP = args.frac_cap
     DROPOUT = args.dropout
     assert args.hidden % 4 == 0, "--hidden must be a multiple of 4 (hardware handles 4 neurons per loop)"
