@@ -23,3 +23,8 @@ The shipped model is a dense h96 LIF network trained with quantisation-aware
 training, int8 weights and a subject-disjoint DVS Gesture test set. The long
 term hardware target is PULPissimo, while current validation is core level
 simulation with a modified CV32E40P and a custom HWPE neuron engine.
+
+experiment_history.md records what was tried on N-MNIST and on the local DVS
+setup, what worked, what failed, the measured improvements and the lessons that
+carry forward. It is a narrative record and does not contain raw local result
+files.
