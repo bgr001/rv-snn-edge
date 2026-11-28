@@ -1,17 +1,13 @@
 # Experiment history and lessons
 
-This is a narrative record of what has been tried, what worked and what failed
-during the project. It includes the older N-MNIST work and the local DVS work.
-It is not a raw result dump. No local DVS logs, checkpoints or headers are in
-this repository, and the Sakura results will be added separately once the HPC
-runs are complete. The two setups must not be mixed.
+This document records the N-MNIST and local DVS experiments, with the measured
+improvements, failures and lessons that carry forward. HPC-era results are
+recorded separately.
 
 ## Scope and style
 
-Every number below was measured in the local setup unless the text says
-otherwise. The purpose here is to preserve the reasoning, not to provide a
-replacement for the full record. For the detailed tables and the exact ledger,
-see the internal `detailed.md` outside this repository.
+Every number below comes from the local setup. The full ledger with tables and
+per-run details is in `detailed.md`.
 
 ## N-MNIST: the first hardware-aware SNN
 

@@ -1,10 +1,8 @@
 # Related work and competitor landscape
 
-This lists the strongest papers and repositories reviewed during the project,
-limited to the ones worth comparing against. For each it states what they have
-over us and what we can learn or do. The document is a working note for the
-graduation project, not a polished paper section. Nothing here is new research
-by us, and every claim comes from material actually read during this project.
+This document lists the strongest related papers and repositories and compares
+their methods and evidence with ours. For each it states what they have over us
+and what directions remain available.
 
 ## Event-camera SNN training
 

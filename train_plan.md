@@ -1,11 +1,8 @@
 # Training plan
 
-This plan covers the next training work on the university HPC. It is based on
-the state of the project before the competitor review, so it uses only our own
-records, our own pre-committed bars and the experiments already written in the
-project notebook. Local results remain the reference for what was tested before,
-but no local result files will be pushed to this repository. Sakura results will
-live in their own namespace, and the two setups will not be mixed.
+This plan covers the HPC-era training work. It uses the project's own records,
+the pre-committed bars and the experiments already defined in the project
+notebook. Local and HPC results are kept separate.
 
 ## State at the start
 
@@ -130,7 +127,7 @@ as a screened negative and continue.
 | Core simulation with the shipped h96 model | All vectors in the hardware drop are h64 N-MNIST, and the runtime event index is 34 by 34 shaped | Write a DVS exporter from our golden model, fix the event index to 32 by 32, regenerate the h96 component tests |
 | Real chip or board run | The drop is a Verilator test system with no PULPissimo boot flow, UART driver, timer definition or live DVS input path | Obtain the platform scaffold for the chip side, integrate it, then run a host functional check |
 | int32 membrane in RTL | The HWPE has 20 bit state with four guard bits but clamps to int16 at firing; widening needs an RTL change | Change the RTL clamps, mirror the semantics in the golden model, verify the state layout and rerun the gate |
-| Synthesis, area, power and timing | Sakura has no Vivado environment and the modified RTL lives outside this repository | Run synthesis in the toolchain used for the chip RTL and record the numbers separately from accuracy |
+| Synthesis, area, power and timing | Sakura has no Vivado environment and the modified RTL is in hw/custom_isa and hw/hwpe | Run synthesis in the toolchain used for the chip RTL and record the numbers separately from accuracy |
 | conv-128 | State memory alone is 369 kB at int16, more than the whole scratchpad | Do not schedule it unless the architecture changes to streaming, which is a separate project |
 | PULPissimo integration | Current validation is core level simulation, not the SoC | Treat it as long-term work after the firmware prerequisites are done |
 

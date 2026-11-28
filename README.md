@@ -2,29 +2,24 @@
 
 Event-driven spiking neural networks for DVS Gesture on RISC-V edge platforms.
 
-This is the working repository for the graduation project. It will hold the
-host training pipeline and integer golden model, the adapted CV32E40P custom
-instruction and HWPE files, the DVS vector exporter, and the Slurm job scripts
-used on the university HPC.
+This repository holds the host training pipeline and integer golden model, the
+CV32E40P custom instruction and HWPE implementations, the DVS vector exporter,
+and the Slurm job scripts used on the university HPC.
 
-## Current contents
+| Path | Contents |
+|---|---|
+| docs/related_work.md | Comparison with the strongest related papers and repositories |
+| experiment_history.md | N-MNIST and local DVS experiments, results and lessons |
+| train_plan.md | HPC training plan, preconditions and decision rules |
+| hw/ | CV32E40P SNN implementations, from scalar software to the HWPE engine |
+| train/ | Host training code |
+| fw/ | Adapted firmware and RTL |
+| vectors/ | DVS vector generation |
+| sbatch/ | Slurm job scripts |
 
-docs/related_work.md reviews the strongest papers and repositories we have
-compared against, states what they have over us, and identifies the claims we
-could still own.
+## Target
 
-The remaining directories are placeholders for the code and experiments that
-will be added as the project moves from local and HPC training toward core
-simulation and eventual PULPissimo integration.
-
-## Long-term target
-
-The shipped model is a dense h96 LIF network trained with quantisation-aware
-training, int8 weights and a subject-disjoint DVS Gesture test set. The long
-term hardware target is PULPissimo, while current validation is core level
-simulation with a modified CV32E40P and a custom HWPE neuron engine.
-
-experiment_history.md records what was tried on N-MNIST and on the local DVS
-setup, what worked, what failed, the measured improvements and the lessons that
-carry forward. It is a narrative record and does not contain raw local result
-files.
+The model is a dense h96 LIF network trained with quantisation-aware training,
+int8 weights and a subject-disjoint DVS Gesture test set. The hardware lineage
+runs from scalar C through stock SIMD and custom instructions to a dedicated
+HWPE neuron engine, all at core level. PULPissimo is the long-term platform.

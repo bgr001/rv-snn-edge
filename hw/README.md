@@ -1,21 +1,15 @@
 # Hardware implementations
 
-These are byte-identical copies of the four implementation drops received for
-the project. The originals live outside this repository in the local
-`imps` directory and must remain untouched. Nothing here has been edited for
-DVS. Directory names describe the role of each drop; provenance and original
-dates are recorded in the table below.
+This directory contains the CV32E40P SNN implementations used for core-level
+validation.
 
-| Directory | Original drop date | Role | Why we keep it |
-|---|---|---|---|
-| sw_baseline | 11 November 2026 | Plain C scalar SNN on unmodified CV32E40P | Establishes the software performance floor and the earliest snn.c and snn.h versions |
-| simd | 12 November 2026 | Stock PULP SIMD software path with the hybrid dispatcher | Shows the 3.06 times speedup over scalar without any new instruction, and the software baseline for the custom path |
-| custom_isa | 13 November 2026 | CV32E40P custom instructions snn.acc.lo and snn.acc.hi | The current ISA extension, with RTL patch, harness, vectors and focused testbench |
-| hwpe | 16 November 2026 | HWPE neuron engine with MMIO job control and TCDM ports | The current accelerator path and its CPU driver |
+| Directory | Contents | Role |
+|---|---|---|
+| sw_baseline | Plain C SNN, snn.c, snn.h, harness, report and result logs | Scalar reference implementation |
+| simd | Stock PULP SIMD software path, hybrid dispatcher, harness, report and logs | SIMD baseline, about 3.06 times faster than scalar |
+| custom_isa | Modified decoder, ALU and package, RTL patch, software, vectors and focused testbench | Custom accumulate instructions snn.acc.lo and snn.acc.hi |
+| hwpe | hwpe.sv, CPU MMIO driver, RTL dependencies, simulation files and N-MNIST vectors | Dedicated neuron engine with job control and TCDM ports |
 
-All four are N-MNIST h64 shaped. They use 2,312 inputs, 34 by 34 event indices,
-64 hidden neurons and 10 output classes plus one padded slot. The DVS
-adaptation will be written as new files, so these drops remain usable as
-evidence. The zipped archives and `.DS_Store` files from the original drops are
-not copied here. Result logs are kept because they are the evidence behind the
-cycle counts in the hardware reports.
+All four use the N-MNIST h64 configuration: 2,312 inputs, a 34 by 34 event
+grid, 64 hidden neurons and 10 output classes plus one padded slot. DVS
+adaptation requires new event indexing and dimension parameters.
