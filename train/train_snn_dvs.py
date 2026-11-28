@@ -91,6 +91,7 @@ HIDDEN2 = 0
 FRAC_CAP = 0   # --frac-cap: cap per-layer weight frac bits (0 = uncapped)
 DROPOUT = 0.0  # --dropout: dropout on hidden spikes (0 = off, exact baseline path)
 RESET_ZERO = False  # --reset-mode zero: no leak and reset fired neurons to zero
+VCONSTRAINT = 0.0  # --v-constraint: cap on per-neuron positive W1 sum (0 = off)
 ARCH = "dense"  # --arch: dense (default, unchanged path) or conv
 CONV_OUT = 16   # --conv-out: conv channels (layer 1 output channels)
 CONV_KERNEL = 5  # --conv-kernel: conv kernel size (valid, no padding)
@@ -803,6 +804,13 @@ def train(net, train_dl, test_dl, epochs, dev, val_dl=None,
             opt.zero_grad()
             loss.backward()
             opt.step()
+            if VCONSTRAINT > 0.0:
+                with torch.no_grad():
+                    wq, f = net.fc1.int_weights()
+                    pos = wq.clamp(min=0).sum(dim=1)
+                    scale = torch.clamp(VCONSTRAINT / pos.clamp(min=1), max=1.0)
+                    wproj = torch.where(wq > 0, wq * scale[:, None], wq)
+                    net.fc1.weight.copy_(wproj / (2 ** f))
         if cos_sched is not None:
             cos_sched.step()
         if val_dl is not None:
@@ -1211,6 +1219,9 @@ if __name__ == "__main__":
                     help="fraction of hidden-layer-1 neurons on the slow membrane "
                          "beta 15/16 (0 = off); interleaved, even indices slow, "
                          "the rest keep beta 7/8")
+    ap.add_argument("--v-constraint", type=float, default=0.0,
+                    help="cap per-hidden-neuron positive W1 weight sum during QAT "
+                         "(0 = off); bounds integrated excitation for the voltage gate")
     ap.add_argument("--reset-mode", choices=("sub", "zero"), default="sub",
                     help="sub keeps beta 7/8 and reset by subtraction; zero removes "
                          "leak and resets fired neurons to zero")
@@ -1253,6 +1264,8 @@ if __name__ == "__main__":
         ap.error("beta = --beta-num/--beta-den must satisfy 0 < N/D < 1")
     if not (0.0 <= args.beta_mix <= 1.0):
         ap.error("--beta-mix must be within [0, 1]")
+    if args.v_constraint < 0.0:
+        ap.error("--v-constraint must be >= 0")
     if not (0.0 <= args.time_reverse <= 1.0):
         ap.error("--time-reverse must be within [0, 1]")
     if not (0.0 <= args.hflip <= 1.0):
@@ -1265,6 +1278,9 @@ if __name__ == "__main__":
         if args.hidden2 % 4 != 0:
             ap.error("--hidden2 must be a multiple of 4 (4 neurons per hardware loop)")
     BETA_MIX = args.beta_mix
+    VCONSTRAINT = args.v_constraint
+    if VCONSTRAINT > 0.0:
+        print(f"voltage constraint: positive W1 row sum <= {VCONSTRAINT}", flush=True)
     RESET_ZERO = args.reset_mode == "zero"
     if RESET_ZERO:
         print("reset mode: no leak, reset to zero", flush=True)
