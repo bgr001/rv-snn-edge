@@ -740,12 +740,12 @@ class SymmetryAugment(Dataset):
         x, y = self.base[i]
         y = int(y)
         if self.time_reverse > 0.0 and self.rng.random() < self.time_reverse:
-            x = x.flip(0)
+            x = np.flip(x, axis=0).copy()
             if x.shape[1] == 2:
-                x = x.flip(1)
+                x = np.flip(x, axis=1).copy()
             y = TIME_REVERSE_LABELS.get(y, y)
         if self.hflip > 0.0 and self.rng.random() < self.hflip:
-            x = x.flip(3)
+            x = np.flip(x, axis=3).copy()
             y = HFLIP_LABELS.get(y, y)
         return x, y
 
