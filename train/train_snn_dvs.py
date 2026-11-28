@@ -90,6 +90,7 @@ BETA_POW_SLOW = [0] + [min(32767, round(BETA_SLOW ** n * 32768))
 HIDDEN2 = 0
 FRAC_CAP = 0   # --frac-cap: cap per-layer weight frac bits (0 = uncapped)
 DROPOUT = 0.0  # --dropout: dropout on hidden spikes (0 = off, exact baseline path)
+RESET_ZERO = False  # --reset-mode zero: no leak and reset fired neurons to zero
 ARCH = "dense"  # --arch: dense (default, unchanged path) or conv
 CONV_OUT = 16   # --conv-out: conv channels (layer 1 output channels)
 CONV_KERNEL = 5  # --conv-kernel: conv kernel size (valid, no padding)
@@ -172,6 +173,10 @@ def conv_flat_size():
 
 
 def lif_step(v, i):
+    if RESET_ZERO:
+        v = v + i
+        s = spike_fn(v - THRESH)
+        return v - s.detach() * v, s
     v = BETA * v + i
     s = spike_fn(v - THRESH)
     v = v - s.detach() * THRESH                  # reset by subtraction, same step
@@ -183,6 +188,10 @@ def lif_step_beta(v, i, beta):
 
     Only reached with --beta-mix > 0; the default path keeps lif_step(BETA).
     """
+    if RESET_ZERO:
+        v = v + i
+        s = spike_fn(v - THRESH)
+        return v - s.detach() * v, s
     v = beta * v + i
     s = spike_fn(v - THRESH)
     v = v - s.detach() * THRESH
@@ -823,6 +832,8 @@ def sat16(v):
 
 
 def decay(v, n):
+    if RESET_ZERO:
+        return v
     if n == 0:
         return v                                  # no time passed (table entry would overflow)
     if n >= NMAX:
@@ -836,7 +847,7 @@ def decay_vec(v, n, slow_mask):
     The fast (7/8) and slow (15/16) Q15 tables have different cutoffs, so each
     group is saturated to zero with its own NMAX.
     """
-    if n == 0:
+    if RESET_ZERO or n == 0:
         return v
     fast = torch.zeros_like(v) if n >= NMAX else mulsRN(v, BETA_POW[n])
     slow = torch.zeros_like(v) if n >= NMAX_SLOW else mulsRN(v, BETA_POW_SLOW[n])
@@ -873,6 +884,8 @@ def layer(v, i_int, th):
     STATS["saturations"] += int(((raw > V_MAX) | (raw < V_MIN)).sum())
     v = sat16(raw)
     s = (v > th).long()
+    if RESET_ZERO:
+        return v - s * v, s, peak
     return v - s * th, s, peak
 
 
@@ -1198,6 +1211,9 @@ if __name__ == "__main__":
                     help="fraction of hidden-layer-1 neurons on the slow membrane "
                          "beta 15/16 (0 = off); interleaved, even indices slow, "
                          "the rest keep beta 7/8")
+    ap.add_argument("--reset-mode", choices=("sub", "zero"), default="sub",
+                    help="sub keeps beta 7/8 and reset by subtraction; zero removes "
+                         "leak and resets fired neurons to zero")
     ap.add_argument("--v-bits", type=int, choices=(16, 20), default=16,
                     help="membrane accumulator width in bits; 16 keeps the shipped "
                          "hardware semantics, 20 models the HWPE guard-bit range")
@@ -1249,6 +1265,9 @@ if __name__ == "__main__":
         if args.hidden2 % 4 != 0:
             ap.error("--hidden2 must be a multiple of 4 (4 neurons per hardware loop)")
     BETA_MIX = args.beta_mix
+    RESET_ZERO = args.reset_mode == "zero"
+    if RESET_ZERO:
+        print("reset mode: no leak, reset to zero", flush=True)
     HIDDEN2 = args.hidden2
     V_BITS = args.v_bits
     V_MAX = (1 << (V_BITS - 1)) - 1
