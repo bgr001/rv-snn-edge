@@ -1,0 +1,290 @@
+%Warning-TIMESCALEMOD: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/include/cv32e40p_apu_core_pkg.sv:22:9: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   22 | package cv32e40p_apu_core_pkg;
+      |         ^~~~~~~~~~~~~~~~~~~~~
+                       /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:3:8: ... Location of module with timescale
+    3 | module custom_instructions_tb;
+      |        ^~~~~~~~~~~~~~~~~~~~~~
+                       ... For warning description see https://verilator.org/warn/TIMESCALEMOD?v=5.054
+                       ... Use "/* verilator lint_off TIMESCALEMOD */" and lint_on around source to disable this message.
+%Warning-TIMESCALEMOD: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/include/cv32e40p_fpu_pkg.sv:38:9: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   38 | package cv32e40p_fpu_pkg;
+      |         ^~~~~~~~~~~~~~~~
+                       /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:3:8: ... Location of module with timescale
+    3 | module custom_instructions_tb;
+      |        ^~~~~~~~~~~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/include/cv32e40p_pkg.sv:26:9: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   26 | package cv32e40p_pkg;
+      |         ^~~~~~~~~~~~
+                       /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:3:8: ... Location of module with timescale
+    3 | module custom_instructions_tb;
+      |        ^~~~~~~~~~~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:28:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   28 | module cv32e40p_decoder
+      |        ^~~~~~~~~~~~~~~~
+                       /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:3:8: ... Location of module with timescale
+    3 | module custom_instructions_tb;
+      |        ^~~~~~~~~~~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_alu.sv:28:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   28 | module cv32e40p_alu
+      |        ^~~~~~~~~~~~
+                       /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:3:8: ... Location of module with timescale
+    3 | module custom_instructions_tb;
+      |        ^~~~~~~~~~~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_alu_div.sv:26:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   26 | module cv32e40p_alu_div #(
+      |        ^~~~~~~~~~~~~~~~
+                       /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:3:8: ... Location of module with timescale
+    3 | module custom_instructions_tb;
+      |        ^~~~~~~~~~~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_ff_one.sv:25:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   25 | module cv32e40p_ff_one #(
+      |        ^~~~~~~~~~~~~~~
+                       /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:3:8: ... Location of module with timescale
+    3 | module custom_instructions_tb;
+      |        ^~~~~~~~~~~~~~~~~~~~~~
+%Warning-TIMESCALEMOD: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_popcnt.sv:25:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   25 | module cv32e40p_popcnt (
+      |        ^~~~~~~~~~~~~~~
+                       /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:3:8: ... Location of module with timescale
+    3 | module custom_instructions_tb;
+      |        ^~~~~~~~~~~~~~~~~~~~~~
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_ff_one.sv:48:27: Operator ASSIGNW expects 5 bits on the Assign RHS, but Assign RHS's UNSIGNED generates 32 bits.
+                                                                                            : ... note: In instance 'custom_instructions_tb.alu.ff_one_i'
+   48 |       assign index_lut[j] = $unsigned(j);
+      |                           ^
+                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.054
+                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:422:35: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's CONST '1'h1' generates 1 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+  422 |             data_sign_extension_o = 1'b1;
+      |                                   ^
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.054
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:893:79: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+  893 |                     cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                                               ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:893:59: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                              : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+  893 |                     cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                           ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:894:79: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+  894 |                     cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                                               ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:894:59: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                              : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+  894 |                     cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                           ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:895:79: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+  895 |                     cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                                               ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:895:59: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                              : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+  895 |                     cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                           ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1135:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 2 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1135 |               if (instr_rdata_i[24:23]) illegal_insn_o = 1'b1;
+      |               ^~
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1239:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 4 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1239 |               if (instr_rdata_i[24:21]) illegal_insn_o = 1'b1;    
+      |               ^~
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1249:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 4 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1249 |               if (instr_rdata_i[24:21]) illegal_insn_o = 1'b1;    
+      |               ^~
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1281:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 5 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1281 |               if (instr_rdata_i[24:20]) illegal_insn_o = 1'b1;
+      |               ^~
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1349:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                                : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1349 |                 cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1349:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1349 |                 cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1350:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                                : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1350 |                 cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1350:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1350 |                 cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1351:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                                : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1351 |                 cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1351:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1351 |                 cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1352:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                                : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1352 |                 cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1352:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1352 |                 cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1479:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                                : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1479 |             cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1479:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1479 |             cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1480:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                                : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1480 |             cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1480:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1480 |             cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1481:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                                : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1481 |             cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1481:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1481 |             cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1482:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                                : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1482 |             cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_decoder.sv:1482:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                               : ... note: In instance 'custom_instructions_tb.disabled_decoder'
+ 1482 |             cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_alu.sv:245:32: Operator COND expects 32 bits on the Conditional True, but Conditional True's VARREF 'div_shift' generates 6 bits.
+                                                                                           : ... note: In instance 'custom_instructions_tb.alu'
+  245 |   assign shift_amt = div_valid ? div_shift : operand_b_i;
+      |                                ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_alu.sv:293:24: Operator ASSIGNW expects 16 bits on the Assign RHS, but Assign RHS's UNSIGNED generates 2 bits.
+                                                                                           : ... note: In instance 'custom_instructions_tb.alu'
+  293 |   assign clpx_shift_ex = $unsigned(clpx_shift_i);
+      |                        ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_alu.sv:307:35: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 17 bits.
+                                                                                          : ... note: In instance 'custom_instructions_tb.alu'
+  307 |         shift_right_result[31:16] = $signed(
+      |                                   ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_alu.sv:310:34: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 17 bits.
+                                                                                          : ... note: In instance 'custom_instructions_tb.alu'
+  310 |         shift_right_result[15:0] = $signed(
+      |                                  ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_alu.sv:316:35: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                                                                          : ... note: In instance 'custom_instructions_tb.alu'
+  316 |         shift_right_result[31:24] = $signed(
+      |                                   ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_alu.sv:319:35: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                                                                          : ... note: In instance 'custom_instructions_tb.alu'
+  319 |         shift_right_result[23:16] = $signed(
+      |                                   ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_alu.sv:322:34: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                                                                          : ... note: In instance 'custom_instructions_tb.alu'
+  322 |         shift_right_result[15:8] = $signed(
+      |                                  ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_alu.sv:325:33: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                                                                          : ... note: In instance 'custom_instructions_tb.alu'
+  325 |         shift_right_result[7:0] = $signed(
+      |                                 ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_alu.sv:332:28: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SHIFTR generates 64 bits.
+                                                                                          : ... note: In instance 'custom_instructions_tb.alu'
+  332 |         shift_right_result = shift_op_a_32 >> shift_amt_int[4:0];
+      |                            ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:52:8: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 16 bits.
+                                                                                                     : ... note: In instance 'custom_instructions_tb'
+   52 |     v0 = $signed(voltages[15:0]);
+      |        ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:53:8: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 16 bits.
+                                                                                                     : ... note: In instance 'custom_instructions_tb'
+   53 |     v1 = $signed(voltages[31:16]);
+      |        ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:54:21: Operator COND expects 32 bits on the Conditional True, but Conditional True's SIGNED generates 8 bits.
+                                                                                                      : ... note: In instance 'custom_instructions_tb'
+   54 |     w0 = high_bytes ? $signed(weights[15:8]) : $signed(weights[7:0]);
+      |                     ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:54:21: Operator COND expects 32 bits on the Conditional False, but Conditional False's SIGNED generates 8 bits.
+                                                                                                      : ... note: In instance 'custom_instructions_tb'
+   54 |     w0 = high_bytes ? $signed(weights[15:8]) : $signed(weights[7:0]);
+      |                     ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:55:21: Operator COND expects 32 bits on the Conditional True, but Conditional True's SIGNED generates 8 bits.
+                                                                                                      : ... note: In instance 'custom_instructions_tb'
+   55 |     w1 = high_bytes ? $signed(weights[31:24]) : $signed(weights[23:16]);
+      |                     ^
+%Warning-WIDTHEXPAND: /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:55:21: Operator COND expects 32 bits on the Conditional False, but Conditional False's SIGNED generates 8 bits.
+                                                                                                      : ... note: In instance 'custom_instructions_tb'
+   55 |     w1 = high_bytes ? $signed(weights[31:24]) : $signed(weights[23:16]);
+      |                     ^
+%Warning-WIDTHTRUNC: /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:106:28: Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'high_bytes' generates 32 bits.
+                                                                                                      : ... note: In instance 'custom_instructions_tb'
+  106 |       weights = high_bytes ? 32'h00000100 : 32'h00000001;
+      |                            ^
+%Warning-CASEINCOMPLETE: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_alu.sv:158:7: Case values incompletely covered (example pattern 0x0)
+  158 |       case (vector_mode_i)
+      |       ^~~~
+                         ... For warning description see https://verilator.org/warn/CASEINCOMPLETE?v=5.054
+                         ... Use "/* verilator lint_off CASEINCOMPLETE */" and lint_on around source to disable this message.
+%Warning-CASEINCOMPLETE: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_alu.sv:172:7: Case values incompletely covered (example pattern 0x0)
+  172 |       case (vector_mode_i)
+      |       ^~~~
+%Warning-CASEINCOMPLETE: /tmp/cv32-custom-npp58ioc/project/cv32e40p/rtl/cv32e40p_alu.sv:784:5: Case values incompletely covered (example pattern 0x0)
+  784 |     case (operator_i)
+      |     ^~~~
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vcustom_instructions_tb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -c -o verilated.o /opt/homebrew/Cellar/verilator/5.054/share/verilator/include/verilated.cpp
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vcustom_instructions_tb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -c -o verilated_timing.o /opt/homebrew/Cellar/verilator/5.054/share/verilator/include/verilated_timing.cpp
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vcustom_instructions_tb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -c -o verilated_threads.o /opt/homebrew/Cellar/verilator/5.054/share/verilator/include/verilated_threads.cpp
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vcustom_instructions_tb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -c -x c++-header Vcustom_instructions_tb__pch.h -o Vcustom_instructions_tb__pch.h.fast.gch
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+1 warning generated.
+c++   -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vcustom_instructions_tb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -c -x c++-header Vcustom_instructions_tb__pch.h -o Vcustom_instructions_tb__pch.h.slow.gch
+1 warning generated.
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vcustom_instructions_tb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vcustom_instructions_tb__pch.h.fast.gch -c Vcustom_instructions_tb.cpp
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+1 warning generated.
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vcustom_instructions_tb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vcustom_instructions_tb__pch.h.fast.gch -c Vcustom_instructions_tb___024root__0.cpp
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+1 warning generated.
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vcustom_instructions_tb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vcustom_instructions_tb__pch.h.fast.gch -c Vcustom_instructions_tb___024root__1.cpp
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+1 warning generated.
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vcustom_instructions_tb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vcustom_instructions_tb__pch.h.fast.gch -c Vcustom_instructions_tb__main.cpp
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+1 warning generated.
+1 warning generated.
+c++   -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vcustom_instructions_tb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vcustom_instructions_tb__pch.h.slow.gch -c Vcustom_instructions_tb__ConstPool__0__Slow.cpp
+c++   -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vcustom_instructions_tb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vcustom_instructions_tb__pch.h.slow.gch -c Vcustom_instructions_tb___024root__Slow.cpp
+1 warning generated.
+c++   -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vcustom_instructions_tb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vcustom_instructions_tb__pch.h.slow.gch -c Vcustom_instructions_tb___024root__0__Slow.cpp
+warning: warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+1 warning generated.
+c++   -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vcustom_instructions_tb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vcustom_instructions_tb__pch.h.slow.gch -c Vcustom_instructions_tb__Syms__Slow.cpp
+1 warning generated.
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+1 warning generated.
+1 warning generated.
+1 warning generated.
+c++  -Wl,-U,__Z15vl_time_stamp64v,-U,__Z13sc_time_stampv,-U,_vlog_startup_routines   verilated.o verilated_timing.o verilated_threads.o Vcustom_instructions_tb__ALL.a    -pthread -lpthread   -o Vcustom_instructions_tb
+rm Vcustom_instructions_tb__ALL.verilator_deplist.tmp
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 1.323 MB sources in 11 modules, into 1.102 MB in 8 C++ files needing 0.000 MB
+- Verilator: Walltime 2.432 s (elab=0.023, cvt=0.100, bld=2.280); cpu 0.160 s on 4 threads; allocated 44.750 MB
+CUSTOM RTL PASS: 20759 checks (decode, extension gate, suppression, arithmetic, ADD)
+- /tmp/cv32-custom-npp58ioc/project/Simulation/snn/custom_instructions_tb.sv:135: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.054 2026-11-01
+- Verilator: $finish at 21us; walltime 0.004 s; speed 5.528 ms/s
+- Verilator: cpu 0.004 s on 1 threads; allocated 2 MB

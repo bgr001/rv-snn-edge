@@ -1,0 +1,110 @@
+diff --git a/rtl/cv32e40p_alu.sv b/rtl/cv32e40p_alu.sv
+index aa900a7..e1c179f 100644
+--- a/rtl/cv32e40p_alu.sv
++++ b/rtl/cv32e40p_alu.sv
+@@ -78,6 +78,24 @@ module cv32e40p_alu
+ 
+   assign operand_b_neg = ~operand_b_i;
+ 
++  // SNN custom datapath. operand_a_i contains two int16 voltages;
++  // operand_b_i contains weight bytes w0,w2,w1,w3 from low to high bits.
++  logic snn_accumulate, snn_select_hi;
++  logic [7:0] snn_weight_0, snn_weight_1;
++  logic signed [15:0] snn_extended_weight_0, snn_extended_weight_1;
++  logic snn_overflow_0, snn_overflow_1;
++  logic [31:0] snn_result;
++
++  // Local mux control derived from the existing ALU operation input.
++  assign snn_accumulate = (operator_i == ALU_SNN_ACC_LO) || (operator_i == ALU_SNN_ACC_HI);
++  assign snn_select_hi = (operator_i == ALU_SNN_ACC_HI);
++  assign snn_weight_0 = snn_select_hi ? operand_b_i[15:8]  : operand_b_i[7:0];
++  assign snn_weight_1 = snn_select_hi ? operand_b_i[31:24] : operand_b_i[23:16];
++
++  // Dedicated sign-extension wiring for each selected weight byte.
++  assign snn_extended_weight_0 = {{8{snn_weight_0[7]}}, snn_weight_0};
++  assign snn_extended_weight_1 = {{8{snn_weight_1[7]}}, snn_weight_1};
++
+ 
+   logic [ 5:0] div_shift;
+   logic        div_valid;
+@@ -108,7 +126,8 @@ module cv32e40p_alu
+   } : operand_a_i);
+ 
+   // prepare operand b
+-  assign adder_op_b = adder_op_b_negate ? (is_subrot_i ? ~{
++  assign adder_op_b = snn_accumulate ? {snn_extended_weight_1, snn_extended_weight_0} :
++                     adder_op_b_negate ? (is_subrot_i ? ~{
+     operand_a_i[15:0], operand_b_i[31:16]
+   } : operand_b_neg) : operand_b_i;
+ 
+@@ -173,6 +192,19 @@ module cv32e40p_alu
+     adder_result_expanded[8:1]
+   };
+ 
++  // Signed overflow: equal-sign operands produced an opposite-sign lane result.
++  // The decoder selects VEC_MODE16, so the existing adder blocks inter-lane carry.
++  assign snn_overflow_0 = (operand_a_i[15] == snn_extended_weight_0[15])
++                       && (adder_result[15] != operand_a_i[15]);
++  assign snn_overflow_1 = (operand_a_i[31] == snn_extended_weight_1[15])
++                       && (adder_result[31] != operand_a_i[31]);
++  assign snn_result[15:0] = snn_overflow_0
++                        ? (operand_a_i[15] ? 16'h8000 : 16'h7fff)
++                        : adder_result[15:0];
++  assign snn_result[31:16] = snn_overflow_1
++                         ? (operand_a_i[31] ? 16'h8000 : 16'h7fff)
++                         : adder_result[31:16];
++
+ 
+   // normalization stage
+   logic [31:0] adder_round_value;
+@@ -934,6 +966,8 @@ module cv32e40p_alu
+       ALU_OR:  result_o = operand_a_i | operand_b_i;
+       ALU_XOR: result_o = operand_a_i ^ operand_b_i;
+ 
++      ALU_SNN_ACC_LO, ALU_SNN_ACC_HI: result_o = snn_result;
++
+       // Shift Operations
+       ALU_ADD, ALU_ADDR, ALU_ADDU, ALU_ADDUR,
+       ALU_SUB, ALU_SUBR, ALU_SUBU, ALU_SUBUR,
+diff --git a/rtl/cv32e40p_decoder.sv b/rtl/cv32e40p_decoder.sv
+index c1608eb..b393ab0 100644
+--- a/rtl/cv32e40p_decoder.sv
++++ b/rtl/cv32e40p_decoder.sv
+@@ -2008,6 +2008,21 @@ module cv32e40p_decoder
+               endcase
+             end // Plane B
+ 
++            3'b101: begin // SNN packed signed widen + add + saturate (R-type)
++              unique case (instr_rdata_i[31:25])
++                7'b0000000, 7'b0000001: begin
++                  regfile_alu_we      = 1'b1; // write rd through the ALU port
++                  rega_used_o         = 1'b1; // rs1: two signed int16 voltages
++                  regb_used_o         = 1'b1; // rs2: four packed int8 weights
++                  alu_op_a_mux_sel_o  = OP_A_REGA_OR_FWD;
++                  alu_op_b_mux_sel_o  = OP_B_REGB_OR_FWD;
++                  alu_vec_mode_o      = VEC_MODE16; // partition the existing adder into two lanes
++                  alu_operator_o      = instr_rdata_i[25] ? ALU_SNN_ACC_HI : ALU_SNN_ACC_LO;
++                end
++                default: illegal_insn_o = 1'b1;
++              endcase
++            end
++
+             default: illegal_insn_o = 1'b1;
+           endcase
+ 
+diff --git a/rtl/include/cv32e40p_pkg.sv b/rtl/include/cv32e40p_pkg.sv
+index 319e790..c3f45be 100644
+--- a/rtl/include/cv32e40p_pkg.sv
++++ b/rtl/include/cv32e40p_pkg.sv
+@@ -87,6 +87,11 @@ package cv32e40p_pkg;
+     ALU_ADDUR = 7'b0011110,
+     ALU_SUBUR = 7'b0011111,
+ 
++    // SNN: select two int8 weights, sign-extend, add to int16 lanes, saturate.
++    // These are internal ALU controls, not instruction opcode/funct fields.
++    ALU_SNN_ACC_LO = 7'b1001010,
++    ALU_SNN_ACC_HI = 7'b1001011,
++
+     ALU_XOR = 7'b0101111,
+     ALU_OR  = 7'b0101110,
+     ALU_AND = 7'b0010101,

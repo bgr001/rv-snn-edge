@@ -1,0 +1,30 @@
+SIMD INTEGRATION AND PERFORMANCE - 12 NOVEMBER 2026
+
+START WITH:
+Report/SNN_SIMD_Integration_and_Performance_Report.pdf
+
+The report explains why accumulation was targeted, how SIMD was integrated,
+which compiler and core settings enable it, why inline assembly was added,
+and how the compiled instructions and results were checked. It compares all
+SIMD versions against the non-SIMD software. Overflow is a supporting issue.
+
+MEASURED TOTALS FOR THE SAME TEN RECORDINGS:
+Non-SIMD:          33,712,032 cycles
+Guarded SIMD:      11,152,366 cycles
+Batched SIMD:      11,708,005 cycles
+Dynamic SIMD:      11,015,151 cycles
+
+Dynamic SIMD is 3.06 times as fast as non-SIMD (67.33% fewer cycles).
+The extra improvement over guarded SIMD is 1.23% fewer cycles.
+All four runs passed 712 checks. The ten selected recordings are a small
+benchmark subset, not a full-dataset accuracy measurement.
+
+RESULTS/ contains the four performance logs and the separate dynamic profiling
+log. The profiling log is diagnostic; its cycles are not the performance totals
+above. SIMD_disassembly.txt contains the compiled native SIMD loop shown in
+the report. Search for accumulate_packed or cv.add.h to inspect it.
+
+SOURCE/ contains the actual implementation and integration files for review:
+snn.c, snn.h, run_tests.py, test_main.c, and tb.sv. This is a report/evidence
+package, not the complete runnable project. Model/data headers, dataset export
+scripts, processor RTL, and toolchain dependencies remain in the full project.

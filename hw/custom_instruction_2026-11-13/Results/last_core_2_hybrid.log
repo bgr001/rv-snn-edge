@@ -1,0 +1,2240 @@
+COMMAND: /Users/kaankarabiyik/riscv-snn-tools/xpack-riscv-none-elf-gcc-15.2.0-1/bin/riscv-none-elf-gcc -O2 -Wall -Wextra -DSNN_TEST -DSNN_IMPL=2 -DSNN_SIMD_HYBRID=1 -march=rv32imc_zicsr_xcvsimd -mabi=ilp32 -g -ffreestanding -fno-builtin -nostdlib -ffunction-sections -fdata-sections -Wl,--gc-sections,--build-id=none -T /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/link.ld /tmp/cv32-snn-ufw4g_p1/project/Simulation/hello_world/start.S /tmp/cv32-snn-ufw4g_p1/software/test_main.c /tmp/cv32-snn-ufw4g_p1/software/snn.c /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/runtime.c -lgcc -o snn.elf
+/tmp/cv32-snn-ufw4g_p1/software/snn.c:64:22: warning: 'POS' defined but not used [-Wunused-const-variable=]
+   64 | static const uint8_t POS[4] = {0, 2, 1, 3};      /* where neuron 4g+o sits in its group */
+      |                      ^~~
+/Users/kaankarabiyik/riscv-snn-tools/xpack-riscv-none-elf-gcc-15.2.0-1/bin/../lib/gcc/riscv-none-elf/15.2.0/../../../../riscv-none-elf/bin/ld: warning: snn.elf has a LOAD segment with RWX permissions
+COMMAND: /Users/kaankarabiyik/riscv-snn-tools/xpack-riscv-none-elf-gcc-15.2.0-1/bin/riscv-none-elf-objdump -d snn.elf
+
+snn.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000100 <_start>:
+     100:	00054197          	auipc	gp,0x54
+     104:	47418193          	addi	gp,gp,1140 # 54574 <__global_pointer$>
+     108:	00100117          	auipc	sp,0x100
+     10c:	ef810113          	addi	sp,sp,-264 # 100000 <__stack_top>
+     110:	00000297          	auipc	t0,0x0
+     114:	03828293          	addi	t0,t0,56 # 148 <trap>
+     118:	30529073          	csrw	mtvec,t0
+     11c:	00054297          	auipc	t0,0x54
+     120:	c5828293          	addi	t0,t0,-936 # 53d74 <state>
+     124:	00055317          	auipc	t1,0x55
+     128:	0bc30313          	addi	t1,t1,188 # 551e0 <__bss_end>
+     12c:	0062f663          	bgeu	t0,t1,138 <_start+0x38>
+     130:	0002a023          	sw	zero,0(t0)
+     134:	0291                	addi	t0,t0,4
+     136:	bfdd                	j	12c <_start+0x2c>
+     138:	7ae000ef          	jal	8e6 <main>
+     13c:	200002b7          	lui	t0,0x20000
+     140:	0291                	addi	t0,t0,4 # 20000004 <__stack_top+0x1ff00004>
+     142:	00a2a023          	sw	a0,0(t0)
+     146:	a001                	j	146 <_start+0x46>
+
+00000148 <trap>:
+     148:	200002b7          	lui	t0,0x20000
+     14c:	0291                	addi	t0,t0,4 # 20000004 <__stack_top+0x1ff00004>
+     14e:	4305                	li	t1,1
+     150:	0062a023          	sw	t1,0(t0)
+     154:	bfcd                	j	146 <_start+0x46>
+
+00000156 <number>:
+     156:	1141                	addi	sp,sp,-16
+     158:	ccccd8b7          	lui	a7,0xccccd
+     15c:	ccd88893          	addi	a7,a7,-819 # cccccccd <__stack_top+0xccbccccd>
+     160:	4601                	li	a2,0
+     162:	004c                	addi	a1,sp,4
+     164:	4325                	li	t1,9
+     166:	031537b3          	mulhu	a5,a0,a7
+     16a:	0605                	addi	a2,a2,1
+     16c:	882a                	mv	a6,a0
+     16e:	00c586b3          	add	a3,a1,a2
+     172:	838d                	srli	a5,a5,0x3
+     174:	00279713          	slli	a4,a5,0x2
+     178:	973e                	add	a4,a4,a5
+     17a:	0706                	slli	a4,a4,0x1
+     17c:	8d19                	sub	a0,a0,a4
+     17e:	03050513          	addi	a0,a0,48
+     182:	fea68fa3          	sb	a0,-1(a3)
+     186:	853e                	mv	a0,a5
+     188:	fd036fe3          	bltu	t1,a6,166 <number+0x10>
+     18c:	87b6                	mv	a5,a3
+     18e:	100006b7          	lui	a3,0x10000
+     192:	fff7c703          	lbu	a4,-1(a5)
+     196:	17fd                	addi	a5,a5,-1
+     198:	c298                	sw	a4,0(a3)
+     19a:	fef59ce3          	bne	a1,a5,192 <number+0x3c>
+     19e:	0141                	addi	sp,sp,16
+     1a0:	8082                	ret
+
+000001a2 <summary>:
+     1a2:	1101                	addi	sp,sp,-32
+     1a4:	ce06                	sw	ra,28(sp)
+     1a6:	cc22                	sw	s0,24(sp)
+     1a8:	ca26                	sw	s1,20(sp)
+     1aa:	00054783          	lbu	a5,0(a0)
+     1ae:	cb81                	beqz	a5,1be <summary+0x1c>
+     1b0:	10000737          	lui	a4,0x10000
+     1b4:	0505                	addi	a0,a0,1
+     1b6:	c31c                	sw	a5,0(a4)
+     1b8:	00054783          	lbu	a5,0(a0)
+     1bc:	ffe5                	bnez	a5,1b4 <summary+0x12>
+     1be:	100004b7          	lui	s1,0x10000
+     1c2:	03a00793          	li	a5,58
+     1c6:	c09c                	sw	a5,0(s1)
+     1c8:	02000413          	li	s0,32
+     1cc:	c080                	sw	s0,0(s1)
+     1ce:	000557b7          	lui	a5,0x55
+     1d2:	1dc7a783          	lw	a5,476(a5) # 551dc <failures>
+     1d6:	c632                	sw	a2,12(sp)
+     1d8:	40f607b3          	sub	a5,a2,a5
+     1dc:	00b78533          	add	a0,a5,a1
+     1e0:	3f9d                	jal	156 <number>
+     1e2:	02f00793          	li	a5,47
+     1e6:	c080                	sw	s0,0(s1)
+     1e8:	4532                	lw	a0,12(sp)
+     1ea:	c09c                	sw	a5,0(s1)
+     1ec:	c080                	sw	s0,0(s1)
+     1ee:	37a5                	jal	156 <number>
+     1f0:	6785                	lui	a5,0x1
+     1f2:	6685                	lui	a3,0x1
+     1f4:	8722                	mv	a4,s0
+     1f6:	3bc78793          	addi	a5,a5,956 # 13bc <memset+0x16>
+     1fa:	3c468693          	addi	a3,a3,964 # 13c4 <memset+0x1e>
+     1fe:	0785                	addi	a5,a5,1
+     200:	c098                	sw	a4,0(s1)
+     202:	0007c703          	lbu	a4,0(a5)
+     206:	fed79ce3          	bne	a5,a3,1fe <summary+0x5c>
+     20a:	40f2                	lw	ra,28(sp)
+     20c:	4462                	lw	s0,24(sp)
+     20e:	44d2                	lw	s1,20(sp)
+     210:	6105                	addi	sp,sp,32
+     212:	8082                	ret
+
+00000214 <check.part.0>:
+     214:	00055737          	lui	a4,0x55
+     218:	1dc72783          	lw	a5,476(a4) # 551dc <failures>
+     21c:	1141                	addi	sp,sp,-16
+     21e:	6605                	lui	a2,0x1
+     220:	0785                	addi	a5,a5,1
+     222:	1cf72e23          	sw	a5,476(a4)
+     226:	6785                	lui	a5,0x1
+     228:	86ae                	mv	a3,a1
+     22a:	3c878793          	addi	a5,a5,968 # 13c8 <memset+0x22>
+     22e:	3cd60613          	addi	a2,a2,973 # 13cd <memset+0x27>
+     232:	04600713          	li	a4,70
+     236:	100005b7          	lui	a1,0x10000
+     23a:	0785                	addi	a5,a5,1
+     23c:	c198                	sw	a4,0(a1)
+     23e:	0007c703          	lbu	a4,0(a5)
+     242:	fec79ce3          	bne	a5,a2,23a <check.part.0+0x26>
+     246:	00054783          	lbu	a5,0(a0)
+     24a:	cb81                	beqz	a5,25a <check.part.0+0x46>
+     24c:	10000737          	lui	a4,0x10000
+     250:	0505                	addi	a0,a0,1
+     252:	c31c                	sw	a5,0(a4)
+     254:	00054783          	lbu	a5,0(a0)
+     258:	ffe5                	bnez	a5,250 <check.part.0+0x3c>
+     25a:	6785                	lui	a5,0x1
+     25c:	6605                	lui	a2,0x1
+     25e:	3d078793          	addi	a5,a5,976 # 13d0 <memset+0x2a>
+     262:	3db60613          	addi	a2,a2,987 # 13db <memset+0x35>
+     266:	02000713          	li	a4,32
+     26a:	100005b7          	lui	a1,0x10000
+     26e:	0785                	addi	a5,a5,1
+     270:	c198                	sw	a4,0(a1)
+     272:	0007c703          	lbu	a4,0(a5)
+     276:	fec79ce3          	bne	a5,a2,26e <check.part.0+0x5a>
+     27a:	ccccd8b7          	lui	a7,0xccccd
+     27e:	ccd88893          	addi	a7,a7,-819 # cccccccd <__stack_top+0xccbccccd>
+     282:	4601                	li	a2,0
+     284:	0048                	addi	a0,sp,4
+     286:	4325                	li	t1,9
+     288:	0316b7b3          	mulhu	a5,a3,a7
+     28c:	0605                	addi	a2,a2,1
+     28e:	00c50733          	add	a4,a0,a2
+     292:	8836                	mv	a6,a3
+     294:	838d                	srli	a5,a5,0x3
+     296:	00279593          	slli	a1,a5,0x2
+     29a:	95be                	add	a1,a1,a5
+     29c:	0586                	slli	a1,a1,0x1
+     29e:	40b685b3          	sub	a1,a3,a1
+     2a2:	03058593          	addi	a1,a1,48 # 10000030 <__stack_top+0xff00030>
+     2a6:	feb70fa3          	sb	a1,-1(a4) # fffffff <__stack_top+0xfefffff>
+     2aa:	86be                	mv	a3,a5
+     2ac:	fd036ee3          	bltu	t1,a6,288 <check.part.0+0x74>
+     2b0:	87ba                	mv	a5,a4
+     2b2:	100006b7          	lui	a3,0x10000
+     2b6:	fff7c703          	lbu	a4,-1(a5)
+     2ba:	17fd                	addi	a5,a5,-1
+     2bc:	c298                	sw	a4,0(a3)
+     2be:	fef51ce3          	bne	a0,a5,2b6 <check.part.0+0xa2>
+     2c2:	47a9                	li	a5,10
+     2c4:	c29c                	sw	a5,0(a3)
+     2c6:	0141                	addi	sp,sp,16
+     2c8:	8082                	ret
+
+000002ca <component_tests>:
+     2ca:	b7010113          	addi	sp,sp,-1168
+     2ce:	47412c23          	sw	s4,1144(sp)
+     2d2:	00055a37          	lui	s4,0x55
+     2d6:	47912223          	sw	s9,1124(sp)
+     2da:	1dca2c83          	lw	s9,476(s4) # 551dc <failures>
+     2de:	47312e23          	sw	s3,1148(sp)
+     2e2:	47512a23          	sw	s5,1140(sp)
+     2e6:	47612823          	sw	s6,1136(sp)
+     2ea:	47712623          	sw	s7,1132(sp)
+     2ee:	6b2d                	lui	s6,0xb
+     2f0:	6aad                	lui	s5,0xb
+     2f2:	69ad                	lui	s3,0xb
+     2f4:	6b85                	lui	s7,0x1
+     2f6:	48812423          	sw	s0,1160(sp)
+     2fa:	48912223          	sw	s1,1156(sp)
+     2fe:	49212023          	sw	s2,1152(sp)
+     302:	47812423          	sw	s8,1128(sp)
+     306:	48112623          	sw	ra,1164(sp)
+     30a:	47a12023          	sw	s10,1120(sp)
+     30e:	45b12e23          	sw	s11,1116(sp)
+     312:	194b0b13          	addi	s6,s6,404 # b194 <TV_DECAY_V>
+     316:	104a8a93          	addi	s5,s5,260 # b104 <TV_DECAY_N>
+     31a:	fe498993          	addi	s3,s3,-28 # afe4 <TV_DECAY_OUT>
+     31e:	3dcb8b93          	addi	s7,s7,988 # 13dc <memset+0x36>
+     322:	4901                	li	s2,0
+     324:	00e4                	addi	s1,sp,76
+     326:	00055437          	lui	s0,0x55
+     32a:	08f00c13          	li	s8,143
+     32e:	000b5783          	lhu	a5,0(s6)
+     332:	000ac603          	lbu	a2,0(s5)
+     336:	4585                	li	a1,1
+     338:	8526                	mv	a0,s1
+     33a:	04f11623          	sh	a5,76(sp)
+     33e:	7b1000ef          	jal	12ee <snn_test_decay>
+     342:	1d842783          	lw	a5,472(s0) # 551d8 <checks>
+     346:	00099683          	lh	a3,0(s3)
+     34a:	04c11703          	lh	a4,76(sp)
+     34e:	0785                	addi	a5,a5,1
+     350:	1cf42c23          	sw	a5,472(s0)
+     354:	85ca                	mv	a1,s2
+     356:	855e                	mv	a0,s7
+     358:	00e68363          	beq	a3,a4,35e <component_tests+0x94>
+     35c:	3d65                	jal	214 <check.part.0>
+     35e:	0905                	addi	s2,s2,1
+     360:	0b09                	addi	s6,s6,2
+     362:	0a85                	addi	s5,s5,1
+     364:	0989                	addi	s3,s3,2
+     366:	fd8914e3          	bne	s2,s8,32e <component_tests+0x64>
+     36a:	6505                	lui	a0,0x1
+     36c:	864a                	mv	a2,s2
+     36e:	85e6                	mv	a1,s9
+     370:	3e450513          	addi	a0,a0,996 # 13e4 <memset+0x3e>
+     374:	6bad                	lui	s7,0xb
+     376:	6b2d                	lui	s6,0xb
+     378:	6aad                	lui	s5,0xb
+     37a:	6c2d                	lui	s8,0xb
+     37c:	69ad                	lui	s3,0xb
+     37e:	6c85                	lui	s9,0x1
+     380:	350d                	jal	1a2 <summary>
+     382:	fccb8b93          	addi	s7,s7,-52 # afcc <TV_LIF_V>
+     386:	1dca2d83          	lw	s11,476(s4)
+     38a:	f9cb0b13          	addi	s6,s6,-100 # af9c <TV_LIF_I>
+     38e:	f90a8a93          	addi	s5,s5,-112 # af90 <TV_LIF_THSEL>
+     392:	f6cc0c13          	addi	s8,s8,-148 # af6c <TV_LIF_S>
+     396:	f7898993          	addi	s3,s3,-136 # af78 <TV_LIF_VOUT>
+     39a:	3f4c8c93          	addi	s9,s9,1012 # 13f4 <memset+0x4e>
+     39e:	4901                	li	s2,0
+     3a0:	4d31                	li	s10,12
+     3a2:	a821                	j	3ba <component_tests+0xf0>
+     3a4:	0905                	addi	s2,s2,1
+     3a6:	1cf42c23          	sw	a5,472(s0)
+     3aa:	0b89                	addi	s7,s7,2
+     3ac:	35a5                	jal	214 <check.part.0>
+     3ae:	0b11                	addi	s6,s6,4
+     3b0:	0a85                	addi	s5,s5,1
+     3b2:	0c05                	addi	s8,s8,1
+     3b4:	0989                	addi	s3,s3,2
+     3b6:	05a90c63          	beq	s2,s10,40e <component_tests+0x144>
+     3ba:	000ac603          	lbu	a2,0(s5)
+     3be:	000bd783          	lhu	a5,0(s7)
+     3c2:	000b2583          	lw	a1,0(s6)
+     3c6:	00163613          	seqz	a2,a2
+     3ca:	061a                	slli	a2,a2,0x6
+     3cc:	04060613          	addi	a2,a2,64
+     3d0:	8526                	mv	a0,s1
+     3d2:	04f11623          	sh	a5,76(sp)
+     3d6:	79f000ef          	jal	1374 <snn_test_lif>
+     3da:	1d842783          	lw	a5,472(s0)
+     3de:	00099683          	lh	a3,0(s3)
+     3e2:	04c11703          	lh	a4,76(sp)
+     3e6:	862a                	mv	a2,a0
+     3e8:	85ca                	mv	a1,s2
+     3ea:	8566                	mv	a0,s9
+     3ec:	0785                	addi	a5,a5,1
+     3ee:	fae69be3          	bne	a3,a4,3a4 <component_tests+0xda>
+     3f2:	000c4703          	lbu	a4,0(s8)
+     3f6:	fac717e3          	bne	a4,a2,3a4 <component_tests+0xda>
+     3fa:	1cf42c23          	sw	a5,472(s0)
+     3fe:	0905                	addi	s2,s2,1
+     400:	0b89                	addi	s7,s7,2
+     402:	0b11                	addi	s6,s6,4
+     404:	0a85                	addi	s5,s5,1
+     406:	0c05                	addi	s8,s8,1
+     408:	0989                	addi	s3,s3,2
+     40a:	fba918e3          	bne	s2,s10,3ba <component_tests+0xf0>
+     40e:	6505                	lui	a0,0x1
+     410:	864a                	mv	a2,s2
+     412:	85ee                	mv	a1,s11
+     414:	3f850513          	addi	a0,a0,1016 # 13f8 <memset+0x52>
+     418:	3369                	jal	1a2 <summary>
+     41a:	1dca2d83          	lw	s11,476(s4)
+     41e:	692d                	lui	s2,0xb
+     420:	6cad                	lui	s9,0xb
+     422:	69ad                	lui	s3,0xb
+     424:	6b05                	lui	s6,0x1
+     426:	0cc10b93          	addi	s7,sp,204
+     42a:	eec90913          	addi	s2,s2,-276 # aeec <TV_DOT1_IDX>
+     42e:	aecc8c93          	addi	s9,s9,-1300 # aaec <TV_DOT1_IOUT>
+     432:	5b498993          	addi	s3,s3,1460 # b5b4 <W1>
+     436:	410b0b13          	addi	s6,s6,1040 # 1410 <memset+0x6a>
+     43a:	4c01                	li	s8,0
+     43c:	4a91                	li	s5,4
+     43e:	08000613          	li	a2,128
+     442:	4581                	li	a1,0
+     444:	8526                	mv	a0,s1
+     446:	761000ef          	jal	13a6 <memset>
+     44a:	86ca                	mv	a3,s2
+     44c:	4741                	li	a4,16
+     44e:	04000613          	li	a2,64
+     452:	85ce                	mv	a1,s3
+     454:	8526                	mv	a0,s1
+     456:	6e9000ef          	jal	133e <snn_test_accumulate>
+     45a:	8726                	mv	a4,s1
+     45c:	86e6                	mv	a3,s9
+     45e:	4605                	li	a2,1
+     460:	00071783          	lh	a5,0(a4)
+     464:	428c                	lw	a1,0(a3)
+     466:	0709                	addi	a4,a4,2
+     468:	0691                	addi	a3,a3,4 # 10000004 <__stack_top+0xff00004>
+     46a:	8f8d                	sub	a5,a5,a1
+     46c:	0017b793          	seqz	a5,a5
+     470:	8e7d                	and	a2,a2,a5
+     472:	feeb97e3          	bne	s7,a4,460 <component_tests+0x196>
+     476:	1d842783          	lw	a5,472(s0)
+     47a:	0785                	addi	a5,a5,1
+     47c:	1cf42c23          	sw	a5,472(s0)
+     480:	e601                	bnez	a2,488 <component_tests+0x1be>
+     482:	85e2                	mv	a1,s8
+     484:	855a                	mv	a0,s6
+     486:	3379                	jal	214 <check.part.0>
+     488:	0c05                	addi	s8,s8,1
+     48a:	02090913          	addi	s2,s2,32
+     48e:	100c8c93          	addi	s9,s9,256
+     492:	fb5c16e3          	bne	s8,s5,43e <component_tests+0x174>
+     496:	6d2d                	lui	s10,0xb
+     498:	6cad                	lui	s9,0xb
+     49a:	69ad                	lui	s3,0xb
+     49c:	6b05                	lui	s6,0x1
+     49e:	a7cd0d13          	addi	s10,s10,-1412 # aa7c <TV_DOT2_IOUT>
+     4a2:	accc8c93          	addi	s9,s9,-1332 # aacc <TV_DOT2_IDX>
+     4a6:	2b498993          	addi	s3,s3,692 # b2b4 <W2>
+     4aa:	414b0b13          	addi	s6,s6,1044 # 1414 <memset+0x6e>
+     4ae:	4901                	li	s2,0
+     4b0:	06c10b93          	addi	s7,sp,108
+     4b4:	04810c13          	addi	s8,sp,72
+     4b8:	4a89                	li	s5,2
+     4ba:	da02                	sw	zero,52(sp)
+     4bc:	dc02                	sw	zero,56(sp)
+     4be:	de02                	sw	zero,60(sp)
+     4c0:	c082                	sw	zero,64(sp)
+     4c2:	c282                	sw	zero,68(sp)
+     4c4:	c482                	sw	zero,72(sp)
+     4c6:	87a6                	mv	a5,s1
+     4c8:	8766                	mv	a4,s9
+     4ca:	00074683          	lbu	a3,0(a4)
+     4ce:	0789                	addi	a5,a5,2
+     4d0:	0705                	addi	a4,a4,1
+     4d2:	fed79f23          	sh	a3,-2(a5)
+     4d6:	fefb9ae3          	bne	s7,a5,4ca <component_tests+0x200>
+     4da:	4741                	li	a4,16
+     4dc:	86a6                	mv	a3,s1
+     4de:	4631                	li	a2,12
+     4e0:	85ce                	mv	a1,s3
+     4e2:	1848                	addi	a0,sp,52
+     4e4:	65b000ef          	jal	133e <snn_test_accumulate>
+     4e8:	1858                	addi	a4,sp,52
+     4ea:	86ea                	mv	a3,s10
+     4ec:	4605                	li	a2,1
+     4ee:	00071783          	lh	a5,0(a4)
+     4f2:	428c                	lw	a1,0(a3)
+     4f4:	0709                	addi	a4,a4,2
+     4f6:	0691                	addi	a3,a3,4
+     4f8:	8f8d                	sub	a5,a5,a1
+     4fa:	0017b793          	seqz	a5,a5
+     4fe:	8e7d                	and	a2,a2,a5
+     500:	ff8717e3          	bne	a4,s8,4ee <component_tests+0x224>
+     504:	1d842783          	lw	a5,472(s0)
+     508:	0785                	addi	a5,a5,1
+     50a:	1cf42c23          	sw	a5,472(s0)
+     50e:	e601                	bnez	a2,516 <component_tests+0x24c>
+     510:	85ca                	mv	a1,s2
+     512:	855a                	mv	a0,s6
+     514:	3301                	jal	214 <check.part.0>
+     516:	00190793          	addi	a5,s2,1
+     51a:	028d0d13          	addi	s10,s10,40
+     51e:	0cc1                	addi	s9,s9,16
+     520:	4905                	li	s2,1
+     522:	f9579ce3          	bne	a5,s5,4ba <component_tests+0x1f0>
+     526:	6505                	lui	a0,0x1
+     528:	85ee                	mv	a1,s11
+     52a:	41850513          	addi	a0,a0,1048 # 1418 <memset+0x72>
+     52e:	4619                	li	a2,6
+     530:	398d                	jal	1a2 <summary>
+     532:	f60a1637          	lui	a2,0xf60a1
+     536:	af660613          	addi	a2,a2,-1290 # f60a0af6 <__stack_top+0xf5fa0af6>
+     53a:	f60af5b7          	lui	a1,0xf60af
+     53e:	7ff886b7          	lui	a3,0x7ff88
+     542:	60a58593          	addi	a1,a1,1546 # f60af60a <__stack_top+0xf5faf60a>
+     546:	c832                	sw	a2,16(sp)
+     548:	16e1                	addi	a3,a3,-8 # 7ff87ff8 <__stack_top+0x7fe87ff8>
+     54a:	6641                	lui	a2,0x10
+     54c:	800887b7          	lui	a5,0x80088
+     550:	07a1                	addi	a5,a5,8 # 80088008 <__stack_top+0x7ff88008>
+     552:	8756                	mv	a4,s5
+     554:	c62e                	sw	a1,12(sp)
+     556:	c432                	sw	a2,8(sp)
+     558:	ca36                	sw	a3,20(sp)
+     55a:	4611                	li	a2,4
+     55c:	0034                	addi	a3,sp,8
+     55e:	006c                	addi	a1,sp,12
+     560:	0848                	addi	a0,sp,20
+     562:	cc3e                	sw	a5,24(sp)
+     564:	1dca2903          	lw	s2,476(s4)
+     568:	5d7000ef          	jal	133e <snn_test_accumulate>
+     56c:	1d842783          	lw	a5,472(s0)
+     570:	01411603          	lh	a2,20(sp)
+     574:	6721                	lui	a4,0x8
+     576:	1761                	addi	a4,a4,-8 # 7ff8 <SM_EVENTS+0x5bfc>
+     578:	0785                	addi	a5,a5,1
+     57a:	66a1                	lui	a3,0x8
+     57c:	18e60763          	beq	a2,a4,70a <component_tests+0x440>
+     580:	6505                	lui	a0,0x1
+     582:	43050513          	addi	a0,a0,1072 # 1430 <memset+0x8a>
+     586:	4581                	li	a1,0
+     588:	1cf42c23          	sw	a5,472(s0)
+     58c:	3161                	jal	214 <check.part.0>
+     58e:	6505                	lui	a0,0x1
+     590:	85ca                	mv	a1,s2
+     592:	44450513          	addi	a0,a0,1092 # 1444 <memset+0x9e>
+     596:	4605                	li	a2,1
+     598:	3129                	jal	1a2 <summary>
+     59a:	0002f7b7          	lui	a5,0x2f
+     59e:	7b478793          	addi	a5,a5,1972 # 2f7b4 <W1+0x24200>
+     5a2:	0007ae03          	lw	t3,0(a5)
+     5a6:	0047a303          	lw	t1,4(a5)
+     5aa:	0087a883          	lw	a7,8(a5)
+     5ae:	00c7a803          	lw	a6,12(a5)
+     5b2:	4b88                	lw	a0,16(a5)
+     5b4:	4bcc                	lw	a1,20(a5)
+     5b6:	80808637          	lui	a2,0x80808
+     5ba:	7f7f86b7          	lui	a3,0x7f7f8
+     5be:	80088737          	lui	a4,0x80088
+     5c2:	fc1807b7          	lui	a5,0xfc180
+     5c6:	f7f60613          	addi	a2,a2,-129 # 80807f7f <__stack_top+0x80707f7f>
+     5ca:	08068693          	addi	a3,a3,128 # 7f7f8080 <__stack_top+0x7f6f8080>
+     5ce:	1761                	addi	a4,a4,-8 # 80087ff8 <__stack_top+0x7ff87ff8>
+     5d0:	3e878793          	addi	a5,a5,1000 # fc1803e8 <__stack_top+0xfc0803e8>
+     5d4:	1dca2903          	lw	s2,476(s4)
+     5d8:	03410b13          	addi	s6,sp,52
+     5dc:	ce32                	sw	a2,28(sp)
+     5de:	d036                	sw	a3,32(sp)
+     5e0:	da72                	sw	t3,52(sp)
+     5e2:	dc1a                	sw	t1,56(sp)
+     5e4:	de46                	sw	a7,60(sp)
+     5e6:	c0c2                	sw	a6,64(sp)
+     5e8:	c2aa                	sw	a0,68(sp)
+     5ea:	c4ae                	sw	a1,72(sp)
+     5ec:	d23a                	sw	a4,36(sp)
+     5ee:	d43e                	sw	a5,40(sp)
+     5f0:	4c11                	li	s8,4
+     5f2:	6a21                	lui	s4,0x8
+     5f4:	80088737          	lui	a4,0x80088
+     5f8:	fc1807b7          	lui	a5,0xfc180
+     5fc:	000b2983          	lw	s3,0(s6)
+     600:	3e878793          	addi	a5,a5,1000 # fc1803e8 <__stack_top+0xfc0803e8>
+     604:	1761                	addi	a4,a4,-8 # 80087ff8 <__stack_top+0x7ff87ff8>
+     606:	d83e                	sw	a5,48(sp)
+     608:	d63a                	sw	a4,44(sp)
+     60a:	20000793          	li	a5,512
+     60e:	0ef98663          	beq	s3,a5,6fa <component_tests+0x430>
+     612:	0e098963          	beqz	s3,704 <component_tests+0x43a>
+     616:	8bce                	mv	s7,s3
+     618:	874e                	mv	a4,s3
+     61a:	4a81                	li	s5,0
+     61c:	8626                	mv	a2,s1
+     61e:	4781                	li	a5,0
+     620:	00e7b6b3          	sltu	a3,a5,a4
+     624:	0016b693          	seqz	a3,a3
+     628:	00d61023          	sh	a3,0(a2)
+     62c:	0785                	addi	a5,a5,1
+     62e:	0609                	addi	a2,a2,2
+     630:	ff37e8e3          	bltu	a5,s3,620 <component_tests+0x356>
+     634:	874e                	mv	a4,s3
+     636:	86a6                	mv	a3,s1
+     638:	086c                	addi	a1,sp,28
+     63a:	1068                	addi	a0,sp,44
+     63c:	4611                	li	a2,4
+     63e:	501000ef          	jal	133e <snn_test_accumulate>
+     642:	104c                	addi	a1,sp,36
+     644:	1078                	addi	a4,sp,44
+     646:	4681                	li	a3,0
+     648:	4505                	li	a0,1
+     64a:	78e1                	lui	a7,0xffff8
+     64c:	0016f793          	andi	a5,a3,1
+     650:	c3c5                	beqz	a5,6f0 <component_tests+0x426>
+     652:	f8000793          	li	a5,-128
+     656:	07f00613          	li	a2,127
+     65a:	037787b3          	mul	a5,a5,s7
+     65e:	00059803          	lh	a6,0(a1)
+     662:	0685                	addi	a3,a3,1
+     664:	0589                	addi	a1,a1,2
+     666:	03560633          	mul	a2,a2,s5
+     66a:	97c2                	add	a5,a5,a6
+     66c:	97b2                	add	a5,a5,a2
+     66e:	0117d363          	bge	a5,a7,674 <component_tests+0x3aa>
+     672:	77e1                	lui	a5,0xffff8
+     674:	0147c463          	blt	a5,s4,67c <component_tests+0x3b2>
+     678:	fffa0793          	addi	a5,s4,-1 # 7fff <SM_EVENTS+0x5c03>
+     67c:	00071603          	lh	a2,0(a4)
+     680:	0709                	addi	a4,a4,2
+     682:	8f91                	sub	a5,a5,a2
+     684:	0017b793          	seqz	a5,a5
+     688:	8d7d                	and	a0,a0,a5
+     68a:	fd8691e3          	bne	a3,s8,64c <component_tests+0x382>
+     68e:	1d842783          	lw	a5,472(s0)
+     692:	0785                	addi	a5,a5,1 # ffff8001 <__stack_top+0xffef8001>
+     694:	1cf42c23          	sw	a5,472(s0)
+     698:	e511                	bnez	a0,6a4 <component_tests+0x3da>
+     69a:	6505                	lui	a0,0x1
+     69c:	85ce                	mv	a1,s3
+     69e:	46850513          	addi	a0,a0,1128 # 1468 <memset+0xc2>
+     6a2:	3e8d                	jal	214 <check.part.0>
+     6a4:	0b11                	addi	s6,s6,4
+     6a6:	f56497e3          	bne	s1,s6,5f4 <component_tests+0x32a>
+     6aa:	6505                	lui	a0,0x1
+     6ac:	85ca                	mv	a1,s2
+     6ae:	48850513          	addi	a0,a0,1160 # 1488 <memset+0xe2>
+     6b2:	4619                	li	a2,6
+     6b4:	34fd                	jal	1a2 <summary>
+     6b6:	48c12083          	lw	ra,1164(sp)
+     6ba:	48812403          	lw	s0,1160(sp)
+     6be:	48412483          	lw	s1,1156(sp)
+     6c2:	48012903          	lw	s2,1152(sp)
+     6c6:	47c12983          	lw	s3,1148(sp)
+     6ca:	47812a03          	lw	s4,1144(sp)
+     6ce:	47412a83          	lw	s5,1140(sp)
+     6d2:	47012b03          	lw	s6,1136(sp)
+     6d6:	46c12b83          	lw	s7,1132(sp)
+     6da:	46812c03          	lw	s8,1128(sp)
+     6de:	46412c83          	lw	s9,1124(sp)
+     6e2:	46012d03          	lw	s10,1120(sp)
+     6e6:	45c12d83          	lw	s11,1116(sp)
+     6ea:	49010113          	addi	sp,sp,1168
+     6ee:	8082                	ret
+     6f0:	07f00793          	li	a5,127
+     6f4:	f8000613          	li	a2,-128
+     6f8:	b78d                	j	65a <component_tests+0x390>
+     6fa:	10000a93          	li	s5,256
+     6fe:	8bd6                	mv	s7,s5
+     700:	8756                	mv	a4,s5
+     702:	bf29                	j	61c <component_tests+0x352>
+     704:	4a81                	li	s5,0
+     706:	4b81                	li	s7,0
+     708:	b735                	j	634 <component_tests+0x36a>
+     70a:	01611703          	lh	a4,22(sp)
+     70e:	16fd                	addi	a3,a3,-1
+     710:	e6d718e3          	bne	a4,a3,580 <component_tests+0x2b6>
+     714:	01811603          	lh	a2,24(sp)
+     718:	7761                	lui	a4,0xffff8
+     71a:	0721                	addi	a4,a4,8 # ffff8008 <__stack_top+0xffef8008>
+     71c:	76e1                	lui	a3,0xffff8
+     71e:	e6e611e3          	bne	a2,a4,580 <component_tests+0x2b6>
+     722:	01a11703          	lh	a4,26(sp)
+     726:	e4d71de3          	bne	a4,a3,580 <component_tests+0x2b6>
+     72a:	1cf42c23          	sw	a5,472(s0)
+     72e:	b585                	j	58e <component_tests+0x2c4>
+
+00000730 <replay_output>:
+     730:	7169                	addi	sp,sp,-304
+     732:	11512a23          	sw	s5,276(sp)
+     736:	6aad                	lui	s5,0xb
+     738:	2b4a8793          	addi	a5,s5,692 # b2b4 <W2>
+     73c:	12812423          	sw	s0,296(sp)
+     740:	12912223          	sw	s1,292(sp)
+     744:	13212023          	sw	s2,288(sp)
+     748:	11312e23          	sw	s3,284(sp)
+     74c:	11412c23          	sw	s4,280(sp)
+     750:	11712623          	sw	s7,268(sp)
+     754:	11812423          	sw	s8,264(sp)
+     758:	11912223          	sw	s9,260(sp)
+     75c:	11a12023          	sw	s10,256(sp)
+     760:	dfee                	sw	s11,252(sp)
+     762:	6b85                	lui	s7,0x1
+     764:	12112623          	sw	ra,300(sp)
+     768:	11612823          	sw	s6,272(sp)
+     76c:	c22a                	sw	a0,4(sp)
+     76e:	c63a                	sw	a4,12(sp)
+     770:	d802                	sw	zero,48(sp)
+     772:	da02                	sw	zero,52(sp)
+     774:	dc02                	sw	zero,56(sp)
+     776:	de02                	sw	zero,60(sp)
+     778:	c082                	sw	zero,64(sp)
+     77a:	c282                	sw	zero,68(sp)
+     77c:	c482                	sw	zero,72(sp)
+     77e:	c682                	sw	zero,76(sp)
+     780:	c882                	sw	zero,80(sp)
+     782:	ca82                	sw	zero,84(sp)
+     784:	cc82                	sw	zero,88(sp)
+     786:	ce82                	sw	zero,92(sp)
+     788:	d082                	sw	zero,96(sp)
+     78a:	d282                	sw	zero,100(sp)
+     78c:	d482                	sw	zero,104(sp)
+     78e:	d682                	sw	zero,108(sp)
+     790:	c03e                	sw	a5,0(sp)
+     792:	4a4b8793          	addi	a5,s7,1188 # 14a4 <memset+0xfe>
+     796:	8cae                	mv	s9,a1
+     798:	84b2                	mv	s1,a2
+     79a:	89b6                	mv	s3,a3
+     79c:	c43e                	sw	a5,8(sp)
+     79e:	4401                	li	s0,0
+     7a0:	07010c13          	addi	s8,sp,112
+     7a4:	01c10913          	addi	s2,sp,28
+     7a8:	04810d93          	addi	s11,sp,72
+     7ac:	04410a93          	addi	s5,sp,68
+     7b0:	00055a37          	lui	s4,0x55
+     7b4:	04000d13          	li	s10,64
+     7b8:	4b85                	li	s7,1
+     7ba:	4681                	li	a3,0
+     7bc:	4b01                	li	s6,0
+     7be:	0056d793          	srli	a5,a3,0x5
+     7c2:	078a                	slli	a5,a5,0x2
+     7c4:	97e6                	add	a5,a5,s9
+     7c6:	439c                	lw	a5,0(a5)
+     7c8:	001b1613          	slli	a2,s6,0x1
+     7cc:	9662                	add	a2,a2,s8
+     7ce:	00d7d7b3          	srl	a5,a5,a3
+     7d2:	8b85                	andi	a5,a5,1
+     7d4:	c781                	beqz	a5,7dc <replay_output+0xac>
+     7d6:	00d61023          	sh	a3,0(a2)
+     7da:	0b05                	addi	s6,s6,1
+     7dc:	0685                	addi	a3,a3,1 # ffff8001 <__stack_top+0xffef8001>
+     7de:	ffa690e3          	bne	a3,s10,7be <replay_output+0x8e>
+     7e2:	4605                	li	a2,1
+     7e4:	45b1                	li	a1,12
+     7e6:	1808                	addi	a0,sp,48
+     7e8:	307000ef          	jal	12ee <snn_test_decay>
+     7ec:	4582                	lw	a1,0(sp)
+     7ee:	86e2                	mv	a3,s8
+     7f0:	1808                	addi	a0,sp,48
+     7f2:	4631                	li	a2,12
+     7f4:	875a                	mv	a4,s6
+     7f6:	349000ef          	jal	133e <snn_test_accumulate>
+     7fa:	86ca                	mv	a3,s2
+     7fc:	866a                	mv	a2,s10
+     7fe:	1808                	addi	a0,sp,48
+     800:	45a9                	li	a1,10
+     802:	33f000ef          	jal	1340 <snn_test_fire>
+     806:	0ca05e63          	blez	a0,8e2 <replay_output+0x1b2>
+     80a:	0506                	slli	a0,a0,0x1
+     80c:	954a                	add	a0,a0,s2
+     80e:	86ca                	mv	a3,s2
+     810:	4581                	li	a1,0
+     812:	0006d703          	lhu	a4,0(a3)
+     816:	0689                	addi	a3,a3,2
+     818:	00271793          	slli	a5,a4,0x2
+     81c:	97ee                	add	a5,a5,s11
+     81e:	4390                	lw	a2,0(a5)
+     820:	00eb9733          	sll	a4,s7,a4
+     824:	8dd9                	or	a1,a1,a4
+     826:	00160713          	addi	a4,a2,1
+     82a:	c398                	sw	a4,0(a5)
+     82c:	fed513e3          	bne	a0,a3,812 <replay_output+0xe2>
+     830:	1818                	addi	a4,sp,48
+     832:	86a6                	mv	a3,s1
+     834:	4605                	li	a2,1
+     836:	00071783          	lh	a5,0(a4)
+     83a:	00069503          	lh	a0,0(a3)
+     83e:	0709                	addi	a4,a4,2
+     840:	0689                	addi	a3,a3,2
+     842:	8f89                	sub	a5,a5,a0
+     844:	0017b793          	seqz	a5,a5
+     848:	8e7d                	and	a2,a2,a5
+     84a:	feea96e3          	bne	s5,a4,836 <replay_output+0x106>
+     84e:	1d8a2783          	lw	a5,472(s4) # 551d8 <checks>
+     852:	0785                	addi	a5,a5,1
+     854:	c609                	beqz	a2,85e <replay_output+0x12e>
+     856:	0009d703          	lhu	a4,0(s3)
+     85a:	08b70163          	beq	a4,a1,8dc <replay_output+0x1ac>
+     85e:	4522                	lw	a0,8(sp)
+     860:	85a2                	mv	a1,s0
+     862:	1cfa2c23          	sw	a5,472(s4)
+     866:	327d                	jal	214 <check.part.0>
+     868:	4792                	lw	a5,4(sp)
+     86a:	0405                	addi	s0,s0,1
+     86c:	04d1                	addi	s1,s1,20 # 10000014 <__stack_top+0xff00014>
+     86e:	0ca1                	addi	s9,s9,8
+     870:	0989                	addi	s3,s3,2
+     872:	f48794e3          	bne	a5,s0,7ba <replay_output+0x8a>
+     876:	4732                	lw	a4,12(sp)
+     878:	4685                	li	a3,1
+     87a:	000da783          	lw	a5,0(s11)
+     87e:	4310                	lw	a2,0(a4)
+     880:	0d91                	addi	s11,s11,4
+     882:	0711                	addi	a4,a4,4
+     884:	8f91                	sub	a5,a5,a2
+     886:	0017b793          	seqz	a5,a5
+     88a:	8efd                	and	a3,a3,a5
+     88c:	ffbc17e3          	bne	s8,s11,87a <replay_output+0x14a>
+     890:	1d8a2783          	lw	a5,472(s4)
+     894:	0785                	addi	a5,a5,1
+     896:	1cfa2c23          	sw	a5,472(s4)
+     89a:	e691                	bnez	a3,8a6 <replay_output+0x176>
+     89c:	6505                	lui	a0,0x1
+     89e:	85a2                	mv	a1,s0
+     8a0:	4b450513          	addi	a0,a0,1204 # 14b4 <memset+0x10e>
+     8a4:	3a85                	jal	214 <check.part.0>
+     8a6:	12c12083          	lw	ra,300(sp)
+     8aa:	12812403          	lw	s0,296(sp)
+     8ae:	12412483          	lw	s1,292(sp)
+     8b2:	12012903          	lw	s2,288(sp)
+     8b6:	11c12983          	lw	s3,284(sp)
+     8ba:	11812a03          	lw	s4,280(sp)
+     8be:	11412a83          	lw	s5,276(sp)
+     8c2:	11012b03          	lw	s6,272(sp)
+     8c6:	10c12b83          	lw	s7,268(sp)
+     8ca:	10812c03          	lw	s8,264(sp)
+     8ce:	10412c83          	lw	s9,260(sp)
+     8d2:	10012d03          	lw	s10,256(sp)
+     8d6:	5dfe                	lw	s11,252(sp)
+     8d8:	6155                	addi	sp,sp,304
+     8da:	8082                	ret
+     8dc:	1cfa2c23          	sw	a5,472(s4)
+     8e0:	b761                	j	868 <replay_output+0x138>
+     8e2:	4581                	li	a1,0
+     8e4:	b7b1                	j	830 <replay_output+0x100>
+
+000008e6 <main>:
+     8e6:	7135                	addi	sp,sp,-160
+     8e8:	cf06                	sw	ra,156(sp)
+     8ea:	cd22                	sw	s0,152(sp)
+     8ec:	cb26                	sw	s1,148(sp)
+     8ee:	c94a                	sw	s2,144(sp)
+     8f0:	c74e                	sw	s3,140(sp)
+     8f2:	c552                	sw	s4,136(sp)
+     8f4:	c356                	sw	s5,132(sp)
+     8f6:	c15a                	sw	s6,128(sp)
+     8f8:	dede                	sw	s7,124(sp)
+     8fa:	dce2                	sw	s8,120(sp)
+     8fc:	dae6                	sw	s9,116(sp)
+     8fe:	d8ea                	sw	s10,112(sp)
+     900:	d6ee                	sw	s11,108(sp)
+     902:	32001073          	csrw	mcountinhibit,zero
+     906:	6785                	lui	a5,0x1
+     908:	6685                	lui	a3,0x1
+     90a:	4c478793          	addi	a5,a5,1220 # 14c4 <memset+0x11e>
+     90e:	4e868693          	addi	a3,a3,1256 # 14e8 <memset+0x142>
+     912:	05300713          	li	a4,83
+     916:	10000437          	lui	s0,0x10000
+     91a:	0785                	addi	a5,a5,1
+     91c:	c018                	sw	a4,0(s0)
+     91e:	0007c703          	lbu	a4,0(a5)
+     922:	fed79ce3          	bne	a5,a3,91a <main+0x34>
+     926:	4509                	li	a0,2
+     928:	82fff0ef          	jal	156 <number>
+     92c:	47a9                	li	a5,10
+     92e:	c01c                	sw	a5,0(s0)
+     930:	6685                	lui	a3,0x1
+     932:	6785                	lui	a5,0x1
+     934:	4ec78793          	addi	a5,a5,1260 # 14ec <memset+0x146>
+     938:	53468693          	addi	a3,a3,1332 # 1534 <memset+0x18e>
+     93c:	04300713          	li	a4,67
+     940:	10000637          	lui	a2,0x10000
+     944:	0785                	addi	a5,a5,1
+     946:	c218                	sw	a4,0(a2)
+     948:	0007c703          	lbu	a4,0(a5)
+     94c:	fed79ce3          	bne	a5,a3,944 <main+0x5e>
+     950:	6785                	lui	a5,0x1
+     952:	6685                	lui	a3,0x1
+     954:	53878793          	addi	a5,a5,1336 # 1538 <memset+0x192>
+     958:	58368693          	addi	a3,a3,1411 # 1583 <memset+0x1dd>
+     95c:	05000713          	li	a4,80
+     960:	10000637          	lui	a2,0x10000
+     964:	0785                	addi	a5,a5,1
+     966:	c218                	sw	a4,0(a2)
+     968:	0007c703          	lbu	a4,0(a5)
+     96c:	fed79ce3          	bne	a5,a3,964 <main+0x7e>
+     970:	3aa9                	jal	2ca <component_tests>
+     972:	6729                	lui	a4,0xa
+     974:	66a9                	lui	a3,0xa
+     976:	6629                	lui	a2,0xa
+     978:	65ad                	lui	a1,0xb
+     97a:	5c070713          	addi	a4,a4,1472 # a5c0 <TV_S0_CNT>
+     97e:	5e868693          	addi	a3,a3,1512 # a5e8 <TV_S0_S2>
+     982:	63860613          	addi	a2,a2,1592 # a638 <TV_S0_V2>
+     986:	94458593          	addi	a1,a1,-1724 # a944 <TV_S0_S1>
+     98a:	00055937          	lui	s2,0x55
+     98e:	02700513          	li	a0,39
+     992:	000559b7          	lui	s3,0x55
+     996:	1dc9a483          	lw	s1,476(s3) # 551dc <failures>
+     99a:	1d892403          	lw	s0,472(s2) # 551d8 <checks>
+     99e:	3b49                	jal	730 <replay_output>
+     9a0:	6729                	lui	a4,0xa
+     9a2:	66a9                	lui	a3,0xa
+     9a4:	6629                	lui	a2,0xa
+     9a6:	65a9                	lui	a1,0xa
+     9a8:	10470713          	addi	a4,a4,260 # a104 <TV_S1_CNT>
+     9ac:	12c68693          	addi	a3,a3,300 # a12c <TV_S1_S2>
+     9b0:	17c60613          	addi	a2,a2,380 # a17c <TV_S1_V2>
+     9b4:	48858593          	addi	a1,a1,1160 # a488 <TV_S1_S1>
+     9b8:	02700513          	li	a0,39
+     9bc:	3b95                	jal	730 <replay_output>
+     9be:	6729                	lui	a4,0xa
+     9c0:	66a9                	lui	a3,0xa
+     9c2:	6629                	lui	a2,0xa
+     9c4:	65a9                	lui	a1,0xa
+     9c6:	c4870713          	addi	a4,a4,-952 # 9c48 <TV_S2_CNT>
+     9ca:	c7068693          	addi	a3,a3,-912 # 9c70 <TV_S2_S2>
+     9ce:	cc060613          	addi	a2,a2,-832 # 9cc0 <TV_S2_V2>
+     9d2:	fcc58593          	addi	a1,a1,-52 # 9fcc <TV_S2_S1>
+     9d6:	02700513          	li	a0,39
+     9da:	3b99                	jal	730 <replay_output>
+     9dc:	6725                	lui	a4,0x9
+     9de:	66a5                	lui	a3,0x9
+     9e0:	6629                	lui	a2,0xa
+     9e2:	65a9                	lui	a1,0xa
+     9e4:	7ac70713          	addi	a4,a4,1964 # 97ac <TV_S3_CNT>
+     9e8:	7d468693          	addi	a3,a3,2004 # 97d4 <TV_S3_S2>
+     9ec:	82060613          	addi	a2,a2,-2016 # 9820 <TV_S3_V2>
+     9f0:	b1858593          	addi	a1,a1,-1256 # 9b18 <TV_S3_S1>
+     9f4:	02600513          	li	a0,38
+     9f8:	3b25                	jal	730 <replay_output>
+     9fa:	1d892a83          	lw	s5,472(s2)
+     9fe:	6505                	lui	a0,0x1
+     a00:	85a6                	mv	a1,s1
+     a02:	408a8633          	sub	a2,s5,s0
+     a06:	61850513          	addi	a0,a0,1560 # 1618 <memset+0x272>
+     a0a:	f98ff0ef          	jal	1a2 <summary>
+     a0e:	6789                	lui	a5,0x2
+     a10:	6e05                	lui	t3,0x1
+     a12:	6305                	lui	t1,0x1
+     a14:	1ac78a13          	addi	s4,a5,428 # 21ac <SM_INIT2>
+     a18:	58de0793          	addi	a5,t3,1421 # 158d <memset+0x1e7>
+     a1c:	6885                	lui	a7,0x1
+     a1e:	c63e                	sw	a5,12(sp)
+     a20:	59d30793          	addi	a5,t1,1437 # 159d <memset+0x1f7>
+     a24:	6505                	lui	a0,0x1
+     a26:	c83e                	sw	a5,16(sp)
+     a28:	5b288793          	addi	a5,a7,1458 # 15b2 <memset+0x20c>
+     a2c:	6625                	lui	a2,0x9
+     a2e:	ca3e                	sw	a5,20(sp)
+     a30:	5c650793          	addi	a5,a0,1478 # 15c6 <memset+0x220>
+     a34:	1dc9a983          	lw	s3,476(s3)
+     a38:	66a5                	lui	a3,0x9
+     a3a:	cc3e                	sw	a5,24(sp)
+     a3c:	75460793          	addi	a5,a2,1876 # 9754 <SM_STEP>
+     a40:	6705                	lui	a4,0x1
+     a42:	d83e                	sw	a5,48(sp)
+     a44:	70c68793          	addi	a5,a3,1804 # 970c <SM_OFF>
+     a48:	6ea5                	lui	t4,0x9
+     a4a:	6589                	lui	a1,0x2
+     a4c:	000544b7          	lui	s1,0x54
+     a50:	00054437          	lui	s0,0x54
+     a54:	da3e                	sw	a5,52(sp)
+     a56:	7d870793          	addi	a5,a4,2008 # 17d8 <SM_V2>
+     a5a:	05410c93          	addi	s9,sp,84
+     a5e:	798e8293          	addi	t0,t4,1944 # 9798 <SM_START>
+     a62:	1fc58593          	addi	a1,a1,508 # 21fc <SM_INIT1>
+     a66:	d7448493          	addi	s1,s1,-652 # 53d74 <state>
+     a6a:	df440413          	addi	s0,s0,-524 # 53df4 <state+0x80>
+     a6e:	dc3e                	sw	a5,56(sp)
+     a70:	03100613          	li	a2,49
+     a74:	d602                	sw	zero,44(sp)
+     a76:	de56                	sw	s5,60(sp)
+     a78:	c0ce                	sw	s3,64(sp)
+     a7a:	8526                	mv	a0,s1
+     a7c:	c42e                	sw	a1,8(sp)
+     a7e:	c232                	sw	a2,4(sp)
+     a80:	c016                	sw	t0,0(sp)
+     a82:	23e1                	jal	104a <snn_reset>
+     a84:	45a2                	lw	a1,8(sp)
+     a86:	4282                	lw	t0,0(sp)
+     a88:	4612                	lw	a2,4(sp)
+     a8a:	872e                	mv	a4,a1
+     a8c:	87a6                	mv	a5,s1
+     a8e:	4314                	lw	a3,0(a4)
+     a90:	0791                	addi	a5,a5,4
+     a92:	0711                	addi	a4,a4,4
+     a94:	fed7ae23          	sw	a3,-4(a5)
+     a98:	fef41be3          	bne	s0,a5,a8e <main+0x1a8>
+     a9c:	87d2                	mv	a5,s4
+     a9e:	014a0713          	addi	a4,s4,20
+     aa2:	86a2                	mv	a3,s0
+     aa4:	4388                	lw	a0,0(a5)
+     aa6:	0791                	addi	a5,a5,4
+     aa8:	0691                	addi	a3,a3,4
+     aaa:	fea6ae23          	sw	a0,-4(a3)
+     aae:	fee79be3          	bne	a5,a4,aa4 <main+0x1be>
+     ab2:	0002ab83          	lw	s7,0(t0)
+     ab6:	0042a783          	lw	a5,4(t0)
+     aba:	855e                	mv	a0,s7
+     abc:	3cfbfd63          	bgeu	s7,a5,e96 <main+0x5b0>
+     ac0:	002b9893          	slli	a7,s7,0x2
+     ac4:	01788e33          	add	t3,a7,s7
+     ac8:	6785                	lui	a5,0x1
+     aca:	0e0a                	slli	t3,t3,0x2
+     acc:	68478793          	addi	a5,a5,1668 # 1684 <SM_COUNTS>
+     ad0:	00fe0b33          	add	s6,t3,a5
+     ad4:	57c2                	lw	a5,48(sp)
+     ad6:	6f09                	lui	t5,0x2
+     ad8:	6e85                	lui	t4,0x1
+     ada:	00f88ab3          	add	s5,a7,a5
+     ade:	57d2                	lw	a5,52(sp)
+     ae0:	6309                	lui	t1,0x2
+     ae2:	00054537          	lui	a0,0x54
+     ae6:	00f88a33          	add	s4,a7,a5
+     aea:	3fcf0793          	addi	a5,t5,1020 # 23fc <SM_EVENTS>
+     aee:	ce3e                	sw	a5,28(sp)
+     af0:	670e8793          	addi	a5,t4,1648 # 1670 <SM_PRED>
+     af4:	d23e                	sw	a5,36(sp)
+     af6:	92c30793          	addi	a5,t1,-1748 # 192c <SM_V1>
+     afa:	5fe2                	lw	t6,56(sp)
+     afc:	6685                	lui	a3,0x1
+     afe:	d03e                	sw	a5,32(sp)
+     b00:	f3050793          	addi	a5,a0,-208 # 53f30 <state+0x1bc>
+     b04:	c23e                	sw	a5,4(sp)
+     b06:	63868793          	addi	a5,a3,1592 # 1638 <memset+0x292>
+     b0a:	00054837          	lui	a6,0x54
+     b0e:	d43e                	sw	a5,40(sp)
+     b10:	87d2                	mv	a5,s4
+     b12:	01fe09b3          	add	s3,t3,t6
+     b16:	8a5a                	mv	s4,s6
+     b18:	e0880c13          	addi	s8,a6,-504 # 53e08 <state+0x94>
+     b1c:	8b56                	mv	s6,s5
+     b1e:	4d81                	li	s11,0
+     b20:	8ade                	mv	s5,s7
+     b22:	4d01                	li	s10,0
+     b24:	c416                	sw	t0,8(sp)
+     b26:	c2b2                	sw	a2,68(sp)
+     b28:	c4ae                	sw	a1,72(sp)
+     b2a:	c6ba                	sw	a4,76(sp)
+     b2c:	8bbe                	mv	s7,a5
+     b2e:	b0002773          	csrr	a4,mcycle
+     b32:	000ba783          	lw	a5,0(s7)
+     b36:	004ba683          	lw	a3,4(s7)
+     b3a:	c03a                	sw	a4,0(sp)
+     b3c:	4772                	lw	a4,28(sp)
+     b3e:	000b2583          	lw	a1,0(s6)
+     b42:	00179613          	slli	a2,a5,0x1
+     b46:	963a                	add	a2,a2,a4
+     b48:	8e9d                	sub	a3,a3,a5
+     b4a:	8526                	mv	a0,s1
+     b4c:	23b9                	jal	109a <snn_process_step>
+     b4e:	b00027f3          	csrr	a5,mcycle
+     b52:	4702                	lw	a4,0(sp)
+     b54:	97ea                	add	a5,a5,s10
+     b56:	8526                	mv	a0,s1
+     b58:	40e78d33          	sub	s10,a5,a4
+     b5c:	004ba783          	lw	a5,4(s7)
+     b60:	000ba703          	lw	a4,0(s7)
+     b64:	97ee                	add	a5,a5,s11
+     b66:	40e78db3          	sub	s11,a5,a4
+     b6a:	2f81                	jal	12ba <snn_predict>
+     b6c:	5792                	lw	a5,36(sp)
+     b6e:	5702                	lw	a4,32(sp)
+     b70:	007a9693          	slli	a3,s5,0x7
+     b74:	97d6                	add	a5,a5,s5
+     b76:	0007c783          	lbu	a5,0(a5)
+     b7a:	96ba                	add	a3,a3,a4
+     b7c:	8726                	mv	a4,s1
+     b7e:	8f89                	sub	a5,a5,a0
+     b80:	0017b613          	seqz	a2,a5
+     b84:	00071783          	lh	a5,0(a4)
+     b88:	00069583          	lh	a1,0(a3)
+     b8c:	0709                	addi	a4,a4,2
+     b8e:	0689                	addi	a3,a3,2
+     b90:	8f8d                	sub	a5,a5,a1
+     b92:	0017b793          	seqz	a5,a5
+     b96:	8e7d                	and	a2,a2,a5
+     b98:	fee416e3          	bne	s0,a4,b84 <main+0x29e>
+     b9c:	000557b7          	lui	a5,0x55
+     ba0:	1c078593          	addi	a1,a5,448 # 551c0 <__global_pointer$+0xc4c>
+     ba4:	86d2                	mv	a3,s4
+     ba6:	874e                	mv	a4,s3
+     ba8:	87a2                	mv	a5,s0
+     baa:	a801                	j	bba <main+0x2d4>
+     bac:	0789                	addi	a5,a5,2
+     bae:	4601                	li	a2,0
+     bb0:	0709                	addi	a4,a4,2
+     bb2:	0689                	addi	a3,a3,2
+     bb4:	0589                	addi	a1,a1,2
+     bb6:	02fc0763          	beq	s8,a5,be4 <main+0x2fe>
+     bba:	00079803          	lh	a6,0(a5)
+     bbe:	00071503          	lh	a0,0(a4)
+     bc2:	fea815e3          	bne	a6,a0,bac <main+0x2c6>
+     bc6:	0005d503          	lhu	a0,0(a1)
+     bca:	0006d803          	lhu	a6,0(a3)
+     bce:	0789                	addi	a5,a5,2
+     bd0:	0709                	addi	a4,a4,2
+     bd2:	41050533          	sub	a0,a0,a6
+     bd6:	00153513          	seqz	a0,a0
+     bda:	8e69                	and	a2,a2,a0
+     bdc:	0689                	addi	a3,a3,2
+     bde:	0589                	addi	a1,a1,2
+     be0:	fcfc1de3          	bne	s8,a5,bba <main+0x2d4>
+     be4:	000547b7          	lui	a5,0x54
+     be8:	e0c78793          	addi	a5,a5,-500 # 53e0c <state+0x98>
+     bec:	4398                	lw	a4,0(a5)
+     bee:	0791                	addi	a5,a5,4
+     bf0:	00173713          	seqz	a4,a4
+     bf4:	8e79                	and	a2,a2,a4
+     bf6:	4712                	lw	a4,4(sp)
+     bf8:	fef71ae3          	bne	a4,a5,bec <main+0x306>
+     bfc:	1d892783          	lw	a5,472(s2)
+     c00:	0785                	addi	a5,a5,1
+     c02:	1cf92c23          	sw	a5,472(s2)
+     c06:	e609                	bnez	a2,c10 <main+0x32a>
+     c08:	5522                	lw	a0,40(sp)
+     c0a:	85d6                	mv	a1,s5
+     c0c:	e08ff0ef          	jal	214 <check.part.0>
+     c10:	47a2                	lw	a5,8(sp)
+     c12:	0a85                	addi	s5,s5,1
+     c14:	0b11                	addi	s6,s6,4
+     c16:	43dc                	lw	a5,4(a5)
+     c18:	0b91                	addi	s7,s7,4
+     c1a:	09d1                	addi	s3,s3,20
+     c1c:	0a51                	addi	s4,s4,20
+     c1e:	f0fae8e3          	bltu	s5,a5,b2e <main+0x248>
+     c22:	42a2                	lw	t0,8(sp)
+     c24:	4616                	lw	a2,68(sp)
+     c26:	45a6                	lw	a1,72(sp)
+     c28:	4736                	lw	a4,76(sp)
+     c2a:	0002a503          	lw	a0,0(t0)
+     c2e:	56b2                	lw	a3,44(sp)
+     c30:	05300813          	li	a6,83
+     c34:	100008b7          	lui	a7,0x10000
+     c38:	96ea                	add	a3,a3,s10
+     c3a:	d636                	sw	a3,44(sp)
+     c3c:	6685                	lui	a3,0x1
+     c3e:	58468693          	addi	a3,a3,1412 # 1584 <memset+0x1de>
+     c42:	4332                	lw	t1,12(sp)
+     c44:	0685                	addi	a3,a3,1
+     c46:	0108a023          	sw	a6,0(a7) # 10000000 <__stack_top+0xff00000>
+     c4a:	0006c803          	lbu	a6,0(a3)
+     c4e:	fe669ae3          	bne	a3,t1,c42 <main+0x35c>
+     c52:	6685                	lui	a3,0x1
+     c54:	00c8a023          	sw	a2,0(a7)
+     c58:	03a00813          	li	a6,58
+     c5c:	59068693          	addi	a3,a3,1424 # 1590 <memset+0x1ea>
+     c60:	100008b7          	lui	a7,0x10000
+     c64:	4342                	lw	t1,16(sp)
+     c66:	0685                	addi	a3,a3,1
+     c68:	0108a023          	sw	a6,0(a7) # 10000000 <__stack_top+0xff00000>
+     c6c:	0006c803          	lbu	a6,0(a3)
+     c70:	fe669ae3          	bne	a3,t1,c64 <main+0x37e>
+     c74:	ccccde37          	lui	t3,0xccccd
+     c78:	ccde0e13          	addi	t3,t3,-819 # cccccccd <__stack_top+0xccbccccd>
+     c7c:	4881                	li	a7,0
+     c7e:	4ea5                	li	t4,9
+     c80:	03cdb333          	mulhu	t1,s11,t3
+     c84:	0885                	addi	a7,a7,1
+     c86:	011c8833          	add	a6,s9,a7
+     c8a:	8f6e                	mv	t5,s11
+     c8c:	00335313          	srli	t1,t1,0x3
+     c90:	00231693          	slli	a3,t1,0x2
+     c94:	969a                	add	a3,a3,t1
+     c96:	0686                	slli	a3,a3,0x1
+     c98:	40dd86b3          	sub	a3,s11,a3
+     c9c:	03068693          	addi	a3,a3,48
+     ca0:	fed80fa3          	sb	a3,-1(a6)
+     ca4:	8d9a                	mv	s11,t1
+     ca6:	fdeeede3          	bltu	t4,t5,c80 <main+0x39a>
+     caa:	86c2                	mv	a3,a6
+     cac:	100008b7          	lui	a7,0x10000
+     cb0:	fff6c803          	lbu	a6,-1(a3)
+     cb4:	16fd                	addi	a3,a3,-1
+     cb6:	0108a023          	sw	a6,0(a7) # 10000000 <__stack_top+0xff00000>
+     cba:	fedc9be3          	bne	s9,a3,cb0 <main+0x3ca>
+     cbe:	6685                	lui	a3,0x1
+     cc0:	02000813          	li	a6,32
+     cc4:	5a068693          	addi	a3,a3,1440 # 15a0 <memset+0x1fa>
+     cc8:	100008b7          	lui	a7,0x10000
+     ccc:	4352                	lw	t1,20(sp)
+     cce:	0685                	addi	a3,a3,1
+     cd0:	0108a023          	sw	a6,0(a7) # 10000000 <__stack_top+0xff00000>
+     cd4:	0006c803          	lbu	a6,0(a3)
+     cd8:	fe669ae3          	bne	a3,t1,ccc <main+0x3e6>
+     cdc:	ccccde37          	lui	t3,0xccccd
+     ce0:	8f89                	sub	a5,a5,a0
+     ce2:	ccde0e13          	addi	t3,t3,-819 # cccccccd <__stack_top+0xccbccccd>
+     ce6:	4881                	li	a7,0
+     ce8:	4ea5                	li	t4,9
+     cea:	03c7b6b3          	mulhu	a3,a5,t3
+     cee:	0885                	addi	a7,a7,1
+     cf0:	833e                	mv	t1,a5
+     cf2:	011c8833          	add	a6,s9,a7
+     cf6:	828d                	srli	a3,a3,0x3
+     cf8:	00269513          	slli	a0,a3,0x2
+     cfc:	9536                	add	a0,a0,a3
+     cfe:	0506                	slli	a0,a0,0x1
+     d00:	8f89                	sub	a5,a5,a0
+     d02:	03078793          	addi	a5,a5,48
+     d06:	fef80fa3          	sb	a5,-1(a6)
+     d0a:	87b6                	mv	a5,a3
+     d0c:	fc6eefe3          	bltu	t4,t1,cea <main+0x404>
+     d10:	87c2                	mv	a5,a6
+     d12:	10000537          	lui	a0,0x10000
+     d16:	fff7c683          	lbu	a3,-1(a5)
+     d1a:	17fd                	addi	a5,a5,-1
+     d1c:	c114                	sw	a3,0(a0)
+     d1e:	fefc9ce3          	bne	s9,a5,d16 <main+0x430>
+     d22:	6785                	lui	a5,0x1
+     d24:	02000693          	li	a3,32
+     d28:	5b478793          	addi	a5,a5,1460 # 15b4 <memset+0x20e>
+     d2c:	10000537          	lui	a0,0x10000
+     d30:	4862                	lw	a6,24(sp)
+     d32:	0785                	addi	a5,a5,1
+     d34:	c114                	sw	a3,0(a0)
+     d36:	0007c683          	lbu	a3,0(a5)
+     d3a:	ff079be3          	bne	a5,a6,d30 <main+0x44a>
+     d3e:	ccccd337          	lui	t1,0xccccd
+     d42:	ccd30313          	addi	t1,t1,-819 # cccccccd <__stack_top+0xccbccccd>
+     d46:	4801                	li	a6,0
+     d48:	4e25                	li	t3,9
+     d4a:	026d36b3          	mulhu	a3,s10,t1
+     d4e:	0805                	addi	a6,a6,1
+     d50:	010c8533          	add	a0,s9,a6
+     d54:	88ea                	mv	a7,s10
+     d56:	828d                	srli	a3,a3,0x3
+     d58:	00269793          	slli	a5,a3,0x2
+     d5c:	97b6                	add	a5,a5,a3
+     d5e:	0786                	slli	a5,a5,0x1
+     d60:	40fd07b3          	sub	a5,s10,a5
+     d64:	03078793          	addi	a5,a5,48
+     d68:	fef50fa3          	sb	a5,-1(a0) # fffffff <__stack_top+0xfefffff>
+     d6c:	8d36                	mv	s10,a3
+     d6e:	fd1e6ee3          	bltu	t3,a7,d4a <main+0x464>
+     d72:	87aa                	mv	a5,a0
+     d74:	10000537          	lui	a0,0x10000
+     d78:	fff7c683          	lbu	a3,-1(a5)
+     d7c:	17fd                	addi	a5,a5,-1
+     d7e:	c114                	sw	a3,0(a0)
+     d80:	fefc9ce3          	bne	s9,a5,d78 <main+0x492>
+     d84:	47a9                	li	a5,10
+     d86:	c11c                	sw	a5,0(a0)
+     d88:	0605                	addi	a2,a2,1
+     d8a:	03500793          	li	a5,53
+     d8e:	0291                	addi	t0,t0,4
+     d90:	08058593          	addi	a1,a1,128
+     d94:	00f60463          	beq	a2,a5,d9c <main+0x4b6>
+     d98:	8a3a                	mv	s4,a4
+     d9a:	b1c5                	j	a7a <main+0x194>
+     d9c:	5af2                	lw	s5,60(sp)
+     d9e:	1d892603          	lw	a2,472(s2)
+     da2:	4586                	lw	a1,64(sp)
+     da4:	6505                	lui	a0,0x1
+     da6:	41560633          	sub	a2,a2,s5
+     daa:	65050513          	addi	a0,a0,1616 # 1650 <memset+0x2aa>
+     dae:	bf4ff0ef          	jal	1a2 <summary>
+     db2:	6785                	lui	a5,0x1
+     db4:	6685                	lui	a3,0x1
+     db6:	5c878793          	addi	a5,a5,1480 # 15c8 <memset+0x222>
+     dba:	5ef68693          	addi	a3,a3,1519 # 15ef <memset+0x249>
+     dbe:	05300713          	li	a4,83
+     dc2:	10000437          	lui	s0,0x10000
+     dc6:	0785                	addi	a5,a5,1
+     dc8:	c018                	sw	a4,0(s0)
+     dca:	0007c703          	lbu	a4,0(a5)
+     dce:	fed79ce3          	bne	a5,a3,dc6 <main+0x4e0>
+     dd2:	5532                	lw	a0,44(sp)
+     dd4:	100004b7          	lui	s1,0x10000
+     dd8:	b7eff0ef          	jal	156 <number>
+     ddc:	47a9                	li	a5,10
+     dde:	c01c                	sw	a5,0(s0)
+     de0:	6685                	lui	a3,0x1
+     de2:	6785                	lui	a5,0x1
+     de4:	5f078793          	addi	a5,a5,1520 # 15f0 <memset+0x24a>
+     de8:	5f768693          	addi	a3,a3,1527 # 15f7 <memset+0x251>
+     dec:	05400713          	li	a4,84
+     df0:	0785                	addi	a5,a5,1
+     df2:	c098                	sw	a4,0(s1)
+     df4:	0007c703          	lbu	a4,0(a5)
+     df8:	fed79ce3          	bne	a5,a3,df0 <main+0x50a>
+     dfc:	000557b7          	lui	a5,0x55
+     e00:	1dc7a783          	lw	a5,476(a5) # 551dc <failures>
+     e04:	1d892503          	lw	a0,472(s2)
+     e08:	02000413          	li	s0,32
+     e0c:	8d1d                	sub	a0,a0,a5
+     e0e:	b48ff0ef          	jal	156 <number>
+     e12:	02f00793          	li	a5,47
+     e16:	c080                	sw	s0,0(s1)
+     e18:	c09c                	sw	a5,0(s1)
+     e1a:	c080                	sw	s0,0(s1)
+     e1c:	1d892503          	lw	a0,472(s2)
+     e20:	b36ff0ef          	jal	156 <number>
+     e24:	6785                	lui	a5,0x1
+     e26:	6685                	lui	a3,0x1
+     e28:	8722                	mv	a4,s0
+     e2a:	3bc78793          	addi	a5,a5,956 # 13bc <memset+0x16>
+     e2e:	3c468693          	addi	a3,a3,964 # 13c4 <memset+0x1e>
+     e32:	10000637          	lui	a2,0x10000
+     e36:	0785                	addi	a5,a5,1
+     e38:	c218                	sw	a4,0(a2)
+     e3a:	0007c703          	lbu	a4,0(a5)
+     e3e:	fed79ce3          	bne	a5,a3,e36 <main+0x550>
+     e42:	000557b7          	lui	a5,0x55
+     e46:	1dc7a783          	lw	a5,476(a5) # 551dc <failures>
+     e4a:	e3b1                	bnez	a5,e8e <main+0x5a8>
+     e4c:	6785                	lui	a5,0x1
+     e4e:	5f878793          	addi	a5,a5,1528 # 15f8 <memset+0x252>
+     e52:	05300713          	li	a4,83
+     e56:	100006b7          	lui	a3,0x10000
+     e5a:	0785                	addi	a5,a5,1
+     e5c:	c298                	sw	a4,0(a3)
+     e5e:	0007c703          	lbu	a4,0(a5)
+     e62:	ff65                	bnez	a4,e5a <main+0x574>
+     e64:	000557b7          	lui	a5,0x55
+     e68:	1dc7a503          	lw	a0,476(a5) # 551dc <failures>
+     e6c:	40fa                	lw	ra,156(sp)
+     e6e:	446a                	lw	s0,152(sp)
+     e70:	44da                	lw	s1,148(sp)
+     e72:	494a                	lw	s2,144(sp)
+     e74:	49ba                	lw	s3,140(sp)
+     e76:	4a2a                	lw	s4,136(sp)
+     e78:	4a9a                	lw	s5,132(sp)
+     e7a:	4b0a                	lw	s6,128(sp)
+     e7c:	5bf6                	lw	s7,124(sp)
+     e7e:	5c66                	lw	s8,120(sp)
+     e80:	5cd6                	lw	s9,116(sp)
+     e82:	5d46                	lw	s10,112(sp)
+     e84:	5db6                	lw	s11,108(sp)
+     e86:	00a03533          	snez	a0,a0
+     e8a:	610d                	addi	sp,sp,160
+     e8c:	8082                	ret
+     e8e:	6785                	lui	a5,0x1
+     e90:	60878793          	addi	a5,a5,1544 # 1608 <memset+0x262>
+     e94:	bf7d                	j	e52 <main+0x56c>
+     e96:	4d81                	li	s11,0
+     e98:	4d01                	li	s10,0
+     e9a:	bb51                	j	c2e <main+0x348>
+
+00000e9c <accumulate_packed>:
+     e9c:	04e05a63          	blez	a4,ef0 <accumulate_packed+0x54>
+     ea0:	0706                	slli	a4,a4,0x1
+     ea2:	478d                	li	a5,3
+     ea4:	00e68f33          	add	t5,a3,a4
+     ea8:	04c7d563          	bge	a5,a2,ef2 <accumulate_packed+0x56>
+     eac:	41f65e93          	srai	t4,a2,0x1f
+     eb0:	00fefeb3          	and	t4,t4,a5
+     eb4:	9eb2                	add	t4,t4,a2
+     eb6:	402ede93          	srai	t4,t4,0x2
+     eba:	0006d883          	lhu	a7,0(a3) # 10000000 <__stack_top+0xff00000>
+     ebe:	87aa                	mv	a5,a0
+     ec0:	4301                	li	t1,0
+     ec2:	02c888b3          	mul	a7,a7,a2
+     ec6:	98ae                	add	a7,a7,a1
+     ec8:	0008ae03          	lw	t3,0(a7)
+     ecc:	0007a803          	lw	a6,0(a5)
+     ed0:	43d8                	lw	a4,4(a5)
+     ed2:	01c8582b          	.insn	4, 0x01c8582b
+     ed6:	03c7572b          	.insn	4, 0x03c7572b
+     eda:	0107a023          	sw	a6,0(a5)
+     ede:	c3d8                	sw	a4,4(a5)
+     ee0:	0305                	addi	t1,t1,1
+     ee2:	0891                	addi	a7,a7,4
+     ee4:	07a1                	addi	a5,a5,8
+     ee6:	ffd341e3          	blt	t1,t4,ec8 <accumulate_packed+0x2c>
+     eea:	0689                	addi	a3,a3,2
+     eec:	fde697e3          	bne	a3,t5,eba <accumulate_packed+0x1e>
+     ef0:	8082                	ret
+     ef2:	00268793          	addi	a5,a3,2
+     ef6:	0691                	addi	a3,a3,4
+     ef8:	feff0ce3          	beq	t5,a5,ef0 <accumulate_packed+0x54>
+     efc:	ffe69be3          	bne	a3,t5,ef2 <accumulate_packed+0x56>
+     f00:	8082                	ret
+
+00000f02 <accumulate>:
+     f02:	715d                	addi	sp,sp,-80
+     f04:	c4a2                	sw	s0,72(sp)
+     f06:	c0ca                	sw	s2,64(sp)
+     f08:	c686                	sw	ra,76(sp)
+     f0a:	c2a6                	sw	s1,68(sp)
+     f0c:	de4e                	sw	s3,60(sp)
+     f0e:	dc52                	sw	s4,56(sp)
+     f10:	da56                	sw	s5,52(sp)
+     f12:	d85a                	sw	s6,48(sp)
+     f14:	d65e                	sw	s7,44(sp)
+     f16:	d462                	sw	s8,40(sp)
+     f18:	d266                	sw	s9,36(sp)
+     f1a:	d06a                	sw	s10,32(sp)
+     f1c:	ce6e                	sw	s11,28(sp)
+     f1e:	0880                	addi	s0,sp,80
+     f20:	fab42e23          	sw	a1,-68(s0) # fffffbc <__stack_top+0xfefffbc>
+     f24:	8932                	mv	s2,a2
+     f26:	10c05b63          	blez	a2,103c <accumulate+0x13a>
+     f2a:	00161b13          	slli	s6,a2,0x1
+     f2e:	00771813          	slli	a6,a4,0x7
+     f32:	40e80333          	sub	t1,a6,a4
+     f36:	01650cb3          	add	s9,a0,s6
+     f3a:	8bba                	mv	s7,a4
+     f3c:	8c2a                	mv	s8,a0
+     f3e:	862a                	mv	a2,a0
+     f40:	78e1                	lui	a7,0xffff8
+     f42:	6e21                	lui	t3,0x8
+     f44:	a029                	j	f4e <accumulate+0x4c>
+     f46:	01c7dc63          	bge	a5,t3,f5e <accumulate+0x5c>
+     f4a:	0f960963          	beq	a2,s9,103c <accumulate+0x13a>
+     f4e:	00061783          	lh	a5,0(a2) # 10000000 <__stack_top+0xff00000>
+     f52:	0609                	addi	a2,a2,2
+     f54:	410785b3          	sub	a1,a5,a6
+     f58:	979a                	add	a5,a5,t1
+     f5a:	ff15d6e3          	bge	a1,a7,f46 <accumulate+0x44>
+     f5e:	00291613          	slli	a2,s2,0x2
+     f62:	063d                	addi	a2,a2,15
+     f64:	9a41                	andi	a2,a2,-16
+     f66:	00fb0793          	addi	a5,s6,15
+     f6a:	9bc1                	andi	a5,a5,-16
+     f6c:	fa242c23          	sw	sp,-72(s0)
+     f70:	40c10133          	sub	sp,sp,a2
+     f74:	898a                	mv	s3,sp
+     f76:	40f10133          	sub	sp,sp,a5
+     f7a:	8a0a                	mv	s4,sp
+     f7c:	87aa                	mv	a5,a0
+     f7e:	8d4e                	mv	s10,s3
+     f80:	864e                	mv	a2,s3
+     f82:	00079583          	lh	a1,0(a5)
+     f86:	0789                	addi	a5,a5,2
+     f88:	0611                	addi	a2,a2,4
+     f8a:	feb62e23          	sw	a1,-4(a2)
+     f8e:	ff979ae3          	bne	a5,s9,f82 <accumulate+0x80>
+     f92:	06e05163          	blez	a4,ff4 <accumulate+0xf2>
+     f96:	fff70793          	addi	a5,a4,-1
+     f9a:	f007f793          	andi	a5,a5,-256
+     f9e:	f0070713          	addi	a4,a4,-256
+     fa2:	8db6                	mv	s11,a3
+     fa4:	9b52                	add	s6,s6,s4
+     fa6:	40f704b3          	sub	s1,a4,a5
+     faa:	10000a93          	li	s5,256
+     fae:	875e                	mv	a4,s7
+     fb0:	017ad463          	bge	s5,s7,fb8 <accumulate+0xb6>
+     fb4:	10000713          	li	a4,256
+     fb8:	87d2                	mv	a5,s4
+     fba:	00079023          	sh	zero,0(a5)
+     fbe:	0789                	addi	a5,a5,2
+     fc0:	ff679de3          	bne	a5,s6,fba <accumulate+0xb8>
+     fc4:	fbc42583          	lw	a1,-68(s0)
+     fc8:	86ee                	mv	a3,s11
+     fca:	864a                	mv	a2,s2
+     fcc:	8552                	mv	a0,s4
+     fce:	35f9                	jal	e9c <accumulate_packed>
+     fd0:	8752                	mv	a4,s4
+     fd2:	87ce                	mv	a5,s3
+     fd4:	4390                	lw	a2,0(a5)
+     fd6:	00071583          	lh	a1,0(a4)
+     fda:	0709                	addi	a4,a4,2
+     fdc:	0791                	addi	a5,a5,4
+     fde:	962e                	add	a2,a2,a1
+     fe0:	fec7ae23          	sw	a2,-4(a5)
+     fe4:	ff6718e3          	bne	a4,s6,fd4 <accumulate+0xd2>
+     fe8:	f00b8b93          	addi	s7,s7,-256
+     fec:	200d8d93          	addi	s11,s11,512
+     ff0:	fa9b9fe3          	bne	s7,s1,fae <accumulate+0xac>
+     ff4:	66a1                	lui	a3,0x8
+     ff6:	7661                	lui	a2,0xffff8
+     ff8:	000d2783          	lw	a5,0(s10)
+     ffc:	fff68713          	addi	a4,a3,-1 # 7fff <SM_EVENTS+0x5c03>
+    1000:	00d7d563          	bge	a5,a3,100a <accumulate+0x108>
+    1004:	04c7c163          	blt	a5,a2,1046 <accumulate+0x144>
+    1008:	873e                	mv	a4,a5
+    100a:	00ec1023          	sh	a4,0(s8)
+    100e:	0c09                	addi	s8,s8,2
+    1010:	0d11                	addi	s10,s10,4
+    1012:	ff9c13e3          	bne	s8,s9,ff8 <accumulate+0xf6>
+    1016:	fb842103          	lw	sp,-72(s0)
+    101a:	fb040113          	addi	sp,s0,-80
+    101e:	40b6                	lw	ra,76(sp)
+    1020:	4426                	lw	s0,72(sp)
+    1022:	4496                	lw	s1,68(sp)
+    1024:	4906                	lw	s2,64(sp)
+    1026:	59f2                	lw	s3,60(sp)
+    1028:	5a62                	lw	s4,56(sp)
+    102a:	5ad2                	lw	s5,52(sp)
+    102c:	5b42                	lw	s6,48(sp)
+    102e:	5bb2                	lw	s7,44(sp)
+    1030:	5c22                	lw	s8,40(sp)
+    1032:	5c92                	lw	s9,36(sp)
+    1034:	5d02                	lw	s10,32(sp)
+    1036:	4df2                	lw	s11,28(sp)
+    1038:	6161                	addi	sp,sp,80
+    103a:	8082                	ret
+    103c:	fbc42583          	lw	a1,-68(s0)
+    1040:	864a                	mv	a2,s2
+    1042:	3da9                	jal	e9c <accumulate_packed>
+    1044:	bfd9                	j	101a <accumulate+0x118>
+    1046:	7761                	lui	a4,0xffff8
+    1048:	b7c9                	j	100a <accumulate+0x108>
+
+0000104a <snn_reset>:
+    104a:	08050713          	addi	a4,a0,128
+    104e:	87aa                	mv	a5,a0
+    1050:	00079023          	sh	zero,0(a5)
+    1054:	0789                	addi	a5,a5,2
+    1056:	fee79de3          	bne	a5,a4,1050 <snn_reset+0x6>
+    105a:	09850793          	addi	a5,a0,152
+    105e:	00071023          	sh	zero,0(a4) # ffff8000 <__stack_top+0xffef8000>
+    1062:	0709                	addi	a4,a4,2
+    1064:	fef71de3          	bne	a4,a5,105e <snn_reset+0x14>
+    1068:	1bc50713          	addi	a4,a0,444
+    106c:	0007a023          	sw	zero,0(a5)
+    1070:	0791                	addi	a5,a5,4
+    1072:	fee79de3          	bne	a5,a4,106c <snn_reset+0x22>
+    1076:	6785                	lui	a5,0x1
+    1078:	6705                	lui	a4,0x1
+    107a:	44c78793          	addi	a5,a5,1100 # 144c <memset+0xa6>
+    107e:	46070713          	addi	a4,a4,1120 # 1460 <memset+0xba>
+    1082:	97aa                	add	a5,a5,a0
+    1084:	972a                	add	a4,a4,a0
+    1086:	00079023          	sh	zero,0(a5)
+    108a:	0789                	addi	a5,a5,2
+    108c:	fee79de3          	bne	a5,a4,1086 <snn_reset+0x3c>
+    1090:	6785                	lui	a5,0x1
+    1092:	953e                	add	a0,a0,a5
+    1094:	46052023          	sw	zero,1120(a0)
+    1098:	8082                	ret
+
+0000109a <snn_process_step>:
+    109a:	6785                	lui	a5,0x1
+    109c:	97aa                	add	a5,a5,a0
+    109e:	7139                	addi	sp,sp,-64
+    10a0:	4607a703          	lw	a4,1120(a5) # 1460 <memset+0xba>
+    10a4:	dc22                	sw	s0,56(sp)
+    10a6:	de06                	sw	ra,60(sp)
+    10a8:	da26                	sw	s1,52(sp)
+    10aa:	d84a                	sw	s2,48(sp)
+    10ac:	d64e                	sw	s3,44(sp)
+    10ae:	d452                	sw	s4,40(sp)
+    10b0:	46b7a023          	sw	a1,1120(a5)
+    10b4:	842a                	mv	s0,a0
+    10b6:	8d99                	sub	a1,a1,a4
+    10b8:	1ed05f63          	blez	a3,12b6 <snn_process_step+0x21c>
+    10bc:	0686                	slli	a3,a3,0x1
+    10be:	00d608b3          	add	a7,a2,a3
+    10c2:	4481                	li	s1,0
+    10c4:	4e05                	li	t3,1
+    10c6:	00065703          	lhu	a4,0(a2) # ffff8000 <__stack_top+0xffef8000>
+    10ca:	0d848513          	addi	a0,s1,216 # 100000d8 <__stack_top+0xff000d8>
+    10ce:	0506                	slli	a0,a0,0x1
+    10d0:	00675793          	srli	a5,a4,0x6
+    10d4:	03f7f793          	andi	a5,a5,63
+    10d8:	01371813          	slli	a6,a4,0x13
+    10dc:	00479693          	slli	a3,a5,0x4
+    10e0:	96be                	add	a3,a3,a5
+    10e2:	41f85793          	srai	a5,a6,0x1f
+    10e6:	0686                	slli	a3,a3,0x1
+    10e8:	4847f793          	andi	a5,a5,1156
+    10ec:	97b6                	add	a5,a5,a3
+    10ee:	03f77713          	andi	a4,a4,63
+    10f2:	97ba                	add	a5,a5,a4
+    10f4:	0057d713          	srli	a4,a5,0x5
+    10f8:	070a                	slli	a4,a4,0x2
+    10fa:	9722                	add	a4,a4,s0
+    10fc:	09872803          	lw	a6,152(a4)
+    1100:	00fe16b3          	sll	a3,t3,a5
+    1104:	0609                	addi	a2,a2,2
+    1106:	0106e333          	or	t1,a3,a6
+    110a:	0106f6b3          	and	a3,a3,a6
+    110e:	9522                	add	a0,a0,s0
+    1110:	e691                	bnez	a3,111c <snn_process_step+0x82>
+    1112:	08672c23          	sw	t1,152(a4)
+    1116:	00f51623          	sh	a5,12(a0)
+    111a:	0485                	addi	s1,s1,1
+    111c:	fb1615e3          	bne	a2,a7,10c6 <snn_process_step+0x2c>
+    1120:	18058863          	beqz	a1,12b0 <snn_process_step+0x216>
+    1124:	05300793          	li	a5,83
+    1128:	12b7ed63          	bltu	a5,a1,1262 <snn_process_step+0x1c8>
+    112c:	0002f537          	lui	a0,0x2f
+    1130:	0586                	slli	a1,a1,0x1
+    1132:	7cc50513          	addi	a0,a0,1996 # 2f7cc <BETA_POW>
+    1136:	00b507b3          	add	a5,a0,a1
+    113a:	00079603          	lh	a2,0(a5)
+    113e:	8722                	mv	a4,s0
+    1140:	08040993          	addi	s3,s0,128
+    1144:	6691                	lui	a3,0x4
+    1146:	00071783          	lh	a5,0(a4)
+    114a:	0709                	addi	a4,a4,2
+    114c:	02c787b3          	mul	a5,a5,a2
+    1150:	97b6                	add	a5,a5,a3
+    1152:	87bd                	srai	a5,a5,0xf
+    1154:	fef71f23          	sh	a5,-2(a4)
+    1158:	ff3717e3          	bne	a4,s3,1146 <snn_process_step+0xac>
+    115c:	952e                	add	a0,a0,a1
+    115e:	00051583          	lh	a1,0(a0)
+    1162:	874e                	mv	a4,s3
+    1164:	09840613          	addi	a2,s0,152
+    1168:	6691                	lui	a3,0x4
+    116a:	00071783          	lh	a5,0(a4)
+    116e:	0709                	addi	a4,a4,2
+    1170:	02b787b3          	mul	a5,a5,a1
+    1174:	97b6                	add	a5,a5,a3
+    1176:	87bd                	srai	a5,a5,0xf
+    1178:	fef71f23          	sh	a5,-2(a4)
+    117c:	fee617e3          	bne	a2,a4,116a <snn_process_step+0xd0>
+    1180:	1bc40913          	addi	s2,s0,444
+    1184:	000305b7          	lui	a1,0x30
+    1188:	86ca                	mv	a3,s2
+    118a:	8726                	mv	a4,s1
+    118c:	04000613          	li	a2,64
+    1190:	b7458593          	addi	a1,a1,-1164 # 2fb74 <W1>
+    1194:	8522                	mv	a0,s0
+    1196:	33b5                	jal	f02 <accumulate>
+    1198:	6685                	lui	a3,0x1
+    119a:	3cc68693          	addi	a3,a3,972 # 13cc <memset+0x26>
+    119e:	96a2                	add	a3,a3,s0
+    11a0:	8a22                	mv	s4,s0
+    11a2:	8622                	mv	a2,s0
+    11a4:	4701                	li	a4,0
+    11a6:	4781                	li	a5,0
+    11a8:	08000313          	li	t1,128
+    11ac:	04000893          	li	a7,64
+    11b0:	00061503          	lh	a0,0(a2)
+    11b4:	00171593          	slli	a1,a4,0x1
+    11b8:	95b6                	add	a1,a1,a3
+    11ba:	f8050813          	addi	a6,a0,-128
+    11be:	00a35763          	bge	t1,a0,11cc <snn_process_step+0x132>
+    11c2:	01061023          	sh	a6,0(a2)
+    11c6:	00f59023          	sh	a5,0(a1)
+    11ca:	0705                	addi	a4,a4,1
+    11cc:	0785                	addi	a5,a5,1
+    11ce:	0609                	addi	a2,a2,2
+    11d0:	ff1790e3          	bne	a5,a7,11b0 <snn_process_step+0x116>
+    11d4:	000305b7          	lui	a1,0x30
+    11d8:	4631                	li	a2,12
+    11da:	854e                	mv	a0,s3
+    11dc:	87458593          	addi	a1,a1,-1932 # 2f874 <W2>
+    11e0:	330d                	jal	f02 <accumulate>
+    11e2:	854e                	mv	a0,s3
+    11e4:	00c10313          	addi	t1,sp,12
+    11e8:	4601                	li	a2,0
+    11ea:	4781                	li	a5,0
+    11ec:	04000893          	li	a7,64
+    11f0:	4829                	li	a6,10
+    11f2:	00051683          	lh	a3,0(a0)
+    11f6:	00161713          	slli	a4,a2,0x1
+    11fa:	971a                	add	a4,a4,t1
+    11fc:	fc068593          	addi	a1,a3,-64
+    1200:	00d8d763          	bge	a7,a3,120e <snn_process_step+0x174>
+    1204:	00b51023          	sh	a1,0(a0)
+    1208:	00f71023          	sh	a5,0(a4)
+    120c:	0605                	addi	a2,a2,1
+    120e:	0785                	addi	a5,a5,1
+    1210:	0509                	addi	a0,a0,2
+    1212:	ff0790e3          	bne	a5,a6,11f2 <snn_process_step+0x158>
+    1216:	0078                	addi	a4,sp,12
+    1218:	00161593          	slli	a1,a2,0x1
+    121c:	95ba                	add	a1,a1,a4
+    121e:	6505                	lui	a0,0x1
+    1220:	ce11                	beqz	a2,123c <snn_process_step+0x1a2>
+    1222:	00075783          	lhu	a5,0(a4)
+    1226:	0709                	addi	a4,a4,2
+    1228:	0786                	slli	a5,a5,0x1
+    122a:	97a2                	add	a5,a5,s0
+    122c:	97aa                	add	a5,a5,a0
+    122e:	44c7d683          	lhu	a3,1100(a5)
+    1232:	0685                	addi	a3,a3,1
+    1234:	44d79623          	sh	a3,1100(a5)
+    1238:	fee595e3          	bne	a1,a4,1222 <snn_process_step+0x188>
+    123c:	04900793          	li	a5,73
+    1240:	0497d263          	bge	a5,s1,1284 <snn_process_step+0x1ea>
+    1244:	09840793          	addi	a5,s0,152
+    1248:	0007a023          	sw	zero,0(a5)
+    124c:	0791                	addi	a5,a5,4
+    124e:	fef91de3          	bne	s2,a5,1248 <snn_process_step+0x1ae>
+    1252:	50f2                	lw	ra,60(sp)
+    1254:	5462                	lw	s0,56(sp)
+    1256:	54d2                	lw	s1,52(sp)
+    1258:	5942                	lw	s2,48(sp)
+    125a:	59b2                	lw	s3,44(sp)
+    125c:	5a22                	lw	s4,40(sp)
+    125e:	6121                	addi	sp,sp,64
+    1260:	8082                	ret
+    1262:	87a2                	mv	a5,s0
+    1264:	08040993          	addi	s3,s0,128
+    1268:	00079023          	sh	zero,0(a5)
+    126c:	0789                	addi	a5,a5,2
+    126e:	fef99de3          	bne	s3,a5,1268 <snn_process_step+0x1ce>
+    1272:	87ce                	mv	a5,s3
+    1274:	09840713          	addi	a4,s0,152
+    1278:	00079023          	sh	zero,0(a5)
+    127c:	0789                	addi	a5,a5,2
+    127e:	fef71de3          	bne	a4,a5,1278 <snn_process_step+0x1de>
+    1282:	bdfd                	j	1180 <snn_process_step+0xe6>
+    1284:	00149713          	slli	a4,s1,0x1
+    1288:	9722                	add	a4,a4,s0
+    128a:	d4e1                	beqz	s1,1252 <snn_process_step+0x1b8>
+    128c:	1bca5783          	lhu	a5,444(s4)
+    1290:	0a09                	addi	s4,s4,2
+    1292:	8395                	srli	a5,a5,0x5
+    1294:	078a                	slli	a5,a5,0x2
+    1296:	97a2                	add	a5,a5,s0
+    1298:	0807ac23          	sw	zero,152(a5)
+    129c:	ff4718e3          	bne	a4,s4,128c <snn_process_step+0x1f2>
+    12a0:	50f2                	lw	ra,60(sp)
+    12a2:	5462                	lw	s0,56(sp)
+    12a4:	54d2                	lw	s1,52(sp)
+    12a6:	5942                	lw	s2,48(sp)
+    12a8:	59b2                	lw	s3,44(sp)
+    12aa:	5a22                	lw	s4,40(sp)
+    12ac:	6121                	addi	sp,sp,64
+    12ae:	8082                	ret
+    12b0:	08040993          	addi	s3,s0,128
+    12b4:	b5f1                	j	1180 <snn_process_step+0xe6>
+    12b6:	4481                	li	s1,0
+    12b8:	b5a5                	j	1120 <snn_process_step+0x86>
+
+000012ba <snn_predict>:
+    12ba:	6685                	lui	a3,0x1
+    12bc:	44e68693          	addi	a3,a3,1102 # 144e <memset+0xa8>
+    12c0:	96aa                	add	a3,a3,a0
+    12c2:	4705                	li	a4,1
+    12c4:	4581                	li	a1,0
+    12c6:	4829                	li	a6,10
+    12c8:	7ff58793          	addi	a5,a1,2047
+    12cc:	22178793          	addi	a5,a5,545
+    12d0:	0786                	slli	a5,a5,0x1
+    12d2:	97aa                	add	a5,a5,a0
+    12d4:	0006d603          	lhu	a2,0(a3)
+    12d8:	00c7d783          	lhu	a5,12(a5)
+    12dc:	0689                	addi	a3,a3,2
+    12de:	00c7f363          	bgeu	a5,a2,12e4 <snn_predict+0x2a>
+    12e2:	85ba                	mv	a1,a4
+    12e4:	0705                	addi	a4,a4,1
+    12e6:	ff0711e3          	bne	a4,a6,12c8 <snn_predict+0xe>
+    12ea:	852e                	mv	a0,a1
+    12ec:	8082                	ret
+
+000012ee <snn_test_decay>:
+    12ee:	ce0d                	beqz	a2,1328 <snn_test_decay+0x3a>
+    12f0:	05300793          	li	a5,83
+    12f4:	02c7eb63          	bltu	a5,a2,132a <snn_test_decay+0x3c>
+    12f8:	02b05863          	blez	a1,1328 <snn_test_decay+0x3a>
+    12fc:	0002f7b7          	lui	a5,0x2f
+    1300:	0606                	slli	a2,a2,0x1
+    1302:	7cc78793          	addi	a5,a5,1996 # 2f7cc <BETA_POW>
+    1306:	97b2                	add	a5,a5,a2
+    1308:	00079683          	lh	a3,0(a5)
+    130c:	0586                	slli	a1,a1,0x1
+    130e:	95aa                	add	a1,a1,a0
+    1310:	6711                	lui	a4,0x4
+    1312:	00051783          	lh	a5,0(a0) # 1000 <accumulate+0xfe>
+    1316:	0509                	addi	a0,a0,2
+    1318:	02d787b3          	mul	a5,a5,a3
+    131c:	97ba                	add	a5,a5,a4
+    131e:	87bd                	srai	a5,a5,0xf
+    1320:	fef51f23          	sh	a5,-2(a0)
+    1324:	feb517e3          	bne	a0,a1,1312 <snn_test_decay+0x24>
+    1328:	8082                	ret
+    132a:	feb05fe3          	blez	a1,1328 <snn_test_decay+0x3a>
+    132e:	0586                	slli	a1,a1,0x1
+    1330:	95aa                	add	a1,a1,a0
+    1332:	00051023          	sh	zero,0(a0)
+    1336:	0509                	addi	a0,a0,2
+    1338:	fea59de3          	bne	a1,a0,1332 <snn_test_decay+0x44>
+    133c:	8082                	ret
+
+0000133e <snn_test_accumulate>:
+    133e:	b6d1                	j	f02 <accumulate>
+
+00001340 <snn_test_fire>:
+    1340:	02b05863          	blez	a1,1370 <snn_test_fire+0x30>
+    1344:	87aa                	mv	a5,a0
+    1346:	4701                	li	a4,0
+    1348:	4501                	li	a0,0
+    134a:	00079883          	lh	a7,0(a5)
+    134e:	00151813          	slli	a6,a0,0x1
+    1352:	9836                	add	a6,a6,a3
+    1354:	40c88333          	sub	t1,a7,a2
+    1358:	01165763          	bge	a2,a7,1366 <snn_test_fire+0x26>
+    135c:	00679023          	sh	t1,0(a5)
+    1360:	00e81023          	sh	a4,0(a6)
+    1364:	0505                	addi	a0,a0,1
+    1366:	0705                	addi	a4,a4,1 # 4001 <SM_EVENTS+0x1c05>
+    1368:	0789                	addi	a5,a5,2
+    136a:	fee590e3          	bne	a1,a4,134a <snn_test_fire+0xa>
+    136e:	8082                	ret
+    1370:	4501                	li	a0,0
+    1372:	8082                	ret
+
+00001374 <snn_test_lif>:
+    1374:	00051783          	lh	a5,0(a0)
+    1378:	66a1                	lui	a3,0x8
+    137a:	872a                	mv	a4,a0
+    137c:	95be                	add	a1,a1,a5
+    137e:	00d5de63          	bge	a1,a3,139a <snn_test_lif+0x26>
+    1382:	77e1                	lui	a5,0xffff8
+    1384:	00f5cf63          	blt	a1,a5,13a2 <snn_test_lif+0x2e>
+    1388:	87ae                	mv	a5,a1
+    138a:	4501                	li	a0,0
+    138c:	00b65463          	bge	a2,a1,1394 <snn_test_lif+0x20>
+    1390:	8f91                	sub	a5,a5,a2
+    1392:	4505                	li	a0,1
+    1394:	00f71023          	sh	a5,0(a4)
+    1398:	8082                	ret
+    139a:	fff68593          	addi	a1,a3,-1 # 7fff <SM_EVENTS+0x5c03>
+    139e:	87ae                	mv	a5,a1
+    13a0:	b7ed                	j	138a <snn_test_lif+0x16>
+    13a2:	85be                	mv	a1,a5
+    13a4:	b7d5                	j	1388 <snn_test_lif+0x14>
+
+000013a6 <memset>:
+    13a6:	00c50733          	add	a4,a0,a2
+    13aa:	87aa                	mv	a5,a0
+    13ac:	c611                	beqz	a2,13b8 <memset+0x12>
+    13ae:	0785                	addi	a5,a5,1 # ffff8001 <__stack_top+0xffef8001>
+    13b0:	feb78fa3          	sb	a1,-1(a5)
+    13b4:	fef71de3          	bne	a4,a5,13ae <memset+0x8>
+    13b8:	8082                	ret
+COMMAND: /Users/kaankarabiyik/riscv-snn-tools/xpack-riscv-none-elf-gcc-15.2.0-1/bin/riscv-none-elf-size snn.elf
+   text	   data	    bss	    dec	    hex	filename
+ 343154	      0	   5228	 348382	  550de	snn.elf
+COMMAND: /Users/kaankarabiyik/riscv-snn-tools/xpack-riscv-none-elf-gcc-15.2.0-1/bin/riscv-none-elf-objcopy -O verilog snn.elf snn.hex
+COMMAND: /opt/homebrew/bin/verilator --binary --timing --top-module tb -Wno-fatal -GCOREV_PULP=1 -GMAX_CYCLES=50000000 -j 4 --Mdir obj_dir -f rtl.f /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/include/cv32e40p_apu_core_pkg.sv:22:9: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   22 | package cv32e40p_apu_core_pkg;
+      |         ^~~~~~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+                       ... For warning description see https://verilator.org/warn/TIMESCALEMOD?v=5.054
+                       ... Use "/* verilator lint_off TIMESCALEMOD */" and lint_on around source to disable this message.
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/include/cv32e40p_fpu_pkg.sv:38:9: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   38 | package cv32e40p_fpu_pkg;
+      |         ^~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/include/cv32e40p_pkg.sv:26:9: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   26 | package cv32e40p_pkg;
+      |         ^~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_if_stage.sv:28:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   28 | module cv32e40p_if_stage #(
+      |        ^~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_cs_registers.sv:30:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   30 | module cv32e40p_cs_registers
+      |        ^~~~~~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_register_file_ff.sv:30:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   30 | module cv32e40p_register_file #(
+      |        ^~~~~~~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_load_store_unit.sv:26:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   26 | module cv32e40p_load_store_unit #(
+      |        ^~~~~~~~~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_id_stage.sv:30:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   30 | module cv32e40p_id_stage
+      |        ^~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_aligner.sv:23:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   23 | module cv32e40p_aligner (
+      |        ^~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:28:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   28 | module cv32e40p_decoder
+      |        ^~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_compressed_decoder.sv:27:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   27 | module cv32e40p_compressed_decoder #(
+      |        ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_fifo.sv:15:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   15 | module cv32e40p_fifo #(
+      |        ^~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_prefetch_buffer.sv:27:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   27 | module cv32e40p_prefetch_buffer #(
+      |        ^~~~~~~~~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_hwloop_regs.sv:25:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   25 | module cv32e40p_hwloop_regs #(
+      |        ^~~~~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_mult.sv:26:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   26 | module cv32e40p_mult
+      |        ^~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_int_controller.sv:24:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   24 | module cv32e40p_int_controller
+      |        ^~~~~~~~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_ex_stage.sv:32:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   32 | module cv32e40p_ex_stage
+      |        ^~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_alu_div.sv:26:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   26 | module cv32e40p_alu_div #(
+      |        ^~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_alu.sv:28:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   28 | module cv32e40p_alu
+      |        ^~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_ff_one.sv:25:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   25 | module cv32e40p_ff_one #(
+      |        ^~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_popcnt.sv:25:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   25 | module cv32e40p_popcnt (
+      |        ^~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_apu_disp.sv:25:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   25 | module cv32e40p_apu_disp (
+      |        ^~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_controller.sv:31:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   31 | module cv32e40p_controller import cv32e40p_pkg::*;
+      |        ^~~~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_obi_interface.sv:38:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   38 | module cv32e40p_obi_interface #(
+      |        ^~~~~~~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_prefetch_controller.sv:40:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   40 | module cv32e40p_prefetch_controller #(
+      |        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_sleep_unit.sv:56:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   56 | module cv32e40p_sleep_unit #(
+      |        ^~~~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_core.sv:31:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   31 | module cv32e40p_core
+      |        ^~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_top.sv:26:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   26 | module cv32e40p_top #(
+      |        ^~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-TIMESCALEMOD: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/../bhv/cv32e40p_sim_clock_gate.sv:15:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   15 | module cv32e40p_clock_gate (
+      |        ^~~~~~~~~~~~~~~~~~~
+                       /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:3:8: ... Location of module with timescale
+    3 | module tb #(
+      |        ^~
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_fifo.sv:128:49: Operator COND expects 2 bits on the Conditional True, but Conditional True's CONST '1'h1' generates 1 bits.
+                                                                                         : ... note: In instance 'tb.dut.core_i.if_stage_i.prefetch_buffer_i.fifo_i'
+  128 |           status_cnt_q    <= (status_cnt_q > 0) ? 1'b1 : '0;
+      |                                                 ^
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.054
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_prefetch_controller.sv:114:26: Operator NEQ expects 3 bits on the LHS, but LHS's VARREF 'cnt_q' generates 2 bits.
+                                                                                                        : ... note: In instance 'tb.dut.core_i.if_stage_i.prefetch_buffer_i.prefetch_controller_i'
+  114 |   assign busy_o = (cnt_q != 3'b000) || trans_valid_o;
+      |                          ^~
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_ff_one.sv:48:27: Operator ASSIGNW expects 5 bits on the Assign RHS, but Assign RHS's UNSIGNED generates 32 bits.
+                                                                                         : ... note: In instance 'tb.dut.core_i.ex_stage_i.alu_i.ff_one_i'
+   48 |       assign index_lut[j] = $unsigned(j);
+      |                           ^
+                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.054
+                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_alu.sv:245:32: Operator COND expects 32 bits on the Conditional True, but Conditional True's VARREF 'div_shift' generates 6 bits.
+                                                                                        : ... note: In instance 'tb.dut.core_i.ex_stage_i.alu_i'
+  245 |   assign shift_amt = div_valid ? div_shift : operand_b_i;
+      |                                ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_alu.sv:293:24: Operator ASSIGNW expects 16 bits on the Assign RHS, but Assign RHS's UNSIGNED generates 2 bits.
+                                                                                        : ... note: In instance 'tb.dut.core_i.ex_stage_i.alu_i'
+  293 |   assign clpx_shift_ex = $unsigned(clpx_shift_i);
+      |                        ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_alu.sv:307:35: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 17 bits.
+                                                                                       : ... note: In instance 'tb.dut.core_i.ex_stage_i.alu_i'
+  307 |         shift_right_result[31:16] = $signed(
+      |                                   ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_alu.sv:310:34: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 17 bits.
+                                                                                       : ... note: In instance 'tb.dut.core_i.ex_stage_i.alu_i'
+  310 |         shift_right_result[15:0] = $signed(
+      |                                  ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_alu.sv:316:35: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                                                                       : ... note: In instance 'tb.dut.core_i.ex_stage_i.alu_i'
+  316 |         shift_right_result[31:24] = $signed(
+      |                                   ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_alu.sv:319:35: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                                                                       : ... note: In instance 'tb.dut.core_i.ex_stage_i.alu_i'
+  319 |         shift_right_result[23:16] = $signed(
+      |                                   ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_alu.sv:322:34: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                                                                       : ... note: In instance 'tb.dut.core_i.ex_stage_i.alu_i'
+  322 |         shift_right_result[15:8] = $signed(
+      |                                  ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_alu.sv:325:33: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                                                                       : ... note: In instance 'tb.dut.core_i.ex_stage_i.alu_i'
+  325 |         shift_right_result[7:0] = $signed(
+      |                                 ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_alu.sv:332:28: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SHIFTR generates 64 bits.
+                                                                                       : ... note: In instance 'tb.dut.core_i.ex_stage_i.alu_i'
+  332 |         shift_right_result = shift_op_a_32 >> shift_amt_int[4:0];
+      |                            ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_int_controller.sv:122:58: Operator ASSIGN expects 5 bits on the Assign RHS, but Assign RHS's VARREF 'CSR_MEIX_BIT' generates 32 bits.
+                                                                                                  : ... note: In instance 'tb.dut.core_i.id_stage_i.int_controller_i'
+  122 |     else if (irq_local_qual[CSR_MEIX_BIT]) irq_id_ctrl_o = CSR_MEIX_BIT;   
+      |                                                          ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_int_controller.sv:123:58: Operator ASSIGN expects 5 bits on the Assign RHS, but Assign RHS's VARREF 'CSR_MSIX_BIT' generates 32 bits.
+                                                                                                  : ... note: In instance 'tb.dut.core_i.id_stage_i.int_controller_i'
+  123 |     else if (irq_local_qual[CSR_MSIX_BIT]) irq_id_ctrl_o = CSR_MSIX_BIT;   
+      |                                                          ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_int_controller.sv:124:58: Operator ASSIGN expects 5 bits on the Assign RHS, but Assign RHS's VARREF 'CSR_MTIX_BIT' generates 32 bits.
+                                                                                                  : ... note: In instance 'tb.dut.core_i.id_stage_i.int_controller_i'
+  124 |     else if (irq_local_qual[CSR_MTIX_BIT]) irq_id_ctrl_o = CSR_MTIX_BIT;   
+      |                                                          ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_int_controller.sv:147:24: Operator ASSIGN expects 5 bits on the Assign RHS, but Assign RHS's VARREF 'CSR_MTIX_BIT' generates 32 bits.
+                                                                                                  : ... note: In instance 'tb.dut.core_i.id_stage_i.int_controller_i'
+  147 |     else irq_id_ctrl_o = CSR_MTIX_BIT;   
+      |                        ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_mult.sv:108:37: Operator COND expects 33 bits on the Conditional False, but Conditional False's SIGNED generates 32 bits.
+                                                                                         : ... note: In instance 'tb.dut.core_i.ex_stage_i.mult_i'
+  108 |   assign short_op_c = mulh_active_o ? $signed({mulh_carry_q, op_c_i}) : $signed(op_c_i);
+      |                                     ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_mult.sv:111:63: Operator ADD expects 34 bits on the RHS, but RHS's SIGNED generates 32 bits.
+                                                                                         : ... note: In instance 'tb.dut.core_i.ex_stage_i.mult_i'
+  111 |   assign short_mac = $signed(short_op_c) + $signed(short_mul) + $signed(short_round);
+      |                                                               ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_mult.sv:273:5: Operator ADD expects 32 bits on the LHS, but LHS's SIGNED generates 18 bits.
+                                                                                        : ... note: In instance 'tb.dut.core_i.ex_stage_i.mult_i'
+  273 |   ) + $signed(
+      |     ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_mult.sv:273:5: Operator ADD expects 32 bits on the RHS, but RHS's SIGNED generates 18 bits.
+                                                                                        : ... note: In instance 'tb.dut.core_i.ex_stage_i.mult_i'
+  273 |   ) + $signed(
+      |     ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_mult.sv:275:5: Operator ADD expects 32 bits on the RHS, but RHS's SIGNED generates 18 bits.
+                                                                                        : ... note: In instance 'tb.dut.core_i.ex_stage_i.mult_i'
+  275 |   ) + $signed(
+      |     ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_mult.sv:277:5: Operator ADD expects 32 bits on the RHS, but RHS's SIGNED generates 18 bits.
+                                                                                        : ... note: In instance 'tb.dut.core_i.ex_stage_i.mult_i'
+  277 |   ) + $signed(
+      |     ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_mult.sv:302:29: Operator ASSIGNW expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 17 bits.
+                                                                                         : ... note: In instance 'tb.dut.core_i.ex_stage_i.mult_i'
+  302 |   assign dot_short_op_b_ext = $signed(dot_short_op_b[1]);
+      |                             ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_mult.sv:312:28: Operator ASSIGNW expects 16 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 17 bits.
+                                                                                        : ... note: In instance 'tb.dut.core_i.ex_stage_i.mult_i'
+  312 |   assign clpx_shift_result = $signed(dot_short_result[31:15]) >>> clpx_shift_i;
+      |                            ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_hwloop_regs.sv:101:42: Operator EQ expects 32 bits on the RHS, but RHS's VARREF 'hwlp_regid_i' generates 1 bits.
+                                                                                                : ... note: In instance 'tb.dut.core_i.id_stage_i.gen_hwloop_regs.hwloop_regs_i'
+  101 |         if ((hwlp_we_i[2] == 1'b1) && (i == hwlp_regid_i)) begin
+      |                                          ^~
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:422:35: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's CONST '1'h1' generates 1 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+  422 |             data_sign_extension_o = 1'b1;
+      |                                   ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:893:79: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+  893 |                     cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                                               ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:893:59: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                           : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+  893 |                     cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                           ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:894:79: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+  894 |                     cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                                               ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:894:59: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                           : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+  894 |                     cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                           ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:895:79: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+  895 |                     cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                                               ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:895:59: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                           : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+  895 |                     cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                           ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1135:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 2 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1135 |               if (instr_rdata_i[24:23]) illegal_insn_o = 1'b1;
+      |               ^~
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1239:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 4 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1239 |               if (instr_rdata_i[24:21]) illegal_insn_o = 1'b1;    
+      |               ^~
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1249:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 4 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1249 |               if (instr_rdata_i[24:21]) illegal_insn_o = 1'b1;    
+      |               ^~
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1281:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 5 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1281 |               if (instr_rdata_i[24:20]) illegal_insn_o = 1'b1;
+      |               ^~
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1349:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                             : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1349 |                 cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1349:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1349 |                 cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1350:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                             : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1350 |                 cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1350:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1350 |                 cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1351:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                             : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1351 |                 cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1351:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1351 |                 cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1352:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                             : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1352 |                 cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1352:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1352 |                 cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1479:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                             : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1479 |             cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1479:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1479 |             cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1480:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                             : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1480 |             cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1480:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1480 |             cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1481:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                             : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1481 |             cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1481:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1481 |             cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1482:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                                                             : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1482 |             cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:1482:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                                                            : ... note: In instance 'tb.dut.core_i.id_stage_i.decoder_i'
+ 1482 |             cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_cs_registers.sv:521:34: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'tinfo_types' generates 16 bits.
+                                                                                                 : ... note: In instance 'tb.dut.core_i.cs_registers_i'
+  521 |         CSR_TINFO: csr_rdata_int = tinfo_types;
+      |                                  ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_id_stage.sv:661:35: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's UNSIGNED generates 5 bits.
+                                                                                             : ... note: In instance 'tb.dut.core_i.id_stage_i'
+  661 |       OP_B_BMASK:       operand_b = $unsigned(operand_b_fw_id[4:0]);
+      |                                   ^
+%Warning-WIDTHEXPAND: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_id_stage.sv:1484:30: Operator ASSIGNDLY expects 6 bits on the Assign RHS, but Assign RHS's CONST '5'h0' generates 5 bits.
+                                                                                              : ... note: In instance 'tb.dut.core_i.id_stage_i'
+ 1484 |       atop_ex_o              <= 5'b0;
+      |                              ^~
+%Warning-CASEINCOMPLETE: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_aligner.sv:102:5: Case values incompletely covered (example pattern 0x4)
+  102 |     case (state)
+      |     ^~~~
+                         ... For warning description see https://verilator.org/warn/CASEINCOMPLETE?v=5.054
+                         ... Use "/* verilator lint_off CASEINCOMPLETE */" and lint_on around source to disable this message.
+%Warning-CASEINCOMPLETE: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_alu.sv:158:7: Case values incompletely covered (example pattern 0x0)
+  158 |       case (vector_mode_i)
+      |       ^~~~
+%Warning-CASEINCOMPLETE: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_alu.sv:172:7: Case values incompletely covered (example pattern 0x0)
+  172 |       case (vector_mode_i)
+      |       ^~~~
+%Warning-CASEINCOMPLETE: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_alu.sv:784:5: Case values incompletely covered (example pattern 0x0)
+  784 |     case (operator_i)
+      |     ^~~~
+%Warning-CASEINCOMPLETE: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_mult.sv:140:5: Case values incompletely covered (example pattern 0x5)
+  140 |     case (mulh_CS)
+      |     ^~~~
+%Warning-CASEINCOMPLETE: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_load_store_unit.sv:332:7: Case values incompletely covered (example pattern 0x2)
+  332 |       case (data_type_ex_i)
+      |       ^~~~
+%Warning-CASEINCOMPLETE: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_cs_registers.sv:920:7: Case values incompletely covered (example pattern 0x0)
+  920 |       case (csr_addr_i)
+      |       ^~~~
+%Warning-COMBDLY: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/../bhv/cv32e40p_sim_clock_gate.sv:25:31: Non-blocking assignment '<=' in combinational logic process
+                                                                                                     : ... This will be executed as a blocking assignment '='!
+   25 |     if (clk_i == 1'b0) clk_en <= en_i | scan_cg_en_i;
+      |                               ^~
+                  ... For warning description see https://verilator.org/warn/COMBDLY?v=5.054
+                  ... Use "/* verilator lint_off COMBDLY */" and lint_on around source to disable this message.
+                  *** See https://verilator.org/warn/COMBDLY?v=5.054 before disabling this,
+                  else you may end up with different sim results.
+%Warning-UNOPTFLAT: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:157:23: Signal unoptimizable: Circular combinational logic: 'tb.dut.core_i.id_stage_i.decoder_i.ctrl_transfer_insn_in_id_o'
+  157 |   output logic [1:0]  ctrl_transfer_insn_in_id_o,    
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~
+                    ... For warning description see https://verilator.org/warn/UNOPTFLAT?v=5.054
+                    ... Use "/* verilator lint_off UNOPTFLAT */" and lint_on around source to disable this message.
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_decoder.sv:157:23:      Example path: tb.dut.core_i.id_stage_i.decoder_i.ctrl_transfer_insn_in_id_o
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_controller.sv:256:3:      Example path: ALWAYS
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_controller.sv:44:23:      Example path: tb.dut.core_i.id_stage_i.controller_i.is_decoding_o
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_controller.sv:1361:23:      Example path: ASSIGNW
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_controller.sv:193:23:      Example path: tb.dut.core_i.id_stage_i.controller_i.load_stall_o
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_id_stage.sv:1679:21:      Example path: ASSIGNW
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_id_stage.sv:90:18:      Example path: tb.dut.core_i.id_stage_i.id_ready_o
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_controller.sv:256:3:      Example path: ALWAYS
+%Warning-UNOPTFLAT: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_id_stage.sv:90:18: Signal unoptimizable: Circular combinational logic: 'tb.dut.core_i.id_stage_i.id_ready_o'
+   90 |     output logic id_ready_o,   
+      |                  ^~~~~~~~~~
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_id_stage.sv:90:18:      Example path: tb.dut.core_i.id_stage_i.id_ready_o
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_controller.sv:256:3:      Example path: ALWAYS
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_controller.sv:44:23:      Example path: tb.dut.core_i.id_stage_i.controller_i.is_decoding_o
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_controller.sv:1361:23:      Example path: ASSIGNW
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_controller.sv:193:23:      Example path: tb.dut.core_i.id_stage_i.controller_i.load_stall_o
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_id_stage.sv:1679:21:      Example path: ASSIGNW
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_id_stage.sv:90:18:      Example path: tb.dut.core_i.id_stage_i.id_ready_o
+%Warning-UNOPTFLAT: /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_ex_stage.sv:162:18: Signal unoptimizable: Circular combinational logic: 'tb.dut.core_i.ex_stage_i.ex_ready_o'
+  162 |     output logic ex_ready_o,   
+      |                  ^~~~~~~~~~
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_ex_stage.sv:162:18:      Example path: tb.dut.core_i.ex_stage_i.ex_ready_o
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_id_stage.sv:1679:21:      Example path: ASSIGNW
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_id_stage.sv:90:18:      Example path: tb.dut.core_i.id_stage_i.id_ready_o
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_controller.sv:256:3:      Example path: ALWAYS
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_controller.sv:44:23:      Example path: tb.dut.core_i.id_stage_i.controller_i.is_decoding_o
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_controller.sv:1361:23:      Example path: ASSIGNW
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_controller.sv:193:23:      Example path: tb.dut.core_i.id_stage_i.controller_i.load_stall_o
+                    /tmp/cv32-snn-ufw4g_p1/project/cv32e40p/rtl/cv32e40p_id_stage.sv:1679:21:      Example path: ASSIGNW
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vtb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -c -o verilated.o /opt/homebrew/Cellar/verilator/5.054/share/verilator/include/verilated.cpp
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vtb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -c -o verilated_timing.o /opt/homebrew/Cellar/verilator/5.054/share/verilator/include/verilated_timing.cpp
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vtb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -c -o verilated_threads.o /opt/homebrew/Cellar/verilator/5.054/share/verilator/include/verilated_threads.cpp
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vtb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -c -x c++-header Vtb__pch.h -o Vtb__pch.h.fast.gch
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+1 warning generated.
+1 warning generated.
+c++   -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vtb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -c -x c++-header Vtb__pch.h -o Vtb__pch.h.slow.gch
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vtb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vtb__pch.h.fast.gch -c Vtb.cpp
+warning: warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+1 warning generated.
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vtb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vtb__pch.h.fast.gch -c Vtb___024root__0.cpp
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+1 warning generated.
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vtb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vtb__pch.h.fast.gch -c Vtb___024root__1.cpp
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+1 warning generated.
+c++ -Os  -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vtb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vtb__pch.h.fast.gch -c Vtb__main.cpp
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+1 warning generated.
+1 warning generated.
+c++   -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vtb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vtb__pch.h.slow.gch -c Vtb__ConstPool__0__Slow.cpp
+c++   -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vtb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vtb__pch.h.slow.gch -c Vtb___024root__Slow.cpp
+1 warning generated.
+c++   -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vtb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vtb__pch.h.slow.gch -c Vtb___024root__0__Slow.cpp
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+1 warning generated.
+c++   -I.  -MMD -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include -I/opt/homebrew/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vtb.h>"   -DVL_TIME_CONTEXT   -std=gnu++20 -include-pch Vtb__pch.h.slow.gch -c Vtb__Syms__Slow.cpp
+1 warning generated.
+warning: unknown warning option '-Wno-unnecessary-virtual-specifier'; did you mean '-Wno-duplicate-decl-specifier'? [-Wunknown-warning-option]
+1 warning generated.
+1 warning generated.
+1 warning generated.
+c++  -Wl,-U,__Z15vl_time_stamp64v,-U,__Z13sc_time_stampv,-U,_vlog_startup_routines   verilated.o verilated_timing.o verilated_threads.o Vtb__ALL.a    -pthread -lpthread   -o Vtb
+rm Vtb__ALL.verilator_deplist.tmp
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 10.743 MB sources in 34 modules, into 1.860 MB in 8 C++ files needing 0.001 MB
+- Verilator: Walltime 2.371 s (elab=0.041, cvt=0.137, bld=2.142); cpu 0.241 s on 4 threads; allocated 69.938 MB
+COMMAND: /tmp/cv32-snn-ufw4g_p1/obj_dir/Vtb +firmware=snn.hex
+SNN supplied-vector tests; SNN_IMPL=2
+Custom hybrid mode: custom instructions directly / in 256-input batches
+Phase profiling disabled: inference timing excludes phase instrumentation.
+Supplied decay: 143 / 143 passed
+Supplied neuron update: 12 / 12 passed
+Supplied weight sums: 6 / 6 passed
+Accumulation overflow regression: 1 / 1 passed
+Batch boundary regressions: 6 / 6 passed
+Supplied output-layer replay: 159 / 159 passed
+Sequence 1: raw events=220 active timesteps=5 inference cycles=72441
+Sequence 2: raw events=444 active timesteps=4 inference cycles=96136
+Sequence 3: raw events=9344 active timesteps=5 inference cycles=2374939
+Sequence 4: raw events=4720 active timesteps=3 inference cycles=1201928
+Synthetic full-network steps: 17 / 17 passed
+Synthetic inference cycles (host = 0): 3745444
+TOTAL: 344 / 344 passed
+SNN TEST PASS
+RTL PASS: program exited with code 0 (4323672 simulation cycles after reset)
+- /tmp/cv32-snn-ufw4g_p1/project/Simulation/snn/tb.sv:74: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.054 2026-11-01
+- Verilator: $finish at 43ms; walltime 2.115 s; speed 20.441 ms/s
+- Verilator: cpu 2.112 s on 1 threads; allocated 3 MB
