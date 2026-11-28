@@ -92,6 +92,7 @@ FRAC_CAP = 0   # --frac-cap: cap per-layer weight frac bits (0 = uncapped)
 DROPOUT = 0.0  # --dropout: dropout on hidden spikes (0 = off, exact baseline path)
 RESET_ZERO = False  # --reset-mode zero: no leak and reset fired neurons to zero
 VCONSTRAINT = 0.0  # --v-constraint: cap on per-neuron positive W1 sum (0 = off)
+RSNN = False  # --rsnn: recurrent weight matrix on hidden layer 1
 ARCH = "dense"  # --arch: dense (default, unchanged path) or conv
 CONV_OUT = 16   # --conv-out: conv channels (layer 1 output channels)
 CONV_KERNEL = 5  # --conv-kernel: conv kernel size (valid, no padding)
@@ -214,6 +215,15 @@ def beta_mask(n):
     return slow
 
 
+def recurrent_input(net, s_prev):
+    """Recurrent hidden-layer current with the same integer scale as W1."""
+    _, f1 = net.fc1.int_weights()
+    qmin, qmax = qrange(net.rec.bits)
+    wq = torch.clamp(torch.round(net.rec.weight.detach() * 2 ** f1), qmin, qmax)
+    w = net.rec.weight + (wq / 2 ** f1 - net.rec.weight).detach()
+    return F.linear(s_prev, w)
+
+
 class Net(nn.Module):
     def __init__(self):
         super().__init__()
@@ -231,6 +241,8 @@ class Net(nn.Module):
             self.fc3 = QLinear(HIDDEN2, N_OUT, bits=WBITS2)
         else:
             self.fc2 = QLinear(N_HID, N_OUT, bits=WBITS2)
+        if RSNN:
+            self.rec = QLinear(N_HID, N_HID, bits=WBITS1)
         if BETA_MIX > 0:
             # per-neuron membrane decay for hidden layer 1 (non-persistent, so
             # the saved state dict is unchanged by this flag)
@@ -278,8 +290,11 @@ class Net(nn.Module):
 
         v1 = x.new_zeros(b, N_HID)
         v2 = x.new_zeros(b, N_OUT)
+        s_prev = x.new_zeros(b, N_HID)
         for t in range(steps):
             i1 = self.fc1(x[t].flatten(1))
+            if RSNN:
+                i1 = i1 + recurrent_input(self, s_prev)
             if mixed:
                 v1, s1 = lif_step_beta(v1, i1, self.beta1)
             else:
@@ -287,6 +302,8 @@ class Net(nn.Module):
             if DROPOUT > 0:
                 s1 = F.dropout(s1, DROPOUT, training=self.training)
             v2, s2 = lif_step(v2, self.fc2(s1))
+            if RSNN:
+                s_prev = s1
             out.append(s2)
         return torch.stack(out)                  # [T, B, N_OUT] output spikes
 
@@ -868,6 +885,10 @@ def int_params(net):
     # contiguous row (good layout). Conv weights keep [out][in][ky][kx].
     p = dict(W1=w1.t().cpu().double(),
              th1=2 ** f1, f1=f1)
+    if RSNN:
+        qmin, qmax = qrange(net.rec.bits)
+        wr = torch.clamp(torch.round(net.rec.weight.detach() * 2 ** f1), qmin, qmax)
+        p.update(Wrec=wr.t().cpu().double())
     if HIDDEN2 > 0:
         w2, f2 = net.fc2.int_weights()
         w3, f3 = net.fc3.int_weights()
@@ -902,13 +923,19 @@ def run_clock(p, x):
     v1 = torch.zeros(N_HID, dtype=torch.long)
     v2 = torch.zeros(N_OUT, dtype=torch.long)
     cnt = torch.zeros(N_OUT, dtype=torch.long)
+    s_prev = torch.zeros(N_HID, dtype=torch.long)
     mixed = BETA_MIX > 0
     for t in range(x.shape[0]):
+        i1 = x[t] @ p["W1"]
+        if RSNN:
+            i1 = i1 + (s_prev.double() @ p["Wrec"]).long()
         if mixed:
-            v1, s1, _ = layer(mulsRN(v1, BETA1_Q15), (x[t] @ p["W1"]).long(), p["th1"])
+            v1, s1, _ = layer(mulsRN(v1, BETA1_Q15), i1.long(), p["th1"])
         else:
-            v1, s1, _ = layer(mulsRN(v1, BETA_POW[1]), (x[t] @ p["W1"]).long(), p["th1"])
+            v1, s1, _ = layer(mulsRN(v1, BETA_POW[1]), i1.long(), p["th1"])
         v2, s2, _ = layer(mulsRN(v2, BETA_POW[1]), (s1.double() @ p["W2"]).long(), p["th2"])
+        if RSNN:
+            s_prev = s1
         cnt += s2
     return cnt
 
@@ -919,6 +946,7 @@ def run_event(p, x):
     v2 = torch.zeros(N_OUT, dtype=torch.long)
     cnt = torch.zeros(N_OUT, dtype=torch.long)
     last, awake, peak, max_in = 0, 0, 0, 0
+    s_prev = torch.zeros(N_HID, dtype=torch.long)
     mixed = BETA_MIX > 0
     for t in range(x.shape[0]):
         n_active = int(x[t].sum())
@@ -928,9 +956,14 @@ def run_event(p, x):
         awake += 1
         max_in = max(max_in, n_active)
         d1 = decay_vec(v1, n, SLOW_MASK1) if mixed else decay(v1, n)
-        v1, s1, p1 = layer(d1, (x[t] @ p["W1"]).long(), p["th1"])
+        i1 = x[t] @ p["W1"]
+        if RSNN:
+            i1 = i1 + (s_prev.double() @ p["Wrec"]).long()
+        v1, s1, p1 = layer(d1, i1.long(), p["th1"])
         v2, s2, p2 = layer(decay(v2, n), (s1.double() @ p["W2"]).long(), p["th2"])
         peak = max(peak, p1, p2)
+        if RSNN:
+            s_prev = s1
         cnt += s2
     return cnt, awake, peak, max_in
 
@@ -1219,6 +1252,9 @@ if __name__ == "__main__":
                     help="fraction of hidden-layer-1 neurons on the slow membrane "
                          "beta 15/16 (0 = off); interleaved, even indices slow, "
                          "the rest keep beta 7/8")
+    ap.add_argument("--rsnn", action="store_true",
+                    help="add a recurrent weight matrix on hidden layer 1 "
+                         "(plain recurrent LIF, dense non-stacked models only)")
     ap.add_argument("--v-constraint", type=float, default=0.0,
                     help="cap per-hidden-neuron positive W1 weight sum during QAT "
                          "(0 = off); bounds integrated excitation for the voltage gate")
@@ -1277,6 +1313,8 @@ if __name__ == "__main__":
             ap.error("--hidden2 is only supported with --arch dense")
         if args.hidden2 % 4 != 0:
             ap.error("--hidden2 must be a multiple of 4 (4 neurons per hardware loop)")
+    if args.rsnn and (args.arch != "dense" or args.hidden2 > 0):
+        ap.error("--rsnn is only supported with --arch dense and --hidden2 0")
     BETA_MIX = args.beta_mix
     VCONSTRAINT = args.v_constraint
     if VCONSTRAINT > 0.0:
@@ -1285,6 +1323,7 @@ if __name__ == "__main__":
     if RESET_ZERO:
         print("reset mode: no leak, reset to zero", flush=True)
     HIDDEN2 = args.hidden2
+    RSNN = args.rsnn
     V_BITS = args.v_bits
     V_MAX = (1 << (V_BITS - 1)) - 1
     V_MIN = -(1 << (V_BITS - 1))
@@ -1311,6 +1350,8 @@ if __name__ == "__main__":
     STEP_US = (1 << STEP_SHIFT) * 1e6 / 32768
     WINDOW_US = args.window_ms * 1000
     N_HID = args.hidden
+    if RSNN:
+        print(f"recurrent weights: {N_HID * N_HID} bytes", flush=True)
     if BETA_MIX > 0:
         SLOW_MASK1 = beta_mask(N_HID)
         BETA1_Q15 = torch.where(SLOW_MASK1,
@@ -1435,6 +1476,8 @@ if __name__ == "__main__":
         suffix += f"_wb{WBITS1}{WBITS2}"
     if HIDDEN2 > 0:
         suffix += f"_h2{HIDDEN2}"
+    if RSNN:
+        suffix += "_rsnn"
     if BETA_MIX > 0:
         suffix += f"_bm{int(BETA_MIX * 100)}"
     suffix += f"_w{WINDOW_US // 1000}"
@@ -1455,6 +1498,9 @@ if __name__ == "__main__":
               "(no snn_params header written in screening)")
     elif HIDDEN2 > 0:
         print("header export: DEFERRED for --hidden2 (stacked two-layer) models "
+              "(no snn_params header written in screening)")
+    elif RSNN:
+        print("header export: DEFERRED for --rsnn models "
               "(no snn_params header written in screening)")
     else:
         print(f"header constants: N_IN={N_IN} N_HID={N_HID} N_OUT={N_OUT} "
