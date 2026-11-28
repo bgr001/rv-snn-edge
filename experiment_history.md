@@ -36,7 +36,7 @@ across the tested cases. This became the methodological anchor for all later
 work: train with the arithmetic that will actually run on the chip.
 
 A custom LIF instruction was added in the CV32E40P decode stage. That work later
-became the basis for the collaborator's custom accumulate instruction and the
+became the basis for the custom accumulate instruction and the
 HWPE engine.
 
 ## DVS Gesture: from the first pipeline to the shipped model

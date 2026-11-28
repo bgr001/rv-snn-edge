@@ -1,7 +1,7 @@
-# Collaborator hardware implementations
+# Hardware implementations
 
-These are byte-identical copies of the four implementation drops received from
-the collaborator. The originals live outside this repository in the local
+These are byte-identical copies of the four implementation drops received for
+the project. The originals live outside this repository in the local
 `imps` directory and must remain untouched. Nothing here has been edited for
 DVS. Directory names describe the role of each drop; provenance and original
 dates are recorded in the table below.
@@ -18,4 +18,4 @@ All four are N-MNIST h64 shaped. They use 2,312 inputs, 34 by 34 event indices,
 adaptation will be written as new files, so these drops remain usable as
 evidence. The zipped archives and `.DS_Store` files from the original drops are
 not copied here. Result logs are kept because they are the evidence behind the
-cycle counts in the collaborator reports.
+cycle counts in the hardware reports.

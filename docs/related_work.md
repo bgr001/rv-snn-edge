@@ -21,7 +21,7 @@ by us, and every claim comes from material actually read during this project.
 | Work | What they have over us | What we can do |
 |---|---|---|
 | FeNN, Aizaz, Knight and Nowotny, arXiv:2506.11760, github.com/neworderofjamie/riscv_ise | A CV32E40X with a 32-lane 16-bit vector co-processor, stochastic rounding, saturation, an ALIF RSNN on SHD at 79.5 percent against 79.6 float, Vivado synthesis, a Kria KV260 prototype and about 8 nJ per synaptic event. | Use their numerical work as a benchmark for our own saturation analysis. Do not claim our two custom instructions are a new vector processor. |
-| RV-SCNN, BaoBao-zhu/RV-SCNN, github.com/BaoBao-zhu/RV-SCNN | Custom SIMD instructions on CV32E40P for SNN and CNN inference, an IM2COL unit, loop control, address calculation and layer fusion, verified in core-v-verif with Verilator. | Treat it as the closest prior art for Kaan's custom instruction. Our differentiator has to be QAT and gate analysis, not the existence of an instruction. |
+| RV-SCNN, BaoBao-zhu/RV-SCNN, github.com/BaoBao-zhu/RV-SCNN | Custom SIMD instructions on CV32E40P for SNN and CNN inference, an IM2COL unit, loop control, address calculation and layer fusion, verified in core-v-verif with Verilator. | Treat it as the closest prior art for the custom instruction. Our differentiator has to be QAT and gate analysis, not the existence of an instruction. |
 | Spike-RISC, Akdeniz et al., IEEE Access 13 (2025) 104666 to 104678 | int8 weights, 16-bit neuron parameters, a custom vector accumulate and LIF instructions, 78 microjoules per inference on N-MNIST, and a measured 6 point loss from skipping QAT where QAT limits loss to about 0.3. | Our 0.1 point integer versus float gap is the measured value of having done QAT correctly. Turn that into a method claim rather than a table row. |
 | SpikeStream, Manoni et al., arXiv:2504.06134, DATE 2025 | Sparse computation extensions on an eight-core Snitch cluster with stream semantic registers, a compressive fibre-tree format and a 4.39 times speedup. Its FPUs and 128 KiB SPM are the opposite of our single-core no-FPU design. | Use its warning that quantisation can destroy SNN behaviour as motivation for our golden integer model. Do not compare efficiency directly. |
 | OpenSpike, sfmth/openspike, github.com/sfmth/openspike | A 130 nm tape-out with over 1 M weights, PicoRV32 control, 40 MHz, 56.8 GOPS/W and adaptive threshold neurons. | Treat as prior art for fully open SNN accelerators. Our contribution must be the co-design method, not the existence of an accelerator. |
@@ -31,11 +31,11 @@ by us, and every claim comes from material actually read during this project.
 | Work | What they have over us | What we can do |
 |---|---|---|
 | PULPissimo, pulp-platform/pulpissimo, github.com/pulp-platform/pulpissimo | The actual SoC our project is named after, with RI5CY or Ibex, uDMA, 256 KiB L2 TCDM, peripherals and HWPE integration through hwpe-stream, hwpe-ctrl and an example hwpe-mac-engine. We have not integrated with it. | Keep the long-term platform stage already recorded in future.md. Do not pretend our core simulation is an SoC result. |
-| NEureka, pulp-platform/neureka | 2 to 8 bit weights, 8 bit activations, the HWPE paradigm with HCI, hwpe-ctrl and hwpe-stream, and a QuestaSim environment. | Cite as official PULP HWPE prior art. Distinguish it from Kaan's HWPE-like engine. |
+| NEureka, pulp-platform/neureka | 2 to 8 bit weights, 8 bit activations, the HWPE paradigm with HCI, hwpe-ctrl and hwpe-stream, and a QuestaSim environment. | Cite as official PULP HWPE prior art. Distinguish it from the HWPE-like engine. |
 | RBE, pulp-platform/rbe | The Reconfigurable Binary Engine uses HWPE concepts and the same HCI and HWPE IPs. | Mention only as further evidence that HWPE is an established design pattern. |
 | SNE, pulp-platform/sne and Di Mauro et al., DATE 2022, arXiv:2204.10687 | A fully digital sparse event-based convolution accelerator in 22 nm, 8,192 neurons, 0.221 pJ per SOP, 92.8 percent on DVS Gesture with 4 bit weights and 8 bit state, and a linear leak trained in the loop. | Note that their split is 65/10/25 and their network is convolutional, so it is not like for like. Use their hardware-neuron training as evidence that our QAT approach is the right direction. |
 | ColibriES, Rutishauser et al., arXiv:2302.07957 | A Kraken SoC with SNE and CUTIE in an EHWPE domain, a uDMA with a DVS interface, 83 percent on DVS Gesture with the same 4x4 pooling to 32x32x2 and a subject-disjoint split, a 300 ms window, 164.5 ms and 7.7 mJ per inference. | Use this as the fairest external calibration for our 79.17 percent dense model. |
-| HWPE lecture, Yvan Tortorella, EFCL Winter School Lecture 3 | A mature design methodology for loosely coupled HWPEs, job queues, MMIO control, valid and ready streams, and TCDM access. | Use it to explain what Kaan's engine has and what a real PULPissimo integration would still need. |
+| HWPE lecture, Yvan Tortorella, EFCL Winter School Lecture 3 | A mature design methodology for loosely coupled HWPEs, job queues, MMIO control, valid and ready streams, and TCDM access. | Use it to explain what the engine has and what a real PULPissimo integration would still need. |
 
 ## Deployment frameworks
 
@@ -67,7 +67,7 @@ numerical-fidelity story, not a standalone paper claim.
 ## What this means for us
 
 HWPE is not novel as a concept. The PULP ecosystem has several official HWPE
-accelerators and a documented integration methodology. Kaan's engine follows
+accelerators and a documented integration methodology. the engine follows
 the same pattern, with MMIO job registers, TCDM ports and internal state, but it
 is a standalone CV32E40P plus HWPE simulation system rather than an official
 PULP HWPE or a PULPissimo integration.

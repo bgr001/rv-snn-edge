@@ -127,10 +127,10 @@ as a screened negative and continue.
 
 | Item | Why it is blocked | What must happen first |
 |---|---|---|
-| Core simulation with the shipped h96 model | All vectors in the collaborator drop are h64 N-MNIST, and the runtime event index is 34 by 34 shaped | Write a DVS exporter from our golden model, fix the event index to 32 by 32, regenerate the h96 component tests |
-| Real chip or board run | The drop is a Verilator test system with no PULPissimo boot flow, UART driver, timer definition or live DVS input path | Obtain the platform scaffold from the collaborator, integrate it, then run a host functional check |
+| Core simulation with the shipped h96 model | All vectors in the hardware drop are h64 N-MNIST, and the runtime event index is 34 by 34 shaped | Write a DVS exporter from our golden model, fix the event index to 32 by 32, regenerate the h96 component tests |
+| Real chip or board run | The drop is a Verilator test system with no PULPissimo boot flow, UART driver, timer definition or live DVS input path | Obtain the platform scaffold for the chip side, integrate it, then run a host functional check |
 | int32 membrane in RTL | The HWPE has 20 bit state with four guard bits but clamps to int16 at firing; widening needs an RTL change | Change the RTL clamps, mirror the semantics in the golden model, verify the state layout and rerun the gate |
-| Synthesis, area, power and timing | Sakura has no Vivado environment and the modified RTL lives with the collaborator | Run synthesis in the collaborator's toolchain and record the numbers separately from accuracy |
+| Synthesis, area, power and timing | Sakura has no Vivado environment and the modified RTL lives outside this repository | Run synthesis in the toolchain used for the chip RTL and record the numbers separately from accuracy |
 | conv-128 | State memory alone is 369 kB at int16, more than the whole scratchpad | Do not schedule it unless the architecture changes to streaming, which is a separate project |
 | PULPissimo integration | Current validation is core level simulation, not the SoC | Treat it as long-term work after the firmware prerequisites are done |
 
