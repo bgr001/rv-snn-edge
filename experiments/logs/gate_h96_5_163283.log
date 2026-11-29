@@ -1,0 +1,25 @@
+reset mode: no leak, reset to zero
+32-bit membrane model: limit 2147483647, Q31 decay cutoff 167
+binning: tick-anchored, 256 frames per 2000 ms window (step 256 ticks = 7.8125 ms)
+val holdout: subject-based, 3 subjects [9, 17, 20], 143 samples
+val class counts: 0:13 1:13 2:13 3:13 4:13 5:13 6:13 7:13 8:13 9:13 10:13
+eval subset: 264 samples, eval-seed 0
+epoch 0: QAT float val accuracy = 0.3776
+epoch 1: QAT float val accuracy = 0.4825
+epoch 2: QAT float val accuracy = 0.4895
+epoch 3: QAT float val accuracy = 0.4685
+epoch 4: QAT float val accuracy = 0.4895
+epoch 5: QAT float val accuracy = 0.5315
+epoch 6: QAT float val accuracy = 0.5594
+epoch 7: QAT float val accuracy = 0.5804
+epoch 8: QAT float val accuracy = 0.6084
+epoch 9: QAT float val accuracy = 0.6364
+epoch 10: QAT float val accuracy = 0.6154
+epoch 11: QAT float val accuracy = 0.6364
+epoch 12: QAT float val accuracy = 0.6503
+epoch 13: QAT float val accuracy = 0.6224
+epoch 14: QAT float val accuracy = 0.6224
+epoch 15: QAT float val accuracy = 0.6923
+epoch 16: QAT float val accuracy = 0.6364
+epoch 17: QAT float val accuracy = 0.6503
+epoch 18: QAT float val accuracy = 0.6503

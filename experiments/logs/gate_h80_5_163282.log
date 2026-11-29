@@ -1,0 +1,40 @@
+32-bit membrane model: limit 2147483647, Q31 decay cutoff 344
+binning: tick-anchored, 256 frames per 2000 ms window (step 256 ticks = 7.8125 ms)
+val holdout: subject-based, 3 subjects [9, 17, 20], 143 samples
+val class counts: 0:13 1:13 2:13 3:13 4:13 5:13 6:13 7:13 8:13 9:13 10:13
+eval subset: 264 samples, eval-seed 0
+epoch 0: QAT float val accuracy = 0.2937
+epoch 1: QAT float val accuracy = 0.5035
+epoch 2: QAT float val accuracy = 0.5944
+epoch 3: QAT float val accuracy = 0.5944
+epoch 4: QAT float val accuracy = 0.6224
+epoch 5: QAT float val accuracy = 0.6434
+epoch 6: QAT float val accuracy = 0.6154
+epoch 7: QAT float val accuracy = 0.6224
+epoch 8: QAT float val accuracy = 0.6713
+epoch 9: QAT float val accuracy = 0.6923
+epoch 10: QAT float val accuracy = 0.7203
+epoch 11: QAT float val accuracy = 0.7483
+epoch 12: QAT float val accuracy = 0.7203
+epoch 13: QAT float val accuracy = 0.7203
+epoch 14: QAT float val accuracy = 0.7622
+epoch 15: QAT float val accuracy = 0.7622
+epoch 16: QAT float val accuracy = 0.7622
+epoch 17: QAT float val accuracy = 0.7762
+epoch 18: QAT float val accuracy = 0.8112
+epoch 19: QAT float val accuracy = 0.7622
+best val epoch 18: QAT float val accuracy = 0.8112
+QAT float val accuracy        : 0.8112
+QAT float test accuracy       : 0.6515
+integer clock-driven accuracy : 0.6515
+integer event-driven accuracy : 0.6515
+identical spike counts        : 0.9962 of samples
+steps processed (event mode)  : 1.000 of all steps
+largest |V| seen (limit 2147483647): 45606  (headroom x47087.7)
+most active inputs in one step: 486
+avg active inputs / timestep  : 169.8 of 2048
+avg active inputs / used step : 169.9 of 2048
+STATS                         : {'max_v': 45606, 'saturations': 0}
+hardware safe                 : PASS  (max_v 45606 <= 2147483647, saturations 0)
+binning: boundary drops 0 over 0 transformed samples (max 0/sample)
+header export: DEFERRED for --v-bits 32 models (needs a 32-bit membrane datapath)
