@@ -306,7 +306,7 @@ static void recorded_tests(void)
         }
 #endif
     }
-    summary("Recorded N-MNIST active steps", before, checks-old_checks);
+    summary("Recorded DVS active steps", before, checks-old_checks);
     text("Recorded classification correct: "); number(correct_predictions);
     text(" / "); number(NM_SAMPLES); text("\n");
     text("Recorded inference cycles (host = 0): "); number(total_cycles); text("\n");
