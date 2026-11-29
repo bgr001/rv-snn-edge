@@ -95,6 +95,7 @@ VCONSTRAINT = 0.0  # --v-constraint: cap on per-neuron positive W1 sum (0 = off)
 RSNN = False  # --rsnn: recurrent weight matrix on hidden layer 1
 ALIF = False  # --alif: adaptive hidden threshold with slow decay
 LATE_READOUT = False  # --late-readout: count output spikes in the second half only
+FINAL_READOUT = False  # --final-readout: count only the last 10 percent of frames
 ALIF_BETA = 0.984
 ALIF_ALPHA = 3  # integer threshold increment per adaptation unit
 ALIF_MAX = 64
@@ -809,13 +810,21 @@ class SymmetryAugment(Dataset):
 
 # ---------------------------------------------------------------- training
 @torch.no_grad()
+def readout_start(n_steps):
+    if FINAL_READOUT:
+        return n_steps - max(1, n_steps // 10)
+    if LATE_READOUT:
+        return n_steps // 2
+    return 0
+
+
 def eval_float(net, loader, dev):
     net.eval()
     correct = total = 0
     for x, y in loader:
         spikes = net(x.to(dev))
-        if LATE_READOUT:
-            spikes = spikes[x.shape[0] // 2:]
+        if LATE_READOUT or FINAL_READOUT:
+            spikes = spikes[readout_start(x.shape[0]):]
         counts = spikes.sum(0)
         correct += (counts.argmax(1).cpu() == y).sum().item()
         total += y.numel()
@@ -958,6 +967,7 @@ def run_clock(p, x):
     cnt = torch.zeros(N_OUT, dtype=torch.long)
     s_prev = torch.zeros(N_HID, dtype=torch.long)
     a1 = torch.zeros(N_HID, dtype=torch.long)
+    start = readout_start(x.shape[0])
     mixed = BETA_MIX > 0
     for t in range(x.shape[0]):
         i1 = x[t] @ p["W1"]
@@ -976,7 +986,7 @@ def run_clock(p, x):
         v2, s2, _ = layer(mulsRN(v2, BETA_POW[1]), (s1.double() @ p["W2"]).long(), p["th2"])
         if RSNN:
             s_prev = s1
-        if not LATE_READOUT or t >= x.shape[0] // 2:
+        if not (LATE_READOUT or FINAL_READOUT) or t >= start:
             cnt += s2
     return cnt
 
@@ -989,6 +999,7 @@ def run_event(p, x):
     last, awake, peak, max_in = 0, 0, 0, 0
     s_prev = torch.zeros(N_HID, dtype=torch.long)
     a1 = torch.zeros(N_HID, dtype=torch.long)
+    start = readout_start(x.shape[0])
     mixed = BETA_MIX > 0
     for t in range(x.shape[0]):
         n_active = int(x[t].sum())
@@ -1012,7 +1023,7 @@ def run_event(p, x):
         peak = max(peak, p1, p2)
         if RSNN:
             s_prev = s1
-        if not LATE_READOUT or t >= x.shape[0] // 2:
+        if not (LATE_READOUT or FINAL_READOUT) or t >= start:
             cnt += s2
     return cnt, awake, peak, max_in
 
@@ -1303,6 +1314,8 @@ if __name__ == "__main__":
                          "the rest keep beta 7/8")
     ap.add_argument("--alif", action="store_true",
                     help="adaptive hidden threshold with slow spike-history decay")
+    ap.add_argument("--final-readout", action="store_true",
+                    help="classify from output spikes in the final 10 percent of the window")
     ap.add_argument("--late-readout", action="store_true",
                     help="classify from output spikes in the second half of the window")
     ap.add_argument("--rsnn", action="store_true",
@@ -1368,6 +1381,8 @@ if __name__ == "__main__":
             ap.error("--hidden2 must be a multiple of 4 (4 neurons per hardware loop)")
     if args.rsnn and (args.arch != "dense" or args.hidden2 > 0):
         ap.error("--rsnn is only supported with --arch dense and --hidden2 0")
+    if args.final_readout and args.late_readout:
+        ap.error("--final-readout and --late-readout are mutually exclusive")
     if args.alif and (args.arch != "dense" or args.hidden2 > 0 or args.rsnn):
         ap.error("--alif is only supported with --arch dense and --hidden2 0, without --rsnn")
     BETA_MIX = args.beta_mix
@@ -1381,6 +1396,7 @@ if __name__ == "__main__":
     RSNN = args.rsnn
     ALIF = args.alif
     LATE_READOUT = args.late_readout
+    FINAL_READOUT = args.final_readout
     ALIF_BETA = 0.984
     ALIF_ALPHA = 3
     ALIF_MAX = 64
@@ -1392,6 +1408,8 @@ if __name__ == "__main__":
               flush=True)
     if LATE_READOUT:
         print("late readout: second half of the window", flush=True)
+    if FINAL_READOUT:
+        print("final readout: last 10 percent of the window", flush=True)
     V_BITS = args.v_bits
     V_MAX = (1 << (V_BITS - 1)) - 1
     V_MIN = -(1 << (V_BITS - 1))
@@ -1550,6 +1568,8 @@ if __name__ == "__main__":
         suffix += "_alif"
     if LATE_READOUT:
         suffix += "_late"
+    if FINAL_READOUT:
+        suffix += "_final"
     if BETA_MIX > 0:
         suffix += f"_bm{int(BETA_MIX * 100)}"
     suffix += f"_w{WINDOW_US // 1000}"
@@ -1579,6 +1599,9 @@ if __name__ == "__main__":
               "(no snn_params header written in screening)")
     elif LATE_READOUT:
         print("header export: DEFERRED for --late-readout models "
+              "(no snn_params header written in screening)")
+    elif FINAL_READOUT:
+        print("header export: DEFERRED for --final-readout models "
               "(no snn_params header written in screening)")
     else:
         print(f"header constants: N_IN={N_IN} N_HID={N_HID} N_OUT={N_OUT} "
