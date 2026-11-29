@@ -37,7 +37,7 @@
 #error "SNN_IMPL=2 uses direct/batched custom-instruction hybrid accumulation"
 #endif
 
-#define BITMAP_WORDS ((N_IN + 31) / 32)    /* 2312 inputs -> 73 words */
+#define BITMAP_WORDS ((N_IN + 31) / 32)    /* N_IN inputs, 32 words for the shipped h96 DVS model */
 
 /* One event = 16 bits: x in bits 0-5, y in bits 6-11, polarity in bit 12 */
 #define EV_X(e) ((e) & 0x3Fu)
