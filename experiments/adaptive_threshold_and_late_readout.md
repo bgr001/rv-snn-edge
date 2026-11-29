@@ -1,4 +1,4 @@
-# Alif Late
+# Adaptive Threshold and Late Readout
 
 ## Plan
 

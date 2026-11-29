@@ -1,4 +1,4 @@
-# Mixed Beta 20Bit
+# Mixed Membrane Under Wide Voltage
 
 ## Plan
 
@@ -17,7 +17,7 @@ beta 7/8, 20 epochs, validation subjects 9/17/20, full 264-recording test,
 | Mixed beta | 0, 1, 2 | --beta-mix 0.5, interleaved beta 15/16 on half of hidden neurons |
 
 The default path at 16 bits remains the shipped semantics and reproduces the
-Sakura fingerprint: epoch-0 validation 0.3636, max_v 8487, limit 32767.
+the cluster fingerprint: epoch-0 validation 0.3636, max_v 8487, limit 32767.
 
 Decision rule: all seeds must pass the hardware gate. Promotion consideration
 requires mean best validation above 0.7452 and an improvement over the 20-bit

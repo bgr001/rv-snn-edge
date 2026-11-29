@@ -1,4 +1,4 @@
-# Ltc
+# Liquid Time Constants
 
 ## Plan
 

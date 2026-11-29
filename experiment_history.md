@@ -147,11 +147,11 @@ bits protect intermediate accumulation; they do not raise the effective
 membrane limit. A real voltage improvement needs an RTL change and a matching
 golden model change.
 
-Cross-machine numerical drift is small but real. The Sakura reproduction of the
+Cross-machine numerical drift is small but real. The the cluster reproduction of the
 40-epoch h96 seed-2 champion differed from the local result by one test
 recording and about 0.4 validation points, even though cache files and seeded
 random streams matched. This is why the next experiments will use a reference
-arm on Sakura rather than comparing directly against local numbers.
+arm on the cluster rather than comparing directly against local numbers.
 
 ## Future improvements
 

@@ -1,4 +1,4 @@
-# Sakura reference arm
+# Reference Arm
 
 Recipe: dense h96, window 2000 ms, tick-anchored binning, pool 4, cap 7,
 beta 7/8, 20 epochs, validation subjects 9/17/20, full 264-recording test.

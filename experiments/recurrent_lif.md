@@ -1,4 +1,4 @@
-# Rsnn
+# Recurrent LIF
 
 ## Plan
 

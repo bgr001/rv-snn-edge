@@ -1,4 +1,4 @@
-# Rsnn Alif
+# Recurrent Adaptive LIF
 
 ## Plan
 

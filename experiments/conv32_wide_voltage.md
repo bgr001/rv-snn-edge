@@ -1,4 +1,4 @@
-# Conv32 20Bit
+# Convolutional First Layer Under Wide Voltage
 
 ## Plan
 

@@ -1,4 +1,4 @@
-# Final Readout
+# Final Window Readout
 
 ## Plan
 

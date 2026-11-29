@@ -14,7 +14,7 @@ semantics.
 | Reference | 0, 1, 2 | beta 7/8 with reset by subtraction, the default path |
 | Reset zero | 0, 1, 2 | no leak and fired neurons reset to zero |
 
-The default path reproduces the Sakura fingerprint: epoch-0 validation 0.3636,
+The default path reproduces the the cluster fingerprint: epoch-0 validation 0.3636,
 max_v 8487, limit 32767. A tiny one-epoch reset-zero smoke ran cleanly but
 reached peak 33023 with 340 clamps, so gate failure is an expected outcome to
 test rather than a setup error.
@@ -52,7 +52,7 @@ million clamps and peak voltage about 35k, just over the 32767 limit. The
 published benefit of hard reset on an order-sensitive task does not transfer to
 this dense DVS Gesture model under 16-bit voltage semantics.
 
-The reference arm reproduced the earlier Sakura reference arm exactly, so the
+The reference arm reproduced the earlier the cluster reference arm exactly, so the
 reference side of this screen is a replication and not a new result.
 
 Raw logs: logs/reset_0_163160.log through reset_5_163160.log

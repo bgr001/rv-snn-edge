@@ -1,4 +1,4 @@
-# Vconstraint
+# Voltage Constraint
 
 ## Plan
 
@@ -19,7 +19,7 @@ gate failure without an accuracy cost.
 
 Common recipe: dense h80, window 2000 ms, tick-anchored binning, pool 4, cap 7,
 20 epochs, validation subjects 9/17/20, full 264-recording test, 16-bit voltage
-semantics. The default path still reproduces the Sakura fingerprint 0.3636 with
+semantics. The default path still reproduces the the cluster fingerprint 0.3636 with
 max_v 8487.
 
 Decision rule: success requires all constrained seeds to pass the hardware gate

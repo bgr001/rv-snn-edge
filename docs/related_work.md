@@ -9,7 +9,7 @@ and what directions remain available.
 | Work | What they have over us | What we can do |
 |---|---|---|
 | snnTorch, github.com/jeshraghian/snntorch | Mature neurons, surrogate gradients, export utilities and a real community. It is the library our training script already uses. | Keep using it and cite it. Do not reimplement a training framework. |
-| TA-SNN, BICLab/TA-SNN, ICCV 2021, arXiv:2107.11711 | Temporal-wise attention, random consecutive slice augmentation and crop voting, with about a 19 percent gain on DVS Gesture at 60 ms. | Treat RCS and crop voting as a lower-priority Sakura experiment, not as our headline claim. |
+| TA-SNN, BICLab/TA-SNN, ICCV 2021, arXiv:2107.11711 | Temporal-wise attention, random consecutive slice augmentation and crop voting, with about a 19 percent gain on DVS Gesture at 60 ms. | Treat RCS and crop voting as a lower-priority the cluster experiment, not as our headline claim. |
 | DVS-Gesture-Chain, Vicente-Sola et al., Neurocomputing 611 (2025) 128657, arXiv:2209.14915 | A controlled study of temporal order. Their frame-accumulated networks solve DVS Gesture, while an order task needs leak and hard reset. On their 81-p task, LIF with subtraction scored 86.0 percent against 92.59 percent for no leak with reset to zero. | Run our reset-mode ablation and treat our count-readout time symmetry as a hypothesis worth testing. |
 | Retro-Actions, Price and Damen, ICCVW 2019, arXiv:1909.09422 | A formal framework for label transforms under time reversal and horizontal flip. They show that naive flipping without relabeling hurts equivariant classes. | Make label-aware symmetry augmentation our first training experiment, with the correct class swaps verified on samples first. |
 | EventID and ESTF, Shen et al., arXiv:2207.11659v2, retitled in v3 as Training Robust Spiking Neural Networks on Neuromorphic Data with Spatiotemporal Fragments, ICASSP 2023 | Augmentation designed for event sensors, with temporal and polar inversion and drift. | Combine polarity inversion with time reversal, and keep EventDrift as a later augmentation. |
@@ -46,7 +46,7 @@ and what directions remain available.
 
 Hard reset and leakage come from DVS-Gesture-Chain and are covered above.
 Random consecutive slices and crop voting come from TA-SNN and are covered
-above. Both are experiments we can run on Sakura, but neither is a new idea of
+above. Both are experiments we can run on the cluster, but neither is a new idea of
 ours.
 
 Voltage-aware training is the one item in this landscape that nobody else in
@@ -56,7 +56,7 @@ voltage after training and discard failing seeds. If we can derive a bound from
 per-neuron weight quantiles and measured input sparsity, validate it across our
 existing checkpoints, and train under it, that becomes a method.
 
-Cross-machine numerical drift is also ours to measure. The Sakura reproduction
+Cross-machine numerical drift is also ours to measure. The the cluster reproduction
 differed from the local champion by one test recording and about 0.4 validation
 points, while the cache files and seeded random streams matched. No paper we
 read reports this for QAT SNN deployment. It is supporting evidence for the

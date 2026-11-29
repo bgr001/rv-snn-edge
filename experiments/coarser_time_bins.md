@@ -1,4 +1,4 @@
-# Step Shift9
+# Coarser Time Bins
 
 ## Plan
 

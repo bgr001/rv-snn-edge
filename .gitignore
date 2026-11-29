@@ -14,4 +14,4 @@ results/
 
 !hw/**/*.log
 
-!hpc_results/sakura/logs/*.log
+!experiments/logs/*.log

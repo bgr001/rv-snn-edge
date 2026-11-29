@@ -1,4 +1,4 @@
-# Stoch Round
+# Stochastic Rounding
 
 ## Plan
 

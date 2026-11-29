@@ -1,4 +1,4 @@
-# Rcs
+# Random Crop Voting
 
 ## Plan
 

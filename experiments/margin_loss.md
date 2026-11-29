@@ -1,4 +1,4 @@
-# Margin Loss
+# Mirror Pair Margin Loss
 
 ## Plan
 

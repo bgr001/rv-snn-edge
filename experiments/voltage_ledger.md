@@ -1,4 +1,4 @@
-# Voltage ledger mining result
+# Voltage Ledger
 
 This is item 7 in to_test.md. Saved checkpoints were parsed and paired with the
 peak membrane voltage printed in their evaluation logs. For each checkpoint the

@@ -1,4 +1,4 @@
-# Event Aug
+# Event Augmentation
 
 ## Plan
 

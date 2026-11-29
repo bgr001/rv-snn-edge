@@ -13,7 +13,7 @@ Training-only transforms, applied independently per training sample:
 | Horizontal flip | 0.5 | right wave to left wave and back; right-arm cw to left-arm ccw and back; right-arm ccw to left-arm cw and back; right roll to left roll and back |
 
 Validation, test, window boundaries and the default path are unchanged. The
-default-path fingerprint on Sakura is epoch-0 validation 0.3636 with max_v 8487.
+default-path fingerprint on the cluster is epoch-0 validation 0.3636 with max_v 8487.
 
 Reference arm from the same batch: best validation 0.8368 plus or minus 0.0145,
 test 70.83 percent. Under the three-seed noise rule, a gap below about 4.5
@@ -23,7 +23,7 @@ confirmation.
 
 ## Result
 
-Recipe: identical to the Sakura reference arm, with training-only event time
+Recipe: identical to the the cluster reference arm, with training-only event time
 reversal at probability 0.5 and horizontal flip at probability 0.5, applied
 independently. Slurm array job 163147, three tasks on cn19, cn20 and cn21.
 

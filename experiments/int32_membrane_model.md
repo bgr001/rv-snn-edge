@@ -1,4 +1,4 @@
-# 32-bit membrane model: software half
+# Int32 Membrane Model
 
 Item 12 has a software half and a hardware half. The software half is done.
 
@@ -14,4 +14,4 @@ integer clock and event agreement, and deferred header export.
 What remains blocked: the RTL change itself. The HWPE state registers, decay
 multiplier, accumulate/saturate path and any involved custom instruction all
 need a 32-bit datapath, followed by synthesis and timing verification. That
-requires the hardware toolchain and is not possible from Sakura or this host.
+requires the hardware toolchain and is not possible from the cluster or this host.
