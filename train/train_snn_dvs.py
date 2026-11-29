@@ -98,6 +98,8 @@ LATE_READOUT = False  # --late-readout: count output spikes in the second half o
 FINAL_READOUT = False  # --final-readout: count only the last 10 percent of frames
 WEIGHTED_READOUT = False  # --weighted-readout: linear time weights over the window
 RCS = False  # --rcs: random consecutive slice train, two-crop vote at test
+POLARITY_INVERT = False  # --polarity-invert: swap ON/OFF channels in training
+TEMPORAL_DRIFT = False  # --temporal-drift: shift training frames by a small offset
 ALIF_BETA = 0.984
 ALIF_ALPHA = 3  # integer threshold increment per adaptation unit
 ALIF_MAX = 64
@@ -881,6 +883,16 @@ def train(net, train_dl, test_dl, epochs, dev, val_dl=None,
                 half = t // 2
                 start = random.randint(0, t - half)
                 x = x[start:start + half]
+            if POLARITY_INVERT and random.random() < 0.5 and x.shape[2] == 2:
+                x = x.flip(2)
+            if TEMPORAL_DRIFT:
+                shift = random.randint(-8, 8)
+                if shift != 0:
+                    x = torch.roll(x, shift, dims=0)
+                    if shift > 0:
+                        x[:shift] = 0
+                    else:
+                        x[shift:] = 0
             loss = loss_fn(net(x.to(dev)), y.to(dev))
             opt.zero_grad()
             loss.backward()
@@ -1363,6 +1375,10 @@ if __name__ == "__main__":
                          "the rest keep beta 7/8")
     ap.add_argument("--alif", action="store_true",
                     help="adaptive hidden threshold with slow spike-history decay")
+    ap.add_argument("--polarity-invert", action="store_true",
+                    help="swap ON and OFF channels on half of training samples")
+    ap.add_argument("--temporal-drift", action="store_true",
+                    help="shift training frames by up to 8 steps, discarding wrapped frames")
     ap.add_argument("--rcs", action="store_true",
                     help="train on a random half-window slice and vote two crops at test")
     ap.add_argument("--weighted-readout", action="store_true",
@@ -1434,6 +1450,11 @@ if __name__ == "__main__":
             ap.error("--hidden2 must be a multiple of 4 (4 neurons per hardware loop)")
     if args.rsnn and (args.arch != "dense" or args.hidden2 > 0):
         ap.error("--rsnn is only supported with --arch dense and --hidden2 0")
+    if (args.polarity_invert or args.temporal_drift) and (args.rcs or args.late_readout
+                                                         or args.final_readout or args.weighted_readout):
+        ap.error("event augmentation cannot be combined with other training or readout flags")
+    if args.polarity_invert and MERGED:
+        ap.error("--polarity-invert requires separate polarity channels")
     if args.rcs and (args.late_readout or args.final_readout or args.weighted_readout):
         ap.error("--rcs is mutually exclusive with the other readout flags")
     if args.rcs and (args.arch != "dense" or args.hidden2 > 0 or args.rsnn or args.alif):
@@ -1458,6 +1479,8 @@ if __name__ == "__main__":
     FINAL_READOUT = args.final_readout
     WEIGHTED_READOUT = args.weighted_readout
     RCS = args.rcs
+    POLARITY_INVERT = args.polarity_invert
+    TEMPORAL_DRIFT = args.temporal_drift
     ALIF_BETA = 0.984
     ALIF_ALPHA = 3
     ALIF_MAX = 64
@@ -1475,6 +1498,10 @@ if __name__ == "__main__":
         print("weighted readout: linear ramp over the window", flush=True)
     if RCS:
         print("RCS: random half-window training crop, two-crop vote at test", flush=True)
+    if POLARITY_INVERT:
+        print("event augmentation: polarity inversion at p 0.5", flush=True)
+    if TEMPORAL_DRIFT:
+        print("event augmentation: temporal drift within plus or minus 8 frames", flush=True)
     V_BITS = args.v_bits
     V_MAX = (1 << (V_BITS - 1)) - 1
     V_MIN = -(1 << (V_BITS - 1))
@@ -1639,6 +1666,10 @@ if __name__ == "__main__":
         suffix += "_weighted"
     if RCS:
         suffix += "_rcs"
+    if POLARITY_INVERT:
+        suffix += "_pinv"
+    if TEMPORAL_DRIFT:
+        suffix += "_drift"
     if BETA_MIX > 0:
         suffix += f"_bm{int(BETA_MIX * 100)}"
     suffix += f"_w{WINDOW_US // 1000}"
@@ -1677,6 +1708,9 @@ if __name__ == "__main__":
               "(no snn_params header written in screening)")
     elif RCS:
         print("header export: DEFERRED for --rcs models "
+              "(no snn_params header written in screening)")
+    elif POLARITY_INVERT or TEMPORAL_DRIFT:
+        print("header export: DEFERRED for event-augmentation models "
               "(no snn_params header written in screening)")
     else:
         print(f"header constants: N_IN={N_IN} N_HID={N_HID} N_OUT={N_OUT} "
