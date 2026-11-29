@@ -18,3 +18,5 @@ to move two 32-bit lanes per result.
 
 Synthesis, timing, area and power still require Vivado with the target part and
 constraints. No hardware verification is claimed here.
+
+Simulation results are in `TESTS.md`.

@@ -17,3 +17,6 @@ instruction path still uses 16-bit lanes and is not part of this change.
 
 Synthesis, timing, area and power still require Vivado with the target part and
 constraints.
+
+Verilator lint, elaboration and a directed 32-bit state-aperture simulation pass.
+See `hardware/int32_membrane/TESTS.md`. Vivado synthesis remains untested.
