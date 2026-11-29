@@ -14,7 +14,7 @@ and the Slurm job scripts used on the university HPC.
 | hw/ | CV32E40P SNN implementations, from scalar software to the HWPE engine |
 | train/ | Host training code |
 | fw/ | Adapted firmware and RTL |
-| vectors/ | DVS vector generation |
+| vectors/ | DVS vector generation and generated verification vectors |
 | sbatch/ | Slurm job scripts |
 
 ## Target

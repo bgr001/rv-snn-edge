@@ -9,3 +9,7 @@ original N-MNIST implementations are kept unchanged under `hw/`.
 | src/snn_hwpe.c | Same event-index fix in the HWPE MMIO driver |
 | src/snn.h | Unchanged interface header |
 | src/test_main.c | Unchanged harness, pending DVS vector regeneration |
+
+The generated DVS verification vectors live in
+`../vectors/generated/snn_dvs_vectors.h`. Copy that header into the build
+directory when compiling `test_main_dvs.c` with `-DSNN_DVS_TEST`.
