@@ -1479,8 +1479,8 @@ if __name__ == "__main__":
         ap.error("--weighted-readout is mutually exclusive with --late-readout and --final-readout")
     if args.final_readout and args.late_readout:
         ap.error("--final-readout and --late-readout are mutually exclusive")
-    if args.alif and (args.arch != "dense" or args.hidden2 > 0 or args.rsnn):
-        ap.error("--alif is only supported with --arch dense and --hidden2 0, without --rsnn")
+    if args.alif and (args.arch != "dense" or args.hidden2 > 0):
+        ap.error("--alif is only supported with --arch dense and --hidden2 0")
     BETA_MIX = args.beta_mix
     VCONSTRAINT = args.v_constraint
     if VCONSTRAINT > 0.0:
