@@ -68,6 +68,7 @@ RANDOM_WINDOW = False  # --random-window: random 1 s training crop from raw even
 V_BITS = 16                              # --v-bits: membrane accumulator width
 V_MAX = (1 << (V_BITS - 1)) - 1           # 32767 at 16 bits
 V_MIN = -(1 << (V_BITS - 1))              # -32768 at 16 bits
+DECAY_FRAC = 15                          # Q15 at 16 and 20 bits, Q31 at 32 bits
 
 
 def _nmax(beta):
@@ -75,17 +76,21 @@ def _nmax(beta):
     return math.ceil(math.log(0.5 / (V_MAX + 1)) / math.log(beta))
 
 
+def decay_table(beta):
+    qmax = (1 << DECAY_FRAC) - 1
+    return [0] + [min(qmax, round(beta ** n * (1 << DECAY_FRAC)))
+                  for n in range(1, _nmax(beta))]
+
+
 NMAX = _nmax(BETA)                       # 84 at 16 bits
-BETA_POW = [0] + [min(32767, round(BETA ** n * 32768))
-                  for n in range(1, NMAX)]  # Q15, index 0 unused
+BETA_POW = decay_table(BETA)             # Q15, index 0 unused
 # --beta-mix: fraction of hidden-1 neurons on a slower membrane (15/16 = 84 ms
 # half-life instead of 7/8 = 40 ms). Even neuron indices take the slow beta.
 BETA_MIX = 0.0
 BETA_SLOW_NUM, BETA_SLOW_DEN = 15, 16
 BETA_SLOW = BETA_SLOW_NUM / BETA_SLOW_DEN
 NMAX_SLOW = _nmax(BETA_SLOW) + 4         # 176 at 16 bits
-BETA_POW_SLOW = [0] + [min(32767, round(BETA_SLOW ** n * 32768))
-                       for n in range(1, NMAX_SLOW)]
+BETA_POW_SLOW = decay_table(BETA_SLOW)
 # --hidden2: neurons of a second spiking hidden LIF layer (0 = off)
 HIDDEN2 = 0
 FRAC_CAP = 0   # --frac-cap: cap per-layer weight frac bits (0 = uncapped)
@@ -945,12 +950,13 @@ def train(net, train_dl, test_dl, epochs, dev, val_dl=None,
 
 # ---------------------------------------------------------------- integer golden model
 def mulsRN(v, b):
-    """cv.mulsRN rD, v, b, 15  ->  (v*b + 2^14) >> 15 (arithmetic shift)."""
-    acc = v * b + 16384
+    """Fixed-point decay multiply with round-to-nearest."""
+    half = 1 << (DECAY_FRAC - 1)
+    acc = v * b + half
     if STOCH_ROUND:
-        noise = ((v.abs().long() * 2654435761 + b * 40503) & 0x7fff)
+        noise = ((v.abs().long() * 2654435761 + b * 40503) & ((1 << DECAY_FRAC) - 1))
         acc = acc + noise
-    return torch.div(acc, 32768, rounding_mode="floor")
+    return torch.div(acc, 1 << DECAY_FRAC, rounding_mode="floor")
 
 
 def sat16(v):
@@ -1021,7 +1027,8 @@ def layer(v, i_int, th, th_tensor=None):
 
 
 def mulsRN_vec(v, b):
-    return torch.div(v * b + 16384, 32768, rounding_mode="floor")
+    return torch.div(v * b + (1 << (DECAY_FRAC - 1)), 1 << DECAY_FRAC,
+                     rounding_mode="floor")
 
 
 def decay_ltc(v, n):
@@ -1441,7 +1448,7 @@ if __name__ == "__main__":
     ap.add_argument("--reset-mode", choices=("sub", "zero"), default="sub",
                     help="sub keeps beta 7/8 and reset by subtraction; zero removes "
                          "leak and resets fired neurons to zero")
-    ap.add_argument("--v-bits", type=int, choices=(16, 20), default=16,
+    ap.add_argument("--v-bits", type=int, choices=(16, 20, 32), default=16,
                     help="membrane accumulator width in bits; 16 keeps the shipped "
                          "hardware semantics, 20 models the HWPE guard-bit range")
     ap.add_argument("--hidden2", type=int, default=0,
@@ -1561,13 +1568,14 @@ if __name__ == "__main__":
     V_BITS = args.v_bits
     V_MAX = (1 << (V_BITS - 1)) - 1
     V_MIN = -(1 << (V_BITS - 1))
+    DECAY_FRAC = 31 if V_BITS == 32 else 15
     BETA = args.beta_num / args.beta_den
     NMAX = _nmax(BETA)
     NMAX_SLOW = _nmax(BETA_SLOW) + 4
-    BETA_POW = [0] + [min(32767, round(BETA ** n * 32768))
-                      for n in range(1, NMAX)]
-    BETA_POW_SLOW = [0] + [min(32767, round(BETA_SLOW ** n * 32768))
-                           for n in range(1, NMAX_SLOW)]
+    BETA_POW = decay_table(BETA)
+    BETA_POW_SLOW = decay_table(BETA_SLOW)
+    if V_BITS == 32:
+        print(f"32-bit membrane model: limit {V_MAX}, Q31 decay cutoff {NMAX}", flush=True)
     FRAC_CAP = args.frac_cap
     DROPOUT = args.dropout
     assert args.hidden % 4 == 0, "--hidden must be a multiple of 4 (hardware handles 4 neurons per loop)"
@@ -1786,6 +1794,9 @@ if __name__ == "__main__":
     elif LTC:
         print("header export: DEFERRED for --ltc models "
               "(needs per-neuron decay parameters)")
+    elif V_BITS == 32:
+        print("header export: DEFERRED for --v-bits 32 models "
+              "(needs a 32-bit membrane datapath)")
     else:
         print(f"header constants: N_IN={N_IN} N_HID={N_HID} N_OUT={N_OUT} "
               f"BITMAP_WORDS={(N_IN + 31) // 32} pool={POOL}")
