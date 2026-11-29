@@ -100,6 +100,9 @@ WEIGHTED_READOUT = False  # --weighted-readout: linear time weights over the win
 RCS = False  # --rcs: random consecutive slice train, two-crop vote at test
 POLARITY_INVERT = False  # --polarity-invert: swap ON/OFF channels in training
 TEMPORAL_DRIFT = False  # --temporal-drift: shift training frames by a small offset
+MARGIN_LOSS = 0.0  # --margin-loss: weight on mirror-pair output margin
+MIRROR_LABELS = {9: 10, 10: 9, 3: 4, 4: 3, 5: 6, 6: 5}
+
 ALIF_BETA = 0.984
 ALIF_ALPHA = 3  # integer threshold increment per adaptation unit
 ALIF_MAX = 64
@@ -893,7 +896,16 @@ def train(net, train_dl, test_dl, epochs, dev, val_dl=None,
                         x[:shift] = 0
                     else:
                         x[shift:] = 0
-            loss = loss_fn(net(x.to(dev)), y.to(dev))
+            out = net(x.to(dev))
+            loss = loss_fn(out, y.to(dev))
+            if MARGIN_LOSS > 0.0:
+                counts = out.sum(0)
+                partner = torch.tensor([MIRROR_LABELS.get(int(t), int(t)) for t in y],
+                                       device=dev)
+                true_c = counts.gather(1, y.to(dev).view(-1, 1)).squeeze(1)
+                part_c = counts.gather(1, partner.view(-1, 1)).squeeze(1)
+                margin = torch.clamp(part_c - true_c + 2.0, min=0.0)
+                loss = loss + MARGIN_LOSS * margin.mean()
             opt.zero_grad()
             loss.backward()
             opt.step()
@@ -1375,6 +1387,8 @@ if __name__ == "__main__":
                          "the rest keep beta 7/8")
     ap.add_argument("--alif", action="store_true",
                     help="adaptive hidden threshold with slow spike-history decay")
+    ap.add_argument("--margin-loss", type=float, default=0.0,
+                    help="weight on a mirror-pair output-count margin penalty (0 = off)")
     ap.add_argument("--polarity-invert", action="store_true",
                     help="swap ON and OFF channels on half of training samples")
     ap.add_argument("--temporal-drift", action="store_true",
@@ -1435,6 +1449,8 @@ if __name__ == "__main__":
         ap.error("beta = --beta-num/--beta-den must satisfy 0 < N/D < 1")
     if not (0.0 <= args.beta_mix <= 1.0):
         ap.error("--beta-mix must be within [0, 1]")
+    if args.margin_loss < 0.0:
+        ap.error("--margin-loss must be >= 0")
     if args.v_constraint < 0.0:
         ap.error("--v-constraint must be >= 0")
     if not (0.0 <= args.time_reverse <= 1.0):
@@ -1481,6 +1497,7 @@ if __name__ == "__main__":
     RCS = args.rcs
     POLARITY_INVERT = args.polarity_invert
     TEMPORAL_DRIFT = args.temporal_drift
+    MARGIN_LOSS = args.margin_loss
     ALIF_BETA = 0.984
     ALIF_ALPHA = 3
     ALIF_MAX = 64
@@ -1502,6 +1519,8 @@ if __name__ == "__main__":
         print("event augmentation: polarity inversion at p 0.5", flush=True)
     if TEMPORAL_DRIFT:
         print("event augmentation: temporal drift within plus or minus 8 frames", flush=True)
+    if MARGIN_LOSS > 0.0:
+        print(f"margin loss: mirror pairs, weight {MARGIN_LOSS}", flush=True)
     V_BITS = args.v_bits
     V_MAX = (1 << (V_BITS - 1)) - 1
     V_MIN = -(1 << (V_BITS - 1))
@@ -1670,6 +1689,8 @@ if __name__ == "__main__":
         suffix += "_pinv"
     if TEMPORAL_DRIFT:
         suffix += "_drift"
+    if MARGIN_LOSS > 0.0:
+        suffix += f"_margin{MARGIN_LOSS:g}"
     if BETA_MIX > 0:
         suffix += f"_bm{int(BETA_MIX * 100)}"
     suffix += f"_w{WINDOW_US // 1000}"
