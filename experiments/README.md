@@ -26,5 +26,3 @@ Raw stdout logs are in `logs/`.
 | firmware_verification.md | Does the C runtime match the golden model on DVS? | **Passed** |
 | int32_membrane_model.md | Can the golden model represent 32-bit V? | **Software half done** |
 
-The shipped dense h96 recipe survived every training-side challenge. The remaining
-work is hardware implementation and toolchain work, not another training screen.
