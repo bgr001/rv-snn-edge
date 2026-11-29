@@ -9,7 +9,7 @@ and the Slurm job scripts used on the university HPC.
 | Path | Contents |
 |---|---|
 | docs/related_work.md | Comparison with the strongest related papers and repositories |
-| experiment_history.md | N-MNIST and local DVS experiments, results and lessons |
+| experiments/history.md | N-MNIST and DVS background and design lessons |
 | train_plan.md | HPC training plan, preconditions and decision rules |
 | hw/ | CV32E40P SNN implementations, from scalar software to the HWPE engine |
 | train/ | Host training code |
