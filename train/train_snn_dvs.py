@@ -93,6 +93,12 @@ DROPOUT = 0.0  # --dropout: dropout on hidden spikes (0 = off, exact baseline pa
 RESET_ZERO = False  # --reset-mode zero: no leak and reset fired neurons to zero
 VCONSTRAINT = 0.0  # --v-constraint: cap on per-neuron positive W1 sum (0 = off)
 RSNN = False  # --rsnn: recurrent weight matrix on hidden layer 1
+ALIF = False  # --alif: adaptive hidden threshold with slow decay
+LATE_READOUT = False  # --late-readout: count output spikes in the second half only
+ALIF_BETA = 0.984
+ALIF_ALPHA = 3  # integer threshold increment per adaptation unit
+ALIF_MAX = 64
+ALIF_BETA_POW = []  # filled from --alif in main
 ARCH = "dense"  # --arch: dense (default, unchanged path) or conv
 CONV_OUT = 16   # --conv-out: conv channels (layer 1 output channels)
 CONV_KERNEL = 5  # --conv-kernel: conv kernel size (valid, no padding)
@@ -200,6 +206,16 @@ def lif_step_beta(v, i, beta):
     return v, s
 
 
+def lif_step_alif(v, i, a):
+    """LIF with a slow adaptive threshold; a carries spike history."""
+    v = BETA * v + i
+    thr = THRESH + (ALIF_ALPHA / 128.0) * a
+    s = spike_fn(v - thr)
+    v = v - s.detach() * THRESH
+    a = ALIF_BETA * a + s.detach()
+    return v, s, a
+
+
 def beta_mask(n):
     """Interleaved slow-beta mask: even neuron indices first, then odd ones.
 
@@ -243,6 +259,8 @@ class Net(nn.Module):
             self.fc2 = QLinear(N_HID, N_OUT, bits=WBITS2)
         if RSNN:
             self.rec = QLinear(N_HID, N_HID, bits=WBITS1)
+        if ALIF:
+            self.register_buffer("a_decay", torch.tensor(ALIF_BETA), persistent=False)
         if BETA_MIX > 0:
             # per-neuron membrane decay for hidden layer 1 (non-persistent, so
             # the saved state dict is unchanged by this flag)
@@ -291,11 +309,14 @@ class Net(nn.Module):
         v1 = x.new_zeros(b, N_HID)
         v2 = x.new_zeros(b, N_OUT)
         s_prev = x.new_zeros(b, N_HID)
+        a1 = x.new_zeros(b, N_HID)
         for t in range(steps):
             i1 = self.fc1(x[t].flatten(1))
             if RSNN:
                 i1 = i1 + recurrent_input(self, s_prev)
-            if mixed:
+            if ALIF:
+                v1, s1, a1 = lif_step_alif(v1, i1, a1)
+            elif mixed:
                 v1, s1 = lif_step_beta(v1, i1, self.beta1)
             else:
                 v1, s1 = lif_step(v1, i1)
@@ -792,7 +813,10 @@ def eval_float(net, loader, dev):
     net.eval()
     correct = total = 0
     for x, y in loader:
-        counts = net(x.to(dev)).sum(0)
+        spikes = net(x.to(dev))
+        if LATE_READOUT:
+            spikes = spikes[x.shape[0] // 2:]
+        counts = spikes.sum(0)
         correct += (counts.argmax(1).cpu() == y).sum().item()
         total += y.numel()
     return correct / total
@@ -904,7 +928,7 @@ def int_params(net):
     return p
 
 
-def layer(v, i_int, th):
+def layer(v, i_int, th, th_tensor=None):
     """Integer LIF update after decay: add input, fire, reset.
     Also returns the largest |V| seen before clamping (to check 16-bit headroom)."""
     raw = v + i_int
@@ -912,10 +936,19 @@ def layer(v, i_int, th):
     STATS["max_v"] = max(STATS["max_v"], peak)
     STATS["saturations"] += int(((raw > V_MAX) | (raw < V_MIN)).sum())
     v = sat16(raw)
-    s = (v > th).long()
+    thr = th if th_tensor is None else th_tensor
+    s = (v > thr).long()
     if RESET_ZERO:
         return v - s * v, s, peak
     return v - s * th, s, peak
+
+
+def decay_alif(a, n):
+    if n <= 0:
+        return a
+    if n >= len(ALIF_BETA_POW) or ALIF_BETA_POW[n] == 0:
+        return torch.zeros_like(a)
+    return mulsRN(a, ALIF_BETA_POW[n])
 
 
 def run_clock(p, x):
@@ -924,19 +957,27 @@ def run_clock(p, x):
     v2 = torch.zeros(N_OUT, dtype=torch.long)
     cnt = torch.zeros(N_OUT, dtype=torch.long)
     s_prev = torch.zeros(N_HID, dtype=torch.long)
+    a1 = torch.zeros(N_HID, dtype=torch.long)
     mixed = BETA_MIX > 0
     for t in range(x.shape[0]):
         i1 = x[t] @ p["W1"]
         if RSNN:
             i1 = i1 + (s_prev.double() @ p["Wrec"]).long()
-        if mixed:
+        if ALIF:
+            a1 = decay_alif(a1, 1)
+            th_eff = p["th1"] + ALIF_ALPHA * a1
+            d1 = mulsRN(v1, BETA1_Q15) if mixed else mulsRN(v1, BETA_POW[1])
+            v1, s1, _ = layer(d1, i1.long(), p["th1"], th_eff)
+            a1 = torch.clamp(a1 + s1, 0, ALIF_MAX)
+        elif mixed:
             v1, s1, _ = layer(mulsRN(v1, BETA1_Q15), i1.long(), p["th1"])
         else:
             v1, s1, _ = layer(mulsRN(v1, BETA_POW[1]), i1.long(), p["th1"])
         v2, s2, _ = layer(mulsRN(v2, BETA_POW[1]), (s1.double() @ p["W2"]).long(), p["th2"])
         if RSNN:
             s_prev = s1
-        cnt += s2
+        if not LATE_READOUT or t >= x.shape[0] // 2:
+            cnt += s2
     return cnt
 
 
@@ -947,6 +988,7 @@ def run_event(p, x):
     cnt = torch.zeros(N_OUT, dtype=torch.long)
     last, awake, peak, max_in = 0, 0, 0, 0
     s_prev = torch.zeros(N_HID, dtype=torch.long)
+    a1 = torch.zeros(N_HID, dtype=torch.long)
     mixed = BETA_MIX > 0
     for t in range(x.shape[0]):
         n_active = int(x[t].sum())
@@ -959,12 +1001,19 @@ def run_event(p, x):
         i1 = x[t] @ p["W1"]
         if RSNN:
             i1 = i1 + (s_prev.double() @ p["Wrec"]).long()
-        v1, s1, p1 = layer(d1, i1.long(), p["th1"])
+        if ALIF:
+            a1 = decay_alif(a1, n)
+            th_eff = p["th1"] + ALIF_ALPHA * a1
+            v1, s1, p1 = layer(d1, i1.long(), p["th1"], th_eff)
+            a1 = torch.clamp(a1 + s1, 0, ALIF_MAX)
+        else:
+            v1, s1, p1 = layer(d1, i1.long(), p["th1"])
         v2, s2, p2 = layer(decay(v2, n), (s1.double() @ p["W2"]).long(), p["th2"])
         peak = max(peak, p1, p2)
         if RSNN:
             s_prev = s1
-        cnt += s2
+        if not LATE_READOUT or t >= x.shape[0] // 2:
+            cnt += s2
     return cnt, awake, peak, max_in
 
 
@@ -1252,6 +1301,10 @@ if __name__ == "__main__":
                     help="fraction of hidden-layer-1 neurons on the slow membrane "
                          "beta 15/16 (0 = off); interleaved, even indices slow, "
                          "the rest keep beta 7/8")
+    ap.add_argument("--alif", action="store_true",
+                    help="adaptive hidden threshold with slow spike-history decay")
+    ap.add_argument("--late-readout", action="store_true",
+                    help="classify from output spikes in the second half of the window")
     ap.add_argument("--rsnn", action="store_true",
                     help="add a recurrent weight matrix on hidden layer 1 "
                          "(plain recurrent LIF, dense non-stacked models only)")
@@ -1315,6 +1368,8 @@ if __name__ == "__main__":
             ap.error("--hidden2 must be a multiple of 4 (4 neurons per hardware loop)")
     if args.rsnn and (args.arch != "dense" or args.hidden2 > 0):
         ap.error("--rsnn is only supported with --arch dense and --hidden2 0")
+    if args.alif and (args.arch != "dense" or args.hidden2 > 0 or args.rsnn):
+        ap.error("--alif is only supported with --arch dense and --hidden2 0, without --rsnn")
     BETA_MIX = args.beta_mix
     VCONSTRAINT = args.v_constraint
     if VCONSTRAINT > 0.0:
@@ -1324,6 +1379,19 @@ if __name__ == "__main__":
         print("reset mode: no leak, reset to zero", flush=True)
     HIDDEN2 = args.hidden2
     RSNN = args.rsnn
+    ALIF = args.alif
+    LATE_READOUT = args.late_readout
+    ALIF_BETA = 0.984
+    ALIF_ALPHA = 3
+    ALIF_MAX = 64
+    ALIF_NMAX = _nmax(ALIF_BETA)
+    ALIF_BETA_POW = [0] + [min(32767, round(ALIF_BETA ** n * 32768))
+                           for n in range(1, ALIF_NMAX)]
+    if ALIF:
+        print(f"alif: beta {ALIF_BETA}, alpha {ALIF_ALPHA}, decay cutoff {ALIF_NMAX}",
+              flush=True)
+    if LATE_READOUT:
+        print("late readout: second half of the window", flush=True)
     V_BITS = args.v_bits
     V_MAX = (1 << (V_BITS - 1)) - 1
     V_MIN = -(1 << (V_BITS - 1))
@@ -1478,6 +1546,10 @@ if __name__ == "__main__":
         suffix += f"_h2{HIDDEN2}"
     if RSNN:
         suffix += "_rsnn"
+    if ALIF:
+        suffix += "_alif"
+    if LATE_READOUT:
+        suffix += "_late"
     if BETA_MIX > 0:
         suffix += f"_bm{int(BETA_MIX * 100)}"
     suffix += f"_w{WINDOW_US // 1000}"
@@ -1501,6 +1573,12 @@ if __name__ == "__main__":
               "(no snn_params header written in screening)")
     elif RSNN:
         print("header export: DEFERRED for --rsnn models "
+              "(no snn_params header written in screening)")
+    elif ALIF:
+        print("header export: DEFERRED for --alif models "
+              "(no snn_params header written in screening)")
+    elif LATE_READOUT:
+        print("header export: DEFERRED for --late-readout models "
               "(no snn_params header written in screening)")
     else:
         print(f"header constants: N_IN={N_IN} N_HID={N_HID} N_OUT={N_OUT} "
