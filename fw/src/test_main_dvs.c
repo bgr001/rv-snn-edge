@@ -194,6 +194,7 @@ static void replay_output(unsigned n, const uint32_t spikes[][2],
     check(ok, "output counts", n);
 }
 #ifndef SNN_RECORDED_TEST
+#ifndef SNN_DVS_TEST
 static void synthetic_tests(void)
 {
     unsigned before = failures, old_checks = checks, total_cycles = 0;
@@ -244,6 +245,8 @@ static void synthetic_tests(void)
 /* Each sample is a recorded digit. All variants see identical event groups and
  * start from zero state. Matching the reference and recognizing the digit are
  * separate results: a wrong prediction can still be calculated correctly. */
+#endif
+
 static void recorded_tests(void)
 {
     unsigned before = failures;
