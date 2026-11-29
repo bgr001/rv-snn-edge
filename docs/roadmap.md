@@ -1,0 +1,46 @@
+# Roadmap
+
+## Firmware and hardware validation
+
+The int32 membrane path now exists in the golden model, the C runtime and the
+HWPE RTL. The remaining work is physical validation.
+
+Vivado synthesis must be run on the modified HWPE and the custom-instruction
+core. The required outputs are LUT and FF counts, BRAM use, maximum frequency,
+timing closure and power. These numbers decide whether the 32-bit membrane is
+affordable on the target part.
+
+The custom instruction still moves 16-bit voltage lanes. A 32-bit membrane
+needs either a redesigned instruction that moves two 32-bit lanes per result, or
+a decision to use the HWPE engine and the plain-C path only. That choice belongs
+in the hardware handoff.
+
+PULPissimo integration follows synthesis. It needs the SoC build flow, the MMIO
+map, the uDMA or DVS event interface, timers, UART and a board or FPGA target.
+The adapted firmware in `fw/` and the generated vectors in `vectors/` are the
+inputs to that work.
+
+## Model and training work
+
+The h96 model remains the reference recipe. Every training-side idea in the plan
+was screened against a same-batch reference under the pre-committed noise rule,
+and none cleared the promotion bar. Further cheap screens are not planned.
+
+Two lines remain open if the hardware work motivates them. The voltage ledger
+needs cross-dataset validation before its ranking signal can support a soft
+training constraint. A recurrent or adaptive model would need a 40-epoch
+confirmation with six to ten seeds per arm, not another three-seed screen.
+
+## Evidence and publication
+
+The repository now contains the merged experiment reports, raw logs, the related
+work comparison, the exact integer golden model and the hardware design files.
+Together these support a systems contribution around hardware-software
+co-design for event-driven SNN inference: exact integer equivalence between the
+golden model and the C runtime, a measured voltage-safe deployment path, and a
+complete map of which architecture changes help or hurt under that path.
+
+Figures worth building from the existing results are the gate lottery across
+seeds, the accuracy versus headroom frontier, the mirror-pair error structure,
+and the model-to-C state equivalence trace. The paper should lead with the
+design method and the validated deployment path.
