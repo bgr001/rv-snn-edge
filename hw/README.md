@@ -1,7 +1,6 @@
 # Hardware implementations
 
-This directory contains the CV32E40P SNN implementations used for core-level
-validation.
+CV32E40P SNN implementations used for core-level validation.
 
 | Directory | Contents | Role |
 |---|---|---|

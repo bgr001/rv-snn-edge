@@ -448,8 +448,8 @@ end
                 // Clamp to the signed 32-bit range before checking the threshold.
                 if (V1_d[i] > 32'sd2147483647) begin
                     V1_d[i] = 32'sd2147483647;
-                end else if (V1_d[i] < 32'h80000000) begin
-                    V1_d[i] = 32'h80000000;
+                end else if (V1_d[i] < 32'sh80000000) begin
+                    V1_d[i] = 32'sh80000000;
                 end
 
                 if (V1_d[i] > 32'(th1_q)) begin
@@ -472,8 +472,8 @@ end
             for (int i = 0; i < 11; i++) begin
                 if (V2_d[i] > 32'sd2147483647) begin
                     V2_d[i] = 32'sd2147483647;
-                end else if (V2_d[i] < 32'h80000000) begin
-                    V2_d[i] = 32'h80000000;
+                end else if (V2_d[i] < 32'sh80000000) begin
+                    V2_d[i] = 32'sh80000000;
                 end
 
                 if (V2_d[i] > 32'(th2_q)) begin

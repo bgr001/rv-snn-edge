@@ -1,7 +1,7 @@
-diff --git a/hw/hwpe/cv32e40p/rtl/hwpe.sv b/hardware/int32_membrane/hwpe_int32.sv
-index 910a2a8..663cdcc 100644
+diff --git a/hw/hwpe/cv32e40p/rtl/hwpe.sv b/hw/hwpe/int32_membrane/hwpe_int32.sv
+index 910a2a8..ec87f0d 100644
 --- a/hw/hwpe/cv32e40p/rtl/hwpe.sv
-+++ b/hardware/int32_membrane/hwpe_int32.sv
++++ b/hw/hwpe/int32_membrane/hwpe_int32.sv
 @@ -52,7 +52,7 @@ module snn_hwpe #(
    logic [31:0] w1_ptr_q;       // L2 address of Layer-1 weights
    logic [31:0] w2_ptr_q;       // L2 address of Layer-2 weights
@@ -81,8 +81,8 @@ index 910a2a8..663cdcc 100644
 +                // Clamp to the signed 32-bit range before checking the threshold.
 +                if (V1_d[i] > 32'sd2147483647) begin
 +                    V1_d[i] = 32'sd2147483647;
-+                end else if (V1_d[i] < 32'h80000000) begin
-+                    V1_d[i] = 32'h80000000;
++                end else if (V1_d[i] < 32'sh80000000) begin
++                    V1_d[i] = 32'sh80000000;
                  end
  
 -                if (V1_d[i] > 20'(th1_q)) begin
@@ -103,8 +103,8 @@ index 910a2a8..663cdcc 100644
 -                    V2_d[i] = -20'sd32768;
 +                if (V2_d[i] > 32'sd2147483647) begin
 +                    V2_d[i] = 32'sd2147483647;
-+                end else if (V2_d[i] < 32'h80000000) begin
-+                    V2_d[i] = 32'h80000000;
++                end else if (V2_d[i] < 32'sh80000000) begin
++                    V2_d[i] = 32'sh80000000;
                  end
  
 -                if (V2_d[i] > 20'(th2_q)) begin

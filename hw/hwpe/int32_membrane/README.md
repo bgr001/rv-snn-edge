@@ -1,7 +1,7 @@
 # Int32 membrane hardware
 
-`hwpe_int32.sv` is a modified copy of the HWPE engine with a 32-bit membrane
-datapath. It is kept separate from the original evidence copy under `hw/`.
+This directory contains a modified HWPE engine with a signed 32-bit membrane
+datapath.
 
 | Change | Detail |
 |---|---|
@@ -11,12 +11,9 @@ datapath. It is kept separate from the original evidence copy under `hw/`.
 | Threshold | Existing signed 16-bit threshold registers remain, sign-extended for comparison |
 | MMIO | Voltage readback and initialization use full 32-bit words |
 
-The patch file shows the exact edits against the original HWPE. The custom
-instruction path remains a 16-bit-lane datapath; with a 32-bit membrane, the
-HWPE engine or the plain-C path must be used unless the instruction is redesigned
-to move two 32-bit lanes per result.
+The patch file shows the exact edits against the HWPE RTL in
+`../cv32e40p/rtl/hwpe.sv`. The custom instruction path uses 16-bit lanes; the
+32-bit membrane path uses the HWPE engine or the plain-C runtime.
 
 Synthesis, timing, area and power still require Vivado with the target part and
 constraints. No hardware verification is claimed here.
-
-Simulation results are in `TESTS.md`.
