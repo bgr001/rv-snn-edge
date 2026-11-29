@@ -1,0 +1,29 @@
+binning: tick-anchored, 256 frames per 2000 ms window (step 256 ticks = 7.8125 ms)
+val holdout: subject-based, 3 subjects [9, 17, 20], 143 samples
+val class counts: 0:13 1:13 2:13 3:13 4:13 5:13 6:13 7:13 8:13 9:13 10:13
+symmetry augmentation: time_reverse=0.5, hflip=0.5
+eval subset: 264 samples, eval-seed 0
+Traceback (most recent call last):
+  File "/cta/users/baris.gorur/dvs/train/train_snn_dvs.py", line 1362, in <module>
+    train(net, train_dl, test_dl, args.epochs, dev,
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          val_dl=val_loader if holdout else None,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          lr_decay_epoch=args.lr_decay_epoch, lr_gamma=args.lr_gamma,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          lr_cosine=args.lr_cosine)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/cta/users/baris.gorur/dvs/train/train_snn_dvs.py", line 782, in train
+    for x, y in train_dl:
+                ^^^^^^^^
+  File "/cta/users/baris.gorur/dvs/venv313/lib/python3.13/site-packages/torch/utils/data/dataloader.py", line 725, in __next__
+    data = self._next_data()
+  File "/cta/users/baris.gorur/dvs/venv313/lib/python3.13/site-packages/torch/utils/data/dataloader.py", line 785, in _next_data
+    data = self._dataset_fetcher.fetch(index)  # may raise StopIteration
+  File "/cta/users/baris.gorur/dvs/venv313/lib/python3.13/site-packages/torch/utils/data/_utils/fetch.py", line 54, in fetch
+    data = [self.dataset[idx] for idx in possibly_batched_index]
+            ~~~~~~~~~~~~^^^^^
+  File "/cta/users/baris.gorur/dvs/train/train_snn_dvs.py", line 748, in __getitem__
+    x = x.flip(3)
+        ^^^^^^
+AttributeError: 'numpy.ndarray' object has no attribute 'flip'. Did you mean: 'clip'?

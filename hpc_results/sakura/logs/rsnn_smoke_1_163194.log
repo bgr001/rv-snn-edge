@@ -1,0 +1,22 @@
+recurrent weights: 9216 bytes
+binning: tick-anchored, 256 frames per 2000 ms window (step 256 ticks = 7.8125 ms)
+val holdout: subject-based, 3 subjects [9, 17, 20], 143 samples
+val class counts: 0:13 1:13 2:13 3:13 4:13 5:13 6:13 7:13 8:13 9:13 10:13
+train subset: 16 samples
+eval subset: 16 samples, eval-seed 0
+epoch 0: QAT float val accuracy = 0.0909
+best val epoch 0: QAT float val accuracy = 0.0909
+QAT float val accuracy        : 0.0909
+QAT float test accuracy       : 0.1250
+integer clock-driven accuracy : 0.1250
+integer event-driven accuracy : 0.1250
+identical spike counts        : 1.0000 of samples
+steps processed (event mode)  : 1.000 of all steps
+largest |V| seen (limit 32767): 1323  (headroom x24.8)
+most active inputs in one step: 486
+avg active inputs / timestep  : 163.3 of 2048
+avg active inputs / used step : 163.3 of 2048
+STATS                         : {'max_v': 1323, 'saturations': 0}
+hardware safe                 : PASS  (max_v 1323 <= 32767, saturations 0)
+binning: boundary drops 0 over 0 transformed samples (max 0/sample)
+header export: DEFERRED for --rsnn models (no snn_params header written in screening)

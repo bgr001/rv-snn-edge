@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "train_snn_dvs.py", line 40, in <module>
+    import h5py
+ModuleNotFoundError: No module named 'h5py'

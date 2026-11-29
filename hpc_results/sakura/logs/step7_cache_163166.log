@@ -1,0 +1,23 @@
+binning: tick-anchored, 512 frames per 2000 ms window (step 128 ticks = 3.9062 ms)
+val holdout: subject-based, 3 subjects [9, 17, 20], 143 samples
+val class counts: 0:13 1:13 2:13 3:13 4:13 5:13 6:13 7:13 8:13 9:13 10:13
+train subset: 16 samples
+eval subset: 16 samples, eval-seed 0
+epoch 0: QAT float val accuracy = 0.1818
+best val epoch 0: QAT float val accuracy = 0.1818
+QAT float val accuracy        : 0.1818
+QAT float test accuracy       : 0.1250
+integer clock-driven accuracy : 0.1250
+integer event-driven accuracy : 0.1250
+identical spike counts        : 1.0000 of samples
+steps processed (event mode)  : 1.000 of all steps
+largest |V| seen (limit 32767): 730  (headroom x44.9)
+most active inputs in one step: 244
+avg active inputs / timestep  : 108.0 of 2048
+avg active inputs / used step : 108.7 of 2048
+STATS                         : {'max_v': 730, 'saturations': 0}
+hardware safe                 : PASS  (max_v 730 <= 32767, saturations 0)
+binning: boundary drops 156 over 175 transformed samples (max 8/sample)
+header constants: N_IN=2048 N_HID=96 N_OUT=11 BITMAP_WORDS=64 pool=4
+wrote snn_params_dvs_p4_h96_s7_seed0_val_cap7_w2000.h
+wrote snn_params_compat_dvs_p4_h96_s7_seed0_val_cap7_w2000.h

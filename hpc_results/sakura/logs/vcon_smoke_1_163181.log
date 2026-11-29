@@ -1,0 +1,25 @@
+voltage constraint: positive W1 row sum <= 12000.0
+--beta-mix 0.5: 40 of 80 hidden-1 neurons use beta 15/16 (Q15 30720), rest beta 7/8 (Q15 28672)
+binning: tick-anchored, 256 frames per 2000 ms window (step 256 ticks = 7.8125 ms)
+val holdout: subject-based, 3 subjects [9, 17, 20], 143 samples
+val class counts: 0:13 1:13 2:13 3:13 4:13 5:13 6:13 7:13 8:13 9:13 10:13
+train subset: 16 samples
+eval subset: 264 samples, eval-seed 0
+epoch 0: QAT float val accuracy = 0.1189
+best val epoch 0: QAT float val accuracy = 0.1189
+QAT float val accuracy        : 0.1189
+QAT float test accuracy       : 0.0985
+integer clock-driven accuracy : 0.0985
+integer event-driven accuracy : 0.0985
+identical spike counts        : 1.0000 of samples
+steps processed (event mode)  : 1.000 of all steps
+largest |V| seen (limit 32767): 2418  (headroom x13.6)
+most active inputs in one step: 486
+avg active inputs / timestep  : 169.8 of 2048
+avg active inputs / used step : 169.9 of 2048
+STATS                         : {'max_v': 2418, 'saturations': 0}
+hardware safe                 : PASS  (max_v 2418 <= 32767, saturations 0)
+binning: boundary drops 0 over 0 transformed samples (max 0/sample)
+header constants: N_IN=2048 N_HID=80 N_OUT=11 BITMAP_WORDS=64 pool=4
+wrote snn_params_dvs_p4_h80_s8_seed1_val_cap7_bm50_w2000.h
+wrote snn_params_compat_dvs_p4_h80_s8_seed1_val_cap7_bm50_w2000.h

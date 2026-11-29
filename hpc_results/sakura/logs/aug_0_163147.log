@@ -1,0 +1,42 @@
+binning: tick-anchored, 256 frames per 2000 ms window (step 256 ticks = 7.8125 ms)
+val holdout: subject-based, 3 subjects [9, 17, 20], 143 samples
+val class counts: 0:13 1:13 2:13 3:13 4:13 5:13 6:13 7:13 8:13 9:13 10:13
+symmetry augmentation: time_reverse=0.5, hflip=0.5
+eval subset: 264 samples, eval-seed 0
+epoch 0: QAT float val accuracy = 0.4895
+epoch 1: QAT float val accuracy = 0.5105
+epoch 2: QAT float val accuracy = 0.4965
+epoch 3: QAT float val accuracy = 0.5175
+epoch 4: QAT float val accuracy = 0.5315
+epoch 5: QAT float val accuracy = 0.5035
+epoch 6: QAT float val accuracy = 0.5175
+epoch 7: QAT float val accuracy = 0.5315
+epoch 8: QAT float val accuracy = 0.5524
+epoch 9: QAT float val accuracy = 0.5804
+epoch 10: QAT float val accuracy = 0.5664
+epoch 11: QAT float val accuracy = 0.5804
+epoch 12: QAT float val accuracy = 0.5594
+epoch 13: QAT float val accuracy = 0.6154
+epoch 14: QAT float val accuracy = 0.5874
+epoch 15: QAT float val accuracy = 0.5874
+epoch 16: QAT float val accuracy = 0.6224
+epoch 17: QAT float val accuracy = 0.6503
+epoch 18: QAT float val accuracy = 0.5664
+epoch 19: QAT float val accuracy = 0.6224
+best val epoch 17: QAT float val accuracy = 0.6503
+QAT float val accuracy        : 0.6503
+QAT float test accuracy       : 0.5114
+integer clock-driven accuracy : 0.5152
+integer event-driven accuracy : 0.5152
+identical spike counts        : 0.9962 of samples
+steps processed (event mode)  : 1.000 of all steps
+largest |V| seen (limit 32767): 29545  (headroom x1.1)
+most active inputs in one step: 486
+avg active inputs / timestep  : 169.8 of 2048
+avg active inputs / used step : 169.9 of 2048
+STATS                         : {'max_v': 29545, 'saturations': 0}
+hardware safe                 : PASS  (max_v 29545 <= 32767, saturations 0)
+binning: boundary drops 0 over 0 transformed samples (max 0/sample)
+header constants: N_IN=2048 N_HID=96 N_OUT=11 BITMAP_WORDS=64 pool=4
+wrote snn_params_dvs_p4_h96_s8_seed0_val_cap7_w2000.h
+wrote snn_params_compat_dvs_p4_h96_s8_seed0_val_cap7_w2000.h
