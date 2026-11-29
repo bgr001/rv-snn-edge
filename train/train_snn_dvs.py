@@ -97,6 +97,7 @@ ALIF = False  # --alif: adaptive hidden threshold with slow decay
 LATE_READOUT = False  # --late-readout: count output spikes in the second half only
 FINAL_READOUT = False  # --final-readout: count only the last 10 percent of frames
 WEIGHTED_READOUT = False  # --weighted-readout: linear time weights over the window
+RCS = False  # --rcs: random consecutive slice train, two-crop vote at test
 ALIF_BETA = 0.984
 ALIF_ALPHA = 3  # integer threshold increment per adaptation unit
 ALIF_MAX = 64
@@ -811,6 +812,13 @@ class SymmetryAugment(Dataset):
 
 # ---------------------------------------------------------------- training
 @torch.no_grad()
+def rcs_crops(xs):
+    """Two disjoint half-window crops of a [T, ...] sample."""
+    t = xs.shape[0]
+    half = t // 2
+    return [xs[:half], xs[t - half:]]
+
+
 def readout_weight(t, n_steps):
     return max(1, round(256.0 * (t + 1) / max(n_steps, 1)))
 
@@ -827,6 +835,14 @@ def eval_float(net, loader, dev):
     net.eval()
     correct = total = 0
     for x, y in loader:
+        if RCS:
+            counts = None
+            for crop in rcs_crops(x.to(dev)):
+                c = net(crop).sum(0)
+                counts = c if counts is None else counts + c
+            correct += (counts.argmax(1).cpu() == y).sum().item()
+            total += y.numel()
+            continue
         spikes = net(x.to(dev))
         if WEIGHTED_READOUT:
             w = torch.arange(1, x.shape[0] + 1, device=spikes.device).double()
@@ -860,6 +876,11 @@ def train(net, train_dl, test_dl, epochs, dev, val_dl=None,
                       f"{base_lr * lr_gamma:g}", flush=True)
         net.train()
         for x, y in train_dl:
+            if RCS:
+                t = x.shape[0]
+                half = t // 2
+                start = random.randint(0, t - half)
+                x = x[start:start + half]
             loss = loss_fn(net(x.to(dev)), y.to(dev))
             opt.zero_grad()
             loss.backward()
@@ -1162,7 +1183,19 @@ def eval_integer(p, loader, n_eval):
             sum_active += int(xf.sum())
             all_steps += xf.shape[0]
             proc_active += int(xf[nz].sum())
-            if ARCH == "conv":
+            if RCS:
+                c_clock = torch.zeros(N_OUT, dtype=torch.long)
+                c_event = torch.zeros(N_OUT, dtype=torch.long)
+                awake = peak = max_in = 0
+                for crop in rcs_crops(xs):
+                    cc = run_clock(p, crop)
+                    ce, aw, pk, mi = run_event(p, crop)
+                    c_clock += cc
+                    c_event += ce
+                    awake += aw
+                    peak = max(peak, pk)
+                    max_in = max(max_in, mi)
+            elif ARCH == "conv":
                 c_clock = run_clock_conv(p, xs)
                 c_event, awake, peak, max_in = run_event_conv(p, xs)
             elif HIDDEN2 > 0:
@@ -1330,6 +1363,8 @@ if __name__ == "__main__":
                          "the rest keep beta 7/8")
     ap.add_argument("--alif", action="store_true",
                     help="adaptive hidden threshold with slow spike-history decay")
+    ap.add_argument("--rcs", action="store_true",
+                    help="train on a random half-window slice and vote two crops at test")
     ap.add_argument("--weighted-readout", action="store_true",
                     help="weight output spikes by a linear ramp over the window")
     ap.add_argument("--final-readout", action="store_true",
@@ -1399,6 +1434,10 @@ if __name__ == "__main__":
             ap.error("--hidden2 must be a multiple of 4 (4 neurons per hardware loop)")
     if args.rsnn and (args.arch != "dense" or args.hidden2 > 0):
         ap.error("--rsnn is only supported with --arch dense and --hidden2 0")
+    if args.rcs and (args.late_readout or args.final_readout or args.weighted_readout):
+        ap.error("--rcs is mutually exclusive with the other readout flags")
+    if args.rcs and (args.arch != "dense" or args.hidden2 > 0 or args.rsnn or args.alif):
+        ap.error("--rcs is only supported on the plain dense model")
     if args.weighted_readout and (args.late_readout or args.final_readout):
         ap.error("--weighted-readout is mutually exclusive with --late-readout and --final-readout")
     if args.final_readout and args.late_readout:
@@ -1418,6 +1457,7 @@ if __name__ == "__main__":
     LATE_READOUT = args.late_readout
     FINAL_READOUT = args.final_readout
     WEIGHTED_READOUT = args.weighted_readout
+    RCS = args.rcs
     ALIF_BETA = 0.984
     ALIF_ALPHA = 3
     ALIF_MAX = 64
@@ -1433,6 +1473,8 @@ if __name__ == "__main__":
         print("final readout: last 10 percent of the window", flush=True)
     if WEIGHTED_READOUT:
         print("weighted readout: linear ramp over the window", flush=True)
+    if RCS:
+        print("RCS: random half-window training crop, two-crop vote at test", flush=True)
     V_BITS = args.v_bits
     V_MAX = (1 << (V_BITS - 1)) - 1
     V_MIN = -(1 << (V_BITS - 1))
@@ -1595,6 +1637,8 @@ if __name__ == "__main__":
         suffix += "_final"
     if WEIGHTED_READOUT:
         suffix += "_weighted"
+    if RCS:
+        suffix += "_rcs"
     if BETA_MIX > 0:
         suffix += f"_bm{int(BETA_MIX * 100)}"
     suffix += f"_w{WINDOW_US // 1000}"
@@ -1630,6 +1674,9 @@ if __name__ == "__main__":
               "(no snn_params header written in screening)")
     elif WEIGHTED_READOUT:
         print("header export: DEFERRED for --weighted-readout models "
+              "(no snn_params header written in screening)")
+    elif RCS:
+        print("header export: DEFERRED for --rcs models "
               "(no snn_params header written in screening)")
     else:
         print(f"header constants: N_IN={N_IN} N_HID={N_HID} N_OUT={N_OUT} "
