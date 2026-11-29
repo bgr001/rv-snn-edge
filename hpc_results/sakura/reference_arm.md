@@ -19,4 +19,4 @@ below about 4.5 validation points is not evidence under the three-seed noise
 rule. The augmented arm therefore needs a mean above about 0.8818 with all
 gates passing before promotion can be considered.
 
-Raw logs: ~/dvs/train/runs/ref_0_163138.log, ref_1_163138.log, ref_2_163138.log
+Raw logs: logs/ref_0_163138.log, ref_1_163138.log, ref_2_163138.log

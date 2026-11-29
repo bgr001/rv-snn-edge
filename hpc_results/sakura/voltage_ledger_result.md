@@ -21,6 +21,6 @@ The soft objective is therefore not attempted in this screening batch.
 
 The full per-checkpoint table is in voltage_ledger.csv alongside this file.
 
-Verdict: ledger mining produced a moderate ranking signal, not a design law.
+**Verdict:** ledger mining produced a moderate ranking signal, not a design law.
 This closes the mining half of item 7; the soft objective half is deferred with
 reason rather than run with a guessed hyperparameter.
