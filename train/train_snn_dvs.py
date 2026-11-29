@@ -102,6 +102,9 @@ POLARITY_INVERT = False  # --polarity-invert: swap ON/OFF channels in training
 TEMPORAL_DRIFT = False  # --temporal-drift: shift training frames by a small offset
 MARGIN_LOSS = 0.0  # --margin-loss: weight on mirror-pair output margin
 STOCH_ROUND = False  # --stoch-round: deterministic pseudo-stochastic Q15 decay
+LTC = False  # --ltc: per-neuron decay rates spread across 0.78 to 0.95
+LTC_POW = None  # [NMAX, N_HID] Q15 per-neuron decay table
+
 MIRROR_LABELS = {9: 10, 10: 9, 3: 4, 4: 3, 5: 6, 6: 5}
 
 ALIF_BETA = 0.984
@@ -270,6 +273,9 @@ class Net(nn.Module):
             self.rec = QLinear(N_HID, N_HID, bits=WBITS1)
         if ALIF:
             self.register_buffer("a_decay", torch.tensor(ALIF_BETA), persistent=False)
+        if LTC:
+            betas = torch.linspace(0.78, 0.95, N_HID)
+            self.register_buffer("beta1", betas, persistent=False)
         if BETA_MIX > 0:
             # per-neuron membrane decay for hidden layer 1 (non-persistent, so
             # the saved state dict is unchanged by this flag)
@@ -325,6 +331,8 @@ class Net(nn.Module):
                 i1 = i1 + recurrent_input(self, s_prev)
             if ALIF:
                 v1, s1, a1 = lif_step_alif(v1, i1, a1)
+            elif LTC:
+                v1, s1 = lif_step_beta(v1, i1, self.beta1)
             elif mixed:
                 v1, s1 = lif_step_beta(v1, i1, self.beta1)
             else:
@@ -1012,6 +1020,18 @@ def layer(v, i_int, th, th_tensor=None):
     return v - s * th, s, peak
 
 
+def mulsRN_vec(v, b):
+    return torch.div(v * b + 16384, 32768, rounding_mode="floor")
+
+
+def decay_ltc(v, n):
+    if n <= 0 or LTC_POW is None:
+        return v
+    if n >= LTC_POW.shape[0] or LTC_POW[n].max() == 0:
+        return torch.zeros_like(v)
+    return mulsRN_vec(v, LTC_POW[n])
+
+
 def decay_alif(a, n):
     if n <= 0:
         return a
@@ -1040,6 +1060,8 @@ def run_clock(p, x):
             d1 = mulsRN(v1, BETA1_Q15) if mixed else mulsRN(v1, BETA_POW[1])
             v1, s1, _ = layer(d1, i1.long(), p["th1"], th_eff)
             a1 = torch.clamp(a1 + s1, 0, ALIF_MAX)
+        elif LTC:
+            v1, s1, _ = layer(decay_ltc(v1, 1), i1.long(), p["th1"])
         elif mixed:
             v1, s1, _ = layer(mulsRN(v1, BETA1_Q15), i1.long(), p["th1"])
         else:
@@ -1072,7 +1094,7 @@ def run_event(p, x):
         n, last = t - last, t
         awake += 1
         max_in = max(max_in, n_active)
-        d1 = decay_vec(v1, n, SLOW_MASK1) if mixed else decay(v1, n)
+        d1 = decay_ltc(v1, n) if LTC else (decay_vec(v1, n, SLOW_MASK1) if mixed else decay(v1, n))
         i1 = x[t] @ p["W1"]
         if RSNN:
             i1 = i1 + (s_prev.double() @ p["Wrec"]).long()
@@ -1392,6 +1414,8 @@ if __name__ == "__main__":
                          "the rest keep beta 7/8")
     ap.add_argument("--alif", action="store_true",
                     help="adaptive hidden threshold with slow spike-history decay")
+    ap.add_argument("--ltc", action="store_true",
+                    help="spread hidden decay rates across 0.78 to 0.95")
     ap.add_argument("--stoch-round", action="store_true",
                     help="use deterministic pseudo-stochastic noise in Q15 decay")
     ap.add_argument("--margin-loss", type=float, default=0.0,
@@ -1473,6 +1497,8 @@ if __name__ == "__main__":
             ap.error("--hidden2 must be a multiple of 4 (4 neurons per hardware loop)")
     if args.rsnn and (args.arch != "dense" or args.hidden2 > 0):
         ap.error("--rsnn is only supported with --arch dense and --hidden2 0")
+    if args.ltc and (args.arch != "dense" or args.hidden2 > 0 or args.rsnn or args.alif or args.beta_mix > 0):
+        ap.error("--ltc is only supported on the plain dense model without --rsnn, --alif or --beta-mix")
     if (args.polarity_invert or args.temporal_drift) and (args.rcs or args.late_readout
                                                          or args.final_readout or args.weighted_readout):
         ap.error("event augmentation cannot be combined with other training or readout flags")
@@ -1506,6 +1532,7 @@ if __name__ == "__main__":
     TEMPORAL_DRIFT = args.temporal_drift
     MARGIN_LOSS = args.margin_loss
     STOCH_ROUND = args.stoch_round
+    LTC = args.ltc
     ALIF_BETA = 0.984
     ALIF_ALPHA = 3
     ALIF_MAX = 64
@@ -1557,6 +1584,12 @@ if __name__ == "__main__":
     STEP_US = (1 << STEP_SHIFT) * 1e6 / 32768
     WINDOW_US = args.window_ms * 1000
     N_HID = args.hidden
+    if LTC:
+        ltc_betas = np.linspace(0.78, 0.95, N_HID)
+        ltc_nmax = max(_nmax(float(b)) for b in ltc_betas)
+        LTC_POW = torch.tensor([[0 if b ** n * 32768 < 0.5 else min(32767, round(b ** n * 32768))
+                                 for b in ltc_betas] for n in range(ltc_nmax)], dtype=torch.long)
+        print(f"LTC: decay rates 0.78 to 0.95 over {N_HID} neurons, cutoff {ltc_nmax}", flush=True)
     if RSNN:
         print(f"recurrent weights: {N_HID * N_HID} bytes", flush=True)
     if BETA_MIX > 0:
@@ -1703,6 +1736,8 @@ if __name__ == "__main__":
         suffix += f"_margin{MARGIN_LOSS:g}"
     if STOCH_ROUND:
         suffix += "_stoch"
+    if LTC:
+        suffix += "_ltc"
     if BETA_MIX > 0:
         suffix += f"_bm{int(BETA_MIX * 100)}"
     suffix += f"_w{WINDOW_US // 1000}"
@@ -1748,6 +1783,9 @@ if __name__ == "__main__":
     elif STOCH_ROUND:
         print("header export: DEFERRED for --stoch-round models "
               "(needs an RNG instruction on chip)")
+    elif LTC:
+        print("header export: DEFERRED for --ltc models "
+              "(needs per-neuron decay parameters)")
     else:
         print(f"header constants: N_IN={N_IN} N_HID={N_HID} N_OUT={N_OUT} "
               f"BITMAP_WORDS={(N_IN + 31) // 32} pool={POOL}")
