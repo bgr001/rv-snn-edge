@@ -54,7 +54,6 @@ agreement is 0.9962 in every run, matching the feedforward baseline.
 **Verdict:** rejected. The recurrent model loses 5.6 validation points and 4.9 test
 points against the same-batch reference, both beyond the pre-committed three-seed
 noise band for validation. Adding recurrence did not improve the mirror-pair
-problem enough to pay for itself at this training length. This closes the last
-item in the training plan.
+problem enough to pay for itself at this training length. 
 
 Raw logs: logs/rsnn_0_163196.log through rsnn_5_163196.log
