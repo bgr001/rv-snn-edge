@@ -11,7 +11,8 @@ and the Slurm job scripts used on the university HPC.
 | docs/related_work.md | Comparison with the strongest related papers and repositories |
 | experiments/history.md | N-MNIST and DVS background and design lessons |
 | train_plan.md | HPC training plan, preconditions and decision rules |
-| hw/ | CV32E40P SNN implementations, from scalar software to the HWPE engine |
+| hw/ | Original CV32E40P SNN implementations, from scalar software to the HWPE engine |
+| hardware/int32_membrane/ | Modified HWPE RTL with a 32-bit membrane datapath |
 | train/ | Host training code |
 | fw/ | Adapted firmware and RTL |
 | vectors/ | DVS vector generation and generated verification vectors |

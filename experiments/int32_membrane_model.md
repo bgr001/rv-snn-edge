@@ -11,7 +11,9 @@ Local verification: the default full-data smoke still gives 0.5035 with
 max_v 11135. A tiny --v-bits 32 run reports the 2147483647 limit, gate PASS,
 integer clock and event agreement, and deferred header export.
 
-What remains blocked: the RTL change itself. The HWPE state registers, decay
-multiplier, accumulate/saturate path and any involved custom instruction all
-need a 32-bit datapath, followed by synthesis and timing verification. That
-requires the hardware toolchain and is not possible from the cluster or this host.
+A modified HWPE RTL with 32-bit state, Q31 decay and 32-bit clamps is in
+`hardware/int32_membrane/`. The exact edits are in `hwpe_int32.patch`. The custom
+instruction path still uses 16-bit lanes and is not part of this change.
+
+Synthesis, timing, area and power still require Vivado with the target part and
+constraints.

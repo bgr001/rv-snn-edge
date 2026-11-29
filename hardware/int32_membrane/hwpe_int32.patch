@@ -1,0 +1,129 @@
+diff --git a/hw/hwpe/cv32e40p/rtl/hwpe.sv b/hardware/int32_membrane/hwpe_int32.sv
+index 910a2a8..663cdcc 100644
+--- a/hw/hwpe/cv32e40p/rtl/hwpe.sv
++++ b/hardware/int32_membrane/hwpe_int32.sv
+@@ -52,7 +52,7 @@ module snn_hwpe #(
+   logic [31:0] w1_ptr_q;       // L2 address of Layer-1 weights
+   logic [31:0] w2_ptr_q;       // L2 address of Layer-2 weights
+   logic [15:0] n_in_q;         // Number of input spikes this step
+-  logic [15:0] beta_scale_q;   // BETA_POW[N] decay multiplier (Q15)
++  logic [15:0] beta_scale_q;   // BETA_POW[N] in Q15, shifted into Q31 for decay
+   logic signed [15:0] th1_q;   // Layer-1 firing threshold
+   logic signed [15:0] th2_q;   // Layer-2 firing threshold
+ 
+@@ -76,10 +76,10 @@ module snn_hwpe #(
+   logic            fetch_wait_r_q; // All spike requests granted; wait for responses
+ 
+   // --- Registers in Block 4 (Datapath) -> Read by Blocks 1, 2 ---
+-  logic signed [19:0] V1_q [0:63];       // 64 Hidden neuron flip-flops (with 4 guard bits)
+-  logic signed [19:0] V2_q [0:11];       // 12 Output neuron flip-flops (with 4 guard bits)
+-  logic signed [19:0] V1_d [0:63];
+-  logic signed [19:0] V2_d [0:11];
++  logic signed [31:0] V1_q [0:63];       // 64 Hidden neuron voltages, signed 32-bit
++  logic signed [31:0] V2_q [0:11];       // 12 Output neuron voltages, signed 32-bit
++  logic signed [31:0] V1_d [0:63];
++  logic signed [31:0] V2_d [0:11];
+   logic [63:0]        h_mask_q;          // 64-bit Hidden Spike Checklist
+   logic [63:0]        h_mask_d;          // Next hidden spike mask, to be driven by Block 4
+   logic [63:0]        h_fired_q;         // Last hidden firing result, retained for CPU checks.
+@@ -145,10 +145,10 @@ assign periph_gnt_o = rst_ni && periph_req_i;
+       if (periph_req_i && periph_wen_i) begin
+         periph_r_valid_o <= 1'b1; // Tell CPU read data is valid next cycle
+         if (periph_add_i[11:8] == 4'h1 && periph_add_i[1:0] == 2'b00) begin
+-          periph_r_data_o <= 32'(V1_q[periph_add_i[7:2]]);
++          periph_r_data_o <= V1_q[periph_add_i[7:2]];
+         end else if (periph_add_i[11:8] == 4'h2 && periph_add_i[7:2] < 6'd12
+                      && periph_add_i[1:0] == 2'b00) begin
+-          periph_r_data_o <= 32'(V2_q[periph_add_i[7:2]]);
++          periph_r_data_o <= V2_q[periph_add_i[7:2]];
+         end else begin
+         case (periph_add_i[11:0])
+           6'h04: periph_r_data_o <= {28'd0, state, ((state != IDLE) || start_step)}; // Include a just-accepted start.
+@@ -409,9 +409,9 @@ end
+   // =========================================================================
+   // BLOCK 4: 16-LANE NEURON DATAPATH & STATE FLIP-FLOPS (The Muscle)
+   // =========================================================================
+-  // - 16 parallel math lanes (5-to-1 MUX + Q15 Decay Multiplier + Weight Adder)
++  // - 16 parallel math lanes (weight adder + Q31 decay multiplier)
+   // - Updates V1_q[0..63] and V2_q[0..11] on DECAY, ACCUM_L1 (via r_beat_q), ACCUM_L2
+-  // - Clamps V1_q/V2_q to int16, checks V > TH, resets V -= TH, and updates h_mask_q / out_spikes_q
++  // - Clamps V1_q/V2_q to int32, checks V > TH, resets V -= TH, and updates h_mask_q / out_spikes_q
+   always_comb begin : block4_datapath_lanes_comb
+     // [Block 4 Combinational 16-Lane Math Goes Here]
+         h_mask_d = h_mask_q;
+@@ -429,14 +429,14 @@ end
+         if(decay_cnt_q!=4) begin
+             for (int lane = 0; lane < 16; lane++) begin
+                V1_d[decay_cnt_q*16 + lane] =
+-                   20'((37'(V1_q[decay_cnt_q*16 + lane])
+-                        * $signed({1'b0, beta_scale_q}) + 37'sd16384) >>> 15);
++                   32'((64'(V1_q[decay_cnt_q*16 + lane])
++                        * $signed({beta_scale_q, 16'b0}) + 64'sd1073741824) >>> 31);
+             end
+         end
+         else begin
+             for (int lane = 0; lane < 12; lane++) begin
+                V2_d[lane] =
+-                   20'((37'(V2_q[lane]) * $signed({1'b0, beta_scale_q}) + 37'sd16384) >>> 15);
++                   32'((64'(V2_q[lane]) * $signed({beta_scale_q, 16'b0}) + 64'sd1073741824) >>> 31);
+             end
+         end
+     end
+@@ -445,16 +445,16 @@ end
+             // Build a fresh spike mask after every weight has been added.
+             h_mask_d = 64'd0;
+             for (int i = 0; i < 64; i++) begin
+-                // Clamp to the signed 16-bit range before checking the threshold.
+-                if (V1_d[i] > 20'sd32767) begin
+-                    V1_d[i] = 20'sd32767;
+-                end else if (V1_d[i] < -20'sd32768) begin
+-                    V1_d[i] = -20'sd32768;
++                // Clamp to the signed 32-bit range before checking the threshold.
++                if (V1_d[i] > 32'sd2147483647) begin
++                    V1_d[i] = 32'sd2147483647;
++                end else if (V1_d[i] < 32'h80000000) begin
++                    V1_d[i] = 32'h80000000;
+                 end
+ 
+-                if (V1_d[i] > 20'(th1_q)) begin
++                if (V1_d[i] > 32'(th1_q)) begin
+                     h_mask_d[i] = 1'b1;
+-                    V1_d[i] = V1_d[i] - 20'(th1_q);
++                    V1_d[i] = V1_d[i] - 32'(th1_q);
+                 end
+             end
+         end
+@@ -470,15 +470,15 @@ end
+             out_spikes_d = 11'd0;
+             // Only entries 0..10 are real output classes; entry 11 is padding.
+             for (int i = 0; i < 11; i++) begin
+-                if (V2_d[i] > 20'sd32767) begin
+-                    V2_d[i] = 20'sd32767;
+-                end else if (V2_d[i] < -20'sd32768) begin
+-                    V2_d[i] = -20'sd32768;
++                if (V2_d[i] > 32'sd2147483647) begin
++                    V2_d[i] = 32'sd2147483647;
++                end else if (V2_d[i] < 32'h80000000) begin
++                    V2_d[i] = 32'h80000000;
+                 end
+ 
+-                if (V2_d[i] > 20'(th2_q)) begin
++                if (V2_d[i] > 32'(th2_q)) begin
+                     out_spikes_d[i] = 1'b1;
+-                    V2_d[i] = V2_d[i] - 20'(th2_q);
++                    V2_d[i] = V2_d[i] - 32'(th2_q);
+                     if (out_cnt_q[i] != 8'hFF) begin
+                         out_cnt_d[i] = out_cnt_q[i] + 8'd1;
+                     end
+@@ -578,9 +578,9 @@ end
+         if (state == IDLE && !start_step && periph_req_i && !periph_wen_i
+             && periph_add_i[1:0] == 2'b00) begin
+             if (periph_add_i[11:8] == 4'h1)
+-                V1_q[periph_add_i[7:2]] <= 20'(periph_wdata_i);
++                V1_q[periph_add_i[7:2]] <= periph_wdata_i;
+             else if (periph_add_i[11:8] == 4'h2 && periph_add_i[7:2] < 6'd12)
+-                V2_q[periph_add_i[7:2]] <= 20'(periph_wdata_i);
++                V2_q[periph_add_i[7:2]] <= periph_wdata_i;
+         end
+     end
+   end
