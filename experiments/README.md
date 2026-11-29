@@ -24,5 +24,5 @@ Raw stdout logs are in `logs/`.
 | liquid_time_constants.md | Do spread decay rates help? | **Rejected** |
 | voltage_ledger.md | Can peak voltage be predicted from weights? | **Moderate rank signal only** |
 | firmware_verification.md | Does the C runtime match the golden model on DVS? | **Passed** |
-| int32_membrane_model.md | Can the golden model represent 32-bit V? | **Software half done** |
+| int32_membrane_model.md | Can the model and RTL use 32-bit V? | **Implemented** |
 
