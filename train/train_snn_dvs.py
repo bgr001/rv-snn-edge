@@ -101,6 +101,7 @@ RCS = False  # --rcs: random consecutive slice train, two-crop vote at test
 POLARITY_INVERT = False  # --polarity-invert: swap ON/OFF channels in training
 TEMPORAL_DRIFT = False  # --temporal-drift: shift training frames by a small offset
 MARGIN_LOSS = 0.0  # --margin-loss: weight on mirror-pair output margin
+STOCH_ROUND = False  # --stoch-round: deterministic pseudo-stochastic Q15 decay
 MIRROR_LABELS = {9: 10, 10: 9, 3: 4, 4: 3, 5: 6, 6: 5}
 
 ALIF_BETA = 0.984
@@ -937,7 +938,11 @@ def train(net, train_dl, test_dl, epochs, dev, val_dl=None,
 # ---------------------------------------------------------------- integer golden model
 def mulsRN(v, b):
     """cv.mulsRN rD, v, b, 15  ->  (v*b + 2^14) >> 15 (arithmetic shift)."""
-    return torch.div(v * b + 16384, 32768, rounding_mode="floor")
+    acc = v * b + 16384
+    if STOCH_ROUND:
+        noise = ((v.abs().long() * 2654435761 + b * 40503) & 0x7fff)
+        acc = acc + noise
+    return torch.div(acc, 32768, rounding_mode="floor")
 
 
 def sat16(v):
@@ -1387,6 +1392,8 @@ if __name__ == "__main__":
                          "the rest keep beta 7/8")
     ap.add_argument("--alif", action="store_true",
                     help="adaptive hidden threshold with slow spike-history decay")
+    ap.add_argument("--stoch-round", action="store_true",
+                    help="use deterministic pseudo-stochastic noise in Q15 decay")
     ap.add_argument("--margin-loss", type=float, default=0.0,
                     help="weight on a mirror-pair output-count margin penalty (0 = off)")
     ap.add_argument("--polarity-invert", action="store_true",
@@ -1498,6 +1505,7 @@ if __name__ == "__main__":
     POLARITY_INVERT = args.polarity_invert
     TEMPORAL_DRIFT = args.temporal_drift
     MARGIN_LOSS = args.margin_loss
+    STOCH_ROUND = args.stoch_round
     ALIF_BETA = 0.984
     ALIF_ALPHA = 3
     ALIF_MAX = 64
@@ -1521,6 +1529,8 @@ if __name__ == "__main__":
         print("event augmentation: temporal drift within plus or minus 8 frames", flush=True)
     if MARGIN_LOSS > 0.0:
         print(f"margin loss: mirror pairs, weight {MARGIN_LOSS}", flush=True)
+    if STOCH_ROUND:
+        print("stochastic rounding: pseudo-random Q15 decay noise", flush=True)
     V_BITS = args.v_bits
     V_MAX = (1 << (V_BITS - 1)) - 1
     V_MIN = -(1 << (V_BITS - 1))
@@ -1691,6 +1701,8 @@ if __name__ == "__main__":
         suffix += "_drift"
     if MARGIN_LOSS > 0.0:
         suffix += f"_margin{MARGIN_LOSS:g}"
+    if STOCH_ROUND:
+        suffix += "_stoch"
     if BETA_MIX > 0:
         suffix += f"_bm{int(BETA_MIX * 100)}"
     suffix += f"_w{WINDOW_US // 1000}"
@@ -1733,6 +1745,9 @@ if __name__ == "__main__":
     elif POLARITY_INVERT or TEMPORAL_DRIFT:
         print("header export: DEFERRED for event-augmentation models "
               "(no snn_params header written in screening)")
+    elif STOCH_ROUND:
+        print("header export: DEFERRED for --stoch-round models "
+              "(needs an RNG instruction on chip)")
     else:
         print(f"header constants: N_IN={N_IN} N_HID={N_HID} N_OUT={N_OUT} "
               f"BITMAP_WORDS={(N_IN + 31) // 32} pool={POOL}")
