@@ -2,7 +2,7 @@
 
 ## Plan
 
-This is item 8 in to_test.md. FeNN's classifier used ALIF neurons and recurrence
+FeNN's classifier used ALIF neurons and recurrence
 together; our previous screens tested them separately and both failed. This arm
 combines the recurrent hidden matrix with the slow adaptive threshold.
 
@@ -27,7 +27,7 @@ never used for selection.
 
 ## Result
 
-This is item 8 in to_test.md. Six h96 20-epoch runs at 16-bit voltage semantics,
+Six h96 20-epoch runs at 16-bit voltage semantics,
 window 2000 ms, tick-anchored binning, pool 4, cap 7, beta 7/8, validation
 subjects 9/17/20, full 264-recording test. Slurm array job 163264.
 
@@ -48,6 +48,5 @@ plus or minus 1.31. All gates pass.
 3.4 test points against the same-batch reference. The validation loss is beyond
 the pre-committed noise band. Combining recurrence with adaptation does not
 recover the result that either mechanism alone failed to deliver on this dataset.
-This closes item 8 in to_test.md.
 
 Raw logs: logs/rsnnalif_0_163264.log through rsnnalif_5_163264.log

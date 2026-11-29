@@ -2,7 +2,7 @@
 
 ## Plan
 
-This is item 5 in to_test.md. Two training-only transforms are screened:
+Two training-only transforms are screened:
 swapping the ON and OFF channels with probability 0.5, and shifting the frames
 by a random offset within plus or minus 8 steps with wrapped frames zeroed.
 
@@ -29,7 +29,7 @@ never used for selection.
 
 ## Result
 
-This is item 5 in to_test.md. Twelve h96 20-epoch runs at 16-bit voltage
+Twelve h96 20-epoch runs at 16-bit voltage
 semantics, window 2000 ms, tick-anchored binning, pool 4, cap 7, beta 7/8,
 validation subjects 9/17/20, full 264-recording test. Initial array job 163243
 and retry job 163255. Three tasks failed with signal 9 on cluster nodes after
@@ -60,7 +60,7 @@ Means:
 **Verdict:** rejected. Polarity inversion loses 5.8 validation points, the combined
 arm loses 6.5, and drift loses 2.1 points inside the noise band but with the
 wrong sign. All gates pass. Swapping ON/OFF channels or shifting frames in time
-does not help this model. This closes item 5 in to_test.md.
+does not help this model.
 
 Raw logs: evtaug_0 through evtaug_11 in array 163243, with evtaug_retry_0
 through evtaug_retry_2 for the resubmitted tasks.

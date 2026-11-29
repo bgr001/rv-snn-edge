@@ -2,7 +2,7 @@
 
 ## Plan
 
-This is item 6 in to_test.md. The training loss gets an extra term that pushes
+The training loss gets an extra term that pushes
 the output count of a mirror partner below the true class by at least two counts.
 The mirror map covers forward/backward roll and cw/ccw for both arms. The term
 has weight 0.5 and is training-only, so the hardware model is unchanged.
@@ -27,7 +27,7 @@ never used for selection.
 
 ## Result
 
-This is item 6 in to_test.md. Six h96 20-epoch runs at 16-bit voltage semantics,
+Six h96 20-epoch runs at 16-bit voltage semantics,
 window 2000 ms, tick-anchored binning, pool 4, cap 7, beta 7/8, validation
 subjects 9/17/20, full 264-recording test. Slurm array job 163258.
 
@@ -47,6 +47,5 @@ plus or minus 2.86. All gates pass.
 **Verdict:** rejected. The mirror-pair margin term at weight 0.5 collapses accuracy
 by 33.3 validation points and 25.8 test points. It overwhelms the rate loss and
 destroys the learned output distribution rather than refining the mirror pairs.
-This closes item 6 in to_test.md.
 
 Raw logs: logs/margin_0_163258.log through margin_5_163258.log

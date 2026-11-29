@@ -1,6 +1,6 @@
 # Voltage Ledger
 
-This is item 7 in to_test.md. Saved checkpoints were parsed and paired with the
+Saved checkpoints were parsed and paired with the
 peak membrane voltage printed in their evaluation logs. For each checkpoint the
 int8 W1 weights were reconstructed, then the maximum positive row sum and the
 maximum sum of the top 486 positive weights per neuron were computed.
@@ -22,5 +22,4 @@ The soft objective is therefore not attempted in this screening batch.
 The full per-checkpoint table is in voltage_ledger.csv alongside this file.
 
 **Verdict:** ledger mining produced a moderate ranking signal, not a design law.
-This closes the mining half of item 7; the soft objective half is deferred with
-reason rather than run with a guessed hyperparameter.
+A soft objective needs a calibrated target before it is worth running.

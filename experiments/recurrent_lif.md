@@ -2,9 +2,6 @@
 
 ## Plan
 
-This document fixes the protocol for the recurrent LIF experiment before any
-job is submitted. No HPC job has been submitted from this plan.
-
 The model adds a recurrent weight matrix on hidden layer 1. At every step the
 hidden input is the feedforward input plus the previous hidden spike vector
 multiplied by the recurrent matrix. The recurrence is trained with the existing

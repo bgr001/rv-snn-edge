@@ -2,7 +2,7 @@
 
 ## Plan
 
-This is item 1 in to_test.md. It tests classification from the final 10 percent
+It tests classification from the final 10 percent
 of the 2 s window, compared with the normal accumulated count over the whole
 window. The late-half variant was previously level with the reference, so this
 shorter window asks whether a more strongly time-local readout helps the
@@ -29,7 +29,7 @@ never used for selection.
 
 ## Result
 
-This is item 1 in to_test.md. Six h96 20-epoch runs at 16-bit voltage semantics,
+Six h96 20-epoch runs at 16-bit voltage semantics,
 window 2000 ms, tick-anchored binning, pool 4, cap 7, beta 7/8, validation
 subjects 9/17/20, full 264-recording test. Slurm array job 163218.
 
@@ -49,6 +49,6 @@ percent plus or minus 3.52. All gates pass.
 **Verdict:** rejected. The final-10-percent readout loses 9.8 validation points and
 9.0 test points, far beyond the noise band. Strongly time-local readout does not
 help this model; the late-half version was level and the final-window version is
-a clear regression. This closes item 1 in to_test.md.
+a clear regression.
 
 Raw logs: logs/final_0_163218.log through final_5_163218.log

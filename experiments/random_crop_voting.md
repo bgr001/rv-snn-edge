@@ -2,7 +2,7 @@
 
 ## Plan
 
-This is item 4 in to_test.md. Training uses one random contiguous half-window
+Training uses one random contiguous half-window
 crop per batch. Evaluation runs two disjoint half-window crops and sums their
 output spike counts before the argmax.
 
@@ -27,7 +27,7 @@ never used for selection.
 
 ## Result
 
-This is item 4 in to_test.md. Six h96 20-epoch runs at 16-bit voltage semantics,
+Six h96 20-epoch runs at 16-bit voltage semantics,
 window 2000 ms, tick-anchored binning, pool 4, cap 7, beta 7/8, validation
 subjects 9/17/20, full 264-recording test. Slurm array job 163237.
 
@@ -47,6 +47,6 @@ or minus 5.14. All gates pass.
 **Verdict:** rejected. RCS is 3.0 validation points and 4.0 test points below the
 same-batch reference, both inside the pre-committed noise band and pointing the
 wrong way. Random half-window training with two-crop voting does not help this
-model at this recipe. This closes item 4 in to_test.md.
+model at this recipe.
 
 Raw logs: logs/rcs_0_163237.log through rcs_5_163237.log

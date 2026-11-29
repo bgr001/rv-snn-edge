@@ -2,7 +2,7 @@
 
 ## Plan
 
-This is item 2 in to_test.md. It moves from 7.8 ms bins to 15.6 ms bins, giving
+It moves from 7.8 ms bins to 15.6 ms bins, giving
 128 frames per 2 s window instead of 256. Step shift 7 was previously screened
 and not promoted; step shift 9 tests the opposite direction on the time axis.
 
@@ -23,7 +23,7 @@ never used for selection.
 
 ## Result
 
-This is item 2 in to_test.md. Six h96 20-epoch runs at 16-bit voltage semantics,
+Six h96 20-epoch runs at 16-bit voltage semantics,
 window 2000 ms, tick-anchored binning, pool 4, cap 7, beta 7/8, validation
 subjects 9/17/20, full 264-recording test. Slurm array job 163225.
 
@@ -43,6 +43,6 @@ plus or minus 2.08. All gates pass.
 **Verdict:** rejected. Coarser 15.6 ms bins lose 14.5 validation points and 5.8 test
 points against the same-batch reference, far beyond the noise band. Step 7 was
 not promoted and step 9 is a clear regression. The 7.8 ms bin width in the
-shipped model is the best of the three tested. This closes item 2 in to_test.md.
+shipped model is the best of the three tested.
 
 Raw logs: logs/step9_0_163225.log through step9_5_163225.log

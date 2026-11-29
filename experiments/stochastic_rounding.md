@@ -2,7 +2,7 @@
 
 ## Plan
 
-This is item 9 in to_test.md. The Q15 decay in the integer golden model gets a
+The Q15 decay in the integer golden model gets a
 deterministic pseudo-random offset before the shift, to probe whether rounding
 noise closes the float-to-integer gap. It is not a hardware RNG; a deployment
 would need an RNG instruction, so header export is deferred.
@@ -27,7 +27,7 @@ never used for selection.
 
 ## Result
 
-This is item 9 in to_test.md. Six h96 20-epoch runs at 16-bit voltage semantics,
+Six h96 20-epoch runs at 16-bit voltage semantics,
 window 2000 ms, tick-anchored binning, pool 4, cap 7, beta 7/8, validation
 subjects 9/17/20, full 264-recording test. Slurm array job 163270.
 
@@ -49,6 +49,5 @@ and gates are effectively unchanged.
 **Verdict:** rejected. Deterministic pseudo-stochastic Q15 rounding has no measurable
 effect on this model. A real RNG instruction would still be needed for FeNN-style
 stochastic rounding, but the present evidence gives no reason to add one.
-This closes item 9 in to_test.md.
 
 Raw logs: logs/stoch_0_163270.log through stoch_5_163270.log

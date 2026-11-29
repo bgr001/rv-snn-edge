@@ -1,8 +1,6 @@
 # Experiments
 
-Each document here tests one idea from the project plan. Pre-commit and result
-live together. Raw stdout logs are in `logs/`. The index below states the outcome
-so a reader can see what was tried without opening every report.
+Raw stdout logs are in `logs/`.
 
 | Document | Question | Outcome |
 |---|---|---|

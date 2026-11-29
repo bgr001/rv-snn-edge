@@ -2,7 +2,7 @@
 
 ## Plan
 
-This is item 10 in to_test.md. Hidden neurons get fixed decay rates spread
+Hidden neurons get fixed decay rates spread
 linearly from 0.78 to 0.95 instead of one global beta 7/8. The integer golden
 model uses a per-neuron Q15 decay table with the same rates.
 
@@ -27,7 +27,7 @@ never used for selection.
 
 ## Result
 
-This is item 10 in to_test.md. Six h96 20-epoch runs at 16-bit voltage semantics,
+Six h96 20-epoch runs at 16-bit voltage semantics,
 window 2000 ms, tick-anchored binning, pool 4, cap 7, 20 epochs, validation
 subjects 9/17/20, full 264-recording test. Slurm array job 163276.
 
@@ -46,7 +46,6 @@ or minus 4.30.
 
 **Verdict:** rejected. Validation is level with the reference, test is 0.8 points
 lower inside noise, and one of three seeds fails the hardware gate with 298
-clamps. There is no accuracy gain and a new gate failure. This closes item 10 in
-to_test.md.
+clamps. There is no accuracy gain and a new gate failure.
 
 Raw logs: logs/ltc_0_163276.log through ltc_5_163276.log

@@ -2,7 +2,7 @@
 
 ## Plan
 
-This is item 3 in to_test.md. Output spikes are weighted by a linear ramp over
+Output spikes are weighted by a linear ramp over
 the 2 s window, from 1 divided by the number of frames at the first step to 1 at
 the last step. The integer golden model uses the same ramp scaled by 256.
 
@@ -27,7 +27,7 @@ never used for selection.
 
 ## Result
 
-This is item 3 in to_test.md. Six h96 20-epoch runs at 16-bit voltage semantics,
+Six h96 20-epoch runs at 16-bit voltage semantics,
 window 2000 ms, tick-anchored binning, pool 4, cap 7, beta 7/8, validation
 subjects 9/17/20, full 264-recording test. Slurm array job 163231.
 
@@ -48,6 +48,6 @@ plus or minus 2.69. All gates pass.
 reference and 0.5 test points above, both far inside the noise band. A linear
 time ramp on output counts does not help this model. The late-half variant was
 level and the final-window variant regressed, so the readout-change family is
-now exhausted at this recipe. This closes item 3 in to_test.md.
+now exhausted at this recipe.
 
 Raw logs: logs/weighted_0_163231.log through weighted_5_163231.log
