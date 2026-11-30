@@ -26,6 +26,8 @@ The h96 model remains the reference recipe. Every training-side idea in the plan
 was screened against a same-batch reference under the pre-committed noise rule,
 and none cleared the promotion bar. Further cheap screens are not planned.
 
+The mechanism-enabling arm has now run at 40 epochs with nine seeds per arm and was rejected by a wide paired margin. Its conditions were met and the mechanisms were active, so no weaker screen promotes the same ideas.
+
 Two lines remain open if the hardware work motivates them. The voltage ledger
 needs cross-dataset validation before its ranking signal can support a soft
 training constraint. A recurrent or adaptive model would need a 40-epoch
