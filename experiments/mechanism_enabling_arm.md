@@ -22,4 +22,4 @@ Longer training helps the reference. The 40-epoch reference gains 4.2 validation
 
 All 18 runs pass the hardware gate with zero clamps. Reference peaks run from 19,478 to 31,337, which keeps the 32-bit model under tight headroom use. Enabling peaks run from 137,789 to 255,376, between 8,700 and 15,600 times below the int32 limit. The regression is not a clamp, an overflow or a gate veto.
 
-**Verdict:** the enabling arm is rejected. Giving the temporal mechanisms a long membrane, no activity cap and a late-weighted readout does not recover an accuracy gain in this recipe. Combined with the mechanism instrumentation, the result says the ideas were active and still unhelpful when their conditions were met. No weaker screen promotes them on this dataset and model size.
+The enabling arm is rejected. Giving the temporal mechanisms a long membrane, no activity cap and a late-weighted readout does not recover an accuracy gain in this recipe. Combined with the mechanism instrumentation, the result says the ideas were active and still unhelpful when their conditions were met. No weaker screen promotes them on this dataset and model size.
