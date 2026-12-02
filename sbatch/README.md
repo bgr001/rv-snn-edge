@@ -13,6 +13,7 @@ Scripts for training arms on the shared compute cluster.
 | deep2.sbatch | Nine-seed 40-epoch h96+96 stack |
 | deep3.sbatch | Nine-seed 40-epoch h96+96+96 stack |
 | deep4.sbatch | Nine-seed 40-epoch h96+96+96+96 stack |
+| deep2.sbatch, deep3.sbatch, deep4.sbatch form the depth sweep in `experiments/depth_sweep.md` |
 
 Each script assumes the training code and data live under the paths in the
 script. Logs are written to `runs/` beside the experiment data.

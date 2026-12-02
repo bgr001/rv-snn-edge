@@ -26,7 +26,7 @@ The h96 model remains the reference recipe. Every training-side idea in the plan
 was screened against a same-batch reference under the pre-committed noise rule,
 and none cleared the promotion bar. Further cheap screens are not planned.
 
-The mechanism-enabling arm has now run at 40 epochs with nine seeds per arm and was rejected by a wide paired margin. Its conditions were met and the mechanisms were active, so no weaker screen promotes the same ideas.
+The mechanism-enabling arm and the depth sweep have now run at 40 epochs with nine seeds per arm and were rejected by wide paired margins. Depth 2, 3 and 4 lost 10.4, 18.4 and 31.2 validation points against the same-batch reference. Its conditions were met and the mechanisms were active, so no weaker screen promotes the same ideas.
 
 Two lines remain open if the hardware work motivates them. The voltage ledger
 needs cross-dataset validation before its ranking signal can support a soft
