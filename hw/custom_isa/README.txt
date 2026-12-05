@@ -13,10 +13,10 @@ CHANGED IMPLEMENTATION
   cv32e40p/rtl/include/cv32e40p_pkg.sv: new internal ALU operation values.
   cv32e40p/rtl/cv32e40p_decoder.sv: CUSTOM_1 decode and lane-mode controls.
   cv32e40p/rtl/cv32e40p_alu.sv: weight selection, extension, shared adder, saturation.
-  snn software test/snn.c: custom instructions, safe direct path and batching.
-  snn software test/snn.h: implementation configuration.
-  snn software test/run_tests.py: builds, encoding verification, and RTL runs.
-  snn software test/test_main.c: arithmetic, network, routing, and cycle checks.
+  sw/snn.c: custom instructions, safe direct path and batching.
+  sw/snn.h: implementation configuration.
+  sw/run_tests.py: builds, encoding verification, and RTL runs.
+  sw/test_main.c: arithmetic, network, routing, and cycle checks.
   Simulation/snn/custom_instructions_tb.sv: focused decoder-to-ALU checks.
   Simulation/snn/test_custom_instructions.py: focused test runner.
 
@@ -33,17 +33,17 @@ REQUIRED BASE AND TOOLS
 
 Use an existing project with that core, or clone the core into a new workspace
 as workspace/cv32e40p and check out the commit above. Then copy the package's
-cv32e40p, Simulation, and "snn software test" folders over that workspace,
+cv32e40p, Simulation, and sw folders over that workspace,
 preserving the paths and replacing the three changed core files. Alternatively,
 apply Changes/RTL_changes.patch inside the clean base core checkout instead of
 copying the three RTL files. Do not apply both methods to the same files.
 
 RUN FROM THE WORKSPACE ROOT
   python3 Simulation/snn/test_custom_instructions.py
-  python3 "snn software test/run_tests.py" --target core --impl 1 --dataset nmnist
-  python3 "snn software test/run_tests.py" --target core --impl 2 --dataset nmnist
-  python3 "snn software test/run_tests.py" --target core --impl 1
-  python3 "snn software test/run_tests.py" --target core --impl 2
+  python3 sw/run_tests.py --target core --impl 1 --dataset nmnist
+  python3 sw/run_tests.py --target core --impl 2 --dataset nmnist
+  python3 sw/run_tests.py --target core --impl 1
+  python3 sw/run_tests.py --target core --impl 2
 
 Add --profile to a separate implementation-2 run for routing checks and path
 counts. Do not compare its instrumented cycle totals with unprofiled totals.

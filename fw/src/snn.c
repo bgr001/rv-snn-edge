@@ -442,8 +442,12 @@ void snn_process_step(snn_state_t *s, uint32_t step, const uint16_t *events, int
     PROFILE_END(SNN_PHASE_ACCUMULATE_OUTPUT);
     uint16_t out[N_OUT];
     PROFILE_BEGIN();
+    /* All 12 lanes accumulate, but only the 11 real lanes are thresholded. */
     int n_out = fire(s->v2, N_OUT, TH2, out);
-    for (int i = 0; i < n_out; i++) s->counts[out[i]]++;
+    for (int i = 0; i < n_out; i++) {
+        /* The hardware counter is 8 bits and saturates at 255. */
+        if (s->counts[out[i]] < 255u) s->counts[out[i]]++;
+    }
     PROFILE_END(SNN_PHASE_FIRE_COUNT_OUTPUT);
 
     PROFILE_BEGIN();

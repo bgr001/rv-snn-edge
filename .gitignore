@@ -15,3 +15,8 @@ results/
 !hw/**/*.log
 
 !experiments/logs/*.log
+
+# Local runner output, kept out of the tree while the evidence logs above stay.
+hw/custom_isa/sw/last_*.log
+hw/simd/Source/last_*.log
+hw/simd/Source/snn_smoke_vectors.h

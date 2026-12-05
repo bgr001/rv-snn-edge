@@ -6,11 +6,18 @@ import re
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
-from generate_smoke_vectors import generate
 
 HERE = Path(__file__).resolve().parent
-PROJECT = HERE.parent
+# The smoke-vector generator, parameter header and test-vector header live in
+# the custom-ISA software directory, and the RTL sits in the custom-ISA tree.
+SUPPORT = HERE.parents[1] / 'custom_isa' / 'sw'
+if str(SUPPORT) not in sys.path:
+    sys.path.insert(0, str(SUPPORT))
+from generate_smoke_vectors import generate
+
+PROJECT = SUPPORT.parent
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -69,7 +76,8 @@ def main():
                 print(result.stdout[-12000:])
                 raise SystemExit(f'Failed ({result.returncode}); details: {log_path}')
             return result.stdout
-        flags = ['-O2', '-Wall', '-Wextra', '-DSNN_TEST', f'-DSNN_IMPL={args.impl}']
+        flags = ['-O2', '-Wall', '-Wextra', '-DSNN_TEST', f'-DSNN_IMPL={args.impl}',
+                 '-I', str(SUPPORT)]
         if args.impl == 1:
             flags.append(f'-DSNN_SIMD_HYBRID={int(hybrid_simd)}')
         if args.profile:
@@ -132,6 +140,19 @@ def main():
         print(output, end='')
         if 'SNN TEST PASS' not in output or 'SNN TEST FAIL' in output:
             raise SystemExit('Missing SNN success result')
+        match = re.search(r'TOTAL: (\d+) / (\d+) passed', output)
+        expected = 344 if args.dataset == 'synthetic' else 712
+        if not match or int(match[1]) != expected or int(match[2]) != expected:
+            raise SystemExit(
+                f'Unexpected check count: {match.groups() if match else None}, '
+                f'expected {expected}/{expected}')
+        if args.dataset == 'nmnist':
+            match = re.search(r'Recorded classification correct: (\d+) / (\d+)',
+                              output)
+            if not match or int(match[1]) != int(match[2]):
+                raise SystemExit(
+                    'Recorded classification did not match every sample: '
+                    f'{match.groups() if match else None}')
     print(f'Log: {log_path}')
 
 if __name__ == '__main__':

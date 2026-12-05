@@ -5,10 +5,10 @@ Contents
 - cv32e40p/rtl/hwpe.sv: neuron engine with rounded Q15 decay and state MMIO.
 - cv32e40p/: only the CPU RTL dependencies compiled by the matched test system,
   including the custom-instruction ALU/decoder/package and required build list.
-- snn software test/snn_hwpe.c: actual CPU MMIO offload driver.
-- snn software test/snn.c: fastest tiled custom software comparison baseline.
-- snn software test/: shared API, original test program, exported weights and
-  both synthetic and recorded-digit vectors. No data download is required.
+- sw/snn_hwpe.c: actual CPU MMIO offload driver.
+- sw/snn.c: fastest tiled custom software comparison baseline.
+- sw/: shared API, original test program, exported weights and both synthetic
+  and recorded-digit vectors. No data download is required.
 - Simulation/: shared CPU/HWPE testbench, runner, linker, runtime and startup.
 
 No full upstream checkout is required for this included FPU-disabled test.
@@ -28,10 +28,11 @@ Quick synthetic comparison:
 Full matched checks and profiling on both datasets and memory latencies:
   python3 Simulation/snn_hwpe/run.py
 
-The runner defaults to the toolchain previously used in this project:
-  ~/riscv-snn-tools/corev-20240530/corev-openhw-gcc-macos-20240530/bin/riscv32-corev-elf-gcc
-If installed elsewhere, set RISCV_GCC to its compiler executable before running.
+The runner looks for RISCV_GCC first. Without it, the runner searches PATH for
+riscv32-corev-elf-gcc and riscv-none-elf-gcc. When neither is available it exits
+with a message that names RISCV_GCC, so the failure is not a traceback.
 Use --build-dir to choose a temporary build directory without spaces.
+The default build directory is created under the system temporary directory.
 Use --results to choose the output directory; otherwise new logs/results are
 created under Reports/Results/HWPE_Integrated_2026-11-16 inside this folder.
 

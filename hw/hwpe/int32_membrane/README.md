@@ -16,10 +16,11 @@ W1 stride of 64 and a W2 stride of 12. The h96 DVS vectors in `fw/int32` are
 C-only until the datapath is parameterised for another hidden width.
 
 The output counter saturates at 255 in the RTL because `out_cnt_q` is 8 bits.
-The C runtime and the vector exporter apply the same limit, so the replay
-vectors and the hardware agree at the top of the counter range. One semantic
-difference remains. The padding output lane 11 is accumulated in both, but the
-RTL never fires it while the C runtime fires it and discards the result.
+The C runtimes and both vector exporters apply the same limit, so the replay
+vectors and the hardware agree at the top of the counter range. All three paths
+also share the same padding policy. Output lane 11 is decayed and accumulated,
+but only lanes 0 to 10 are thresholded, so the padding lane never fires, resets
+or counts.
 
 The patch file shows the exact edits against the HWPE RTL in
 `../cv32e40p/rtl/hwpe.sv`. The custom instruction path uses 16-bit lanes; the
@@ -30,13 +31,15 @@ the spike list and both weight layers through the real request and response
 interface, checks every committed hidden and output voltage, covers firing and
 non-firing neurons, and runs the engine in both `WEIGHTS_0213` byte orders. It
 also drives an accumulation sum past the positive signed 32-bit limit and checks
-a single saturation. Four phases run in each instance, separated by a reset. The
-later phases prove output counter saturation at 255 over 256 firing steps, a
-19-entry spike list that forces two full fetch batches and one short batch with
-a sentinel row after the list, and negative saturation from weight accumulation
-against a lane preloaded near `INT32_MIN`. Only the h96 geometry remains
-uncovered by the directed tests. The three testbenches and the C replay test
-pass.
+a single saturation. Five phases run in each instance, separated by a reset. The
+second instance withholds one grant port per cycle, so the retry path is
+exercised as well. The later phases prove output counter saturation at 255 over
+256 firing steps, a 19-entry spike list that forces two full fetch batches and
+one short batch with a sentinel row after the list, negative saturation from
+weight accumulation against a lane preloaded near `INT32_MIN`, and a full state
+aperture that writes and reads all 76 lanes with distinct values. Only the h96
+geometry remains uncovered by the directed tests. The three testbenches, the
+int32 C replay and the DVS replay pass.
 
 Synthesis, timing, area and power still require Vivado with the target part and
 constraints. No hardware verification is claimed here.

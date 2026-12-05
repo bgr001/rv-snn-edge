@@ -151,6 +151,21 @@ def main():
         print(output, end='')
         if 'SNN TEST PASS' not in output or 'SNN TEST FAIL' in output:
             raise SystemExit('Missing SNN success result')
+        match = re.search(r'TOTAL: (\d+) / (\d+) passed', output)
+        expected = 344 if args.dataset == 'synthetic' else 712
+        if args.profile and args.impl == 2:
+            expected += 2
+        if not match or int(match[1]) != expected or int(match[2]) != expected:
+            raise SystemExit(
+                f'Unexpected check count: {match.groups() if match else None}, '
+                f'expected {expected}/{expected}')
+        if args.dataset == 'nmnist':
+            match = re.search(r'Recorded classification correct: (\d+) / (\d+)',
+                              output)
+            if not match or int(match[1]) != int(match[2]):
+                raise SystemExit(
+                    'Recorded classification did not match every sample: '
+                    f'{match.groups() if match else None}')
     print(f'Log: {log_path}')
 
 if __name__ == '__main__':

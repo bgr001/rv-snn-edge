@@ -28,3 +28,10 @@ SOURCE/ contains the actual implementation and integration files for review:
 snn.c, snn.h, run_tests.py, test_main.c, and tb.sv. This is a report/evidence
 package, not the complete runnable project. Model/data headers, dataset export
 scripts, processor RTL, and toolchain dependencies remain in the full project.
+
+Source/run_tests.py now imports the smoke-vector generator and include headers
+from hw/custom_isa/sw, and it builds core targets with hw/custom_isa RTL. A host
+run needs only a C compiler. A core run needs a RISC-V compiler, found through
+RISCV_GCC or on PATH, and exits with a clear message when none is present. The
+synthetic host run checks 344 comparisons and the recorded host run checks 712,
+and each run rejects a different total.

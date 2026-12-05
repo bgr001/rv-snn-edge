@@ -51,11 +51,15 @@ class IntegerReference:
         if gap==0: return voltage[:]
         if gap>=len(self.beta): return [0]*len(voltage)
         return [(v*self.beta[gap]+16384)//32768 for v in voltage]
-    def layer(self,voltage,indices,weights,threshold):
+    def layer(self,voltage,indices,weights,threshold,real=None):
+        """Accumulate one layer; padding lanes are never thresholded or reset."""
+        if real is None:
+            real=len(voltage)
         sums=[v+sum(weights[i][j] for i in indices) for j,v in enumerate(voltage)]
         clamped=[max(-32768,min(32767,v)) for v in sums]
-        spikes=[j for j,v in enumerate(clamped) if v>threshold]
-        updated=[v-threshold if v>threshold else v for v in clamped]
+        spikes=[j for j,v in enumerate(clamped) if j<real and v>threshold]
+        updated=[v-threshold if j<real and v>threshold else v
+                 for j,v in enumerate(clamped)]
         return updated,spikes,max(map(abs,sums),default=0)
 
 def frame_events(events,shift):
@@ -96,7 +100,7 @@ def export():
         events=parse_events(content)
         frame_count,frames=frame_events(events,model.shift)
         hidden=[0]*model.nh
-        output=[0]*model.no
+        output=[0]*model.pad
         counts=[0]*model.no
         last=0
         unsafe_hidden=0
@@ -113,8 +117,11 @@ def export():
             if any(v-128*len(active)<-32768 or v+127*len(active)>32767 for v in hidden):
                 unsafe_hidden+=1
             hidden,fired,peak1=model.layer(hidden,active,model.w1,model.th1)
-            output,spikes,peak2=model.layer(output,fired,model.w2,model.th2)
-            for j in spikes: counts[j]+=1
+            output,spikes,peak2=model.layer(output,fired,model.w2,model.th2,model.no)
+            for j in spikes:
+                # The hardware output counter is 8 bits and saturates at 255.
+                if j<model.no and counts[j]<255:
+                    counts[j]+=1
             max_raw_voltage=max(max_raw_voltage,peak1,peak2)
             max_voltage=max(max_voltage,max(map(abs,hidden)),max(map(abs,output)))
             steps.append(step)
@@ -149,7 +156,7 @@ def export():
                 preprocessing=dict(time_window_us=(1<<model.shift)*1000000/32768,
                     origin='first event timestamp',include_incomplete=False,both_polarities=True,
                     first_saccade_only=False,stabilize=False,
-                    duplicate_handling='Raw duplicates retained for C; Python reference binarizes per frame'),
+                    duplicate_handling='Raw duplicates retained for C; the C bitmap and the Python reference both deduplicate within a frame'),
                 reference='Independent event-driven integer model, matching train_snn.py run_event semantics',
                 training_metadata_limit='Original training flags were not supplied; preprocessing uses current script defaults.',
                 source_url=manifest['url'],recordings=recordings,

@@ -5,7 +5,6 @@ import glob
 import json
 import re
 from pathlib import Path
-import h5py
 import numpy as np
 
 def define(text, name):
@@ -45,16 +44,29 @@ class Model:
             return [0] * len(v)
         return [(x * self.beta[n] + 16384) // 32768 for x in v]
 
-    def layer(self, v, idx, weights, th):
+    def layer(self, v, idx, weights, th, real=None):
+        """Accumulate one layer.
+
+        Lanes at index >= real are padding: they are accumulated and clamped but
+        never thresholded, fired or reset. The RTL behaves the same way.
+        """
+        if real is None:
+            real = len(v)
         sums = [x + sum(weights[i][j] for i in idx) for j, x in enumerate(v)]
         if self.v_bits == 32:
             lo, hi = -(1 << 31), (1 << 31) - 1
         else:
             lo, hi = -32768, 32767
         clamped = [max(lo, min(hi, x)) for x in sums]
-        spikes = [j for j, x in enumerate(clamped) if x > th]
-        updated = [x - th if x > th else x for x in clamped]
+        spikes = [j for j, x in enumerate(clamped) if j < real and x > th]
+        updated = [x - th if j < real and x > th else x
+                   for j, x in enumerate(clamped)]
         return updated, spikes
+
+    def bump(self, counts, j):
+        """Count a real output spike, saturating at the 8-bit limit."""
+        if j < self.no and counts[j] < 255:
+            counts[j] += 1
 
 def emit(name, values, ctype):
     if values and isinstance(values[0], list):
@@ -73,6 +85,9 @@ def main():
     ap.add_argument('--samples', type=int, default=11)
     ap.add_argument('--v-bits', type=int, choices=(16, 32), default=16)
     args = ap.parse_args()
+    # Imported here so the module (and the replay tool) can be used on hosts
+    # without h5py when only an already exported header is available.
+    import h5py
     model = Model(Path(args.header).read_text(), args.v_bits)
     if (model.ni, model.nh, model.no, model.pad) != (2048, 96, 11, 12):
         raise ValueError('Expected the shipped h96 DVS header')
@@ -84,6 +99,10 @@ def main():
             label = int(f['target/0'][()])
         by_label.setdefault(label, path)
     selected = [by_label[k] for k in sorted(by_label)[:args.samples]]
+    if len(selected) != args.samples:
+        raise SystemExit(
+            f'Requested {args.samples} samples but selected {len(selected)} '
+            f'from {len(files)} recordings')
 
     starts, steps, offsets, events = [0], [], [0], []
     labels, v1s, v2s, counts, preds = [], [], [], [], []
@@ -96,9 +115,13 @@ def main():
         for t, frame in enumerate(frames):
             ys, xs = np.nonzero(frame[0] > 0)
             yn, xn = np.nonzero(frame[1] > 0)
-            idx = sorted({int(p * 1024 + y * 32 + x)
-                          for p, yy, xx in ((0, ys, xs), (1, yn, xn))
-                          for y, x in zip(yy, xx)})
+            # Keep every recorded coordinate, including duplicates. The golden
+            # model deduplicates exactly as the C bitmap does, so the expected
+            # state is unchanged while the replay exercises in-step dedup.
+            coords = [(int(p), int(y), int(x))
+                      for p, yy, xx in ((0, ys, xs), (1, yn, xn))
+                      for y, x in zip(yy, xx)]
+            idx = sorted({p * 1024 + y * 32 + x for p, y, x in coords})
             if not idx:
                 continue
             gap = t - last
@@ -106,23 +129,27 @@ def main():
             v1 = model.decay(v1, gap)
             v2 = model.decay(v2, gap)
             v1, fired = model.layer(v1, idx, model.w1, model.th1)
-            v2, spikes = model.layer(v2, fired, model.w2, model.th2)
+            # Only the real output lanes are thresholded; lane 11 is padding.
+            v2, spikes = model.layer(v2, fired, model.w2, model.th2, model.no)
             for j in spikes:
                 # The hardware output counter is 8 bits and saturates at 255.
-                # This applies to both voltage widths.
-                if j < model.no and cnt[j] < 255:
-                    cnt[j] += 1
+                model.bump(cnt, j)
             steps.append(t)
-            for i in idx:
-                p = i // 1024
-                rem = i % 1024
-                events.append(int((rem % 32) | ((rem // 32) << 6) | (p << 12)))
+            for p, y, x in coords:
+                events.append(int(x | (y << 6) | (p << 12)))
             offsets.append(len(events))
             v1s.append(v1[:]); v2s.append(v2[:]); counts.append(cnt[:])
             preds.append(max(range(model.no), key=lambda j: cnt[j]))
         starts.append(len(steps))
         labels.append(label)
         print(f'{Path(path).name}: label={label} active={len(steps)-starts[-2]} events={offsets[-1]-offsets[starts[-2]]}')
+
+    if not steps:
+        raise SystemExit('The selected recordings produced no active steps')
+    empty = [i for i in range(len(labels)) if starts[i] == starts[i + 1]]
+    if empty:
+        raise SystemExit(
+            f'Recordings at positions {empty} produced no active steps')
 
     header = f'// Recorded DVS Gesture test subset; generated by export_dvs.py with {args.v_bits}-bit V.\n#pragma once\n#include <stdint.h>\n'
     header += f'#define NM_SAMPLES {len(labels)}\n'

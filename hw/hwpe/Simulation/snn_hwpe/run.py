@@ -12,8 +12,24 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-SOFTWARE = ROOT / 'snn software test'
-DEFAULT_GCC = Path.home() / 'riscv-snn-tools/corev-20240530/corev-openhw-gcc-macos-20240530/bin/riscv32-corev-elf-gcc'
+SOFTWARE = ROOT / 'sw'
+
+
+def find_compiler():
+    """Return the RISC-V compiler, or exit with a clear message."""
+    configured = os.environ.get('RISCV_GCC')
+    if configured:
+        candidate = Path(configured).expanduser()
+        if not candidate.is_file():
+            raise SystemExit(f'RISCV_GCC points at a missing file: {candidate}')
+        return str(candidate.resolve())
+    for name in ('riscv32-corev-elf-gcc', 'riscv-none-elf-gcc'):
+        found = shutil.which(name)
+        if found:
+            return str(Path(found).resolve())
+    raise SystemExit(
+        'No RISC-V compiler found. Set RISCV_GCC to a riscv32-corev-elf-gcc '
+        'or riscv-none-elf-gcc executable and rerun.')
 
 
 def main():
@@ -25,7 +41,7 @@ def main():
     parser.add_argument('--datasets', default='synthetic,nmnist')
     parser.add_argument('--profiles', default='off,on')
     args = parser.parse_args()
-    build = (args.build_dir or Path(tempfile.mkdtemp(prefix='snn_hwpe_integrated_',dir='/private/tmp'))).resolve()
+    build = (args.build_dir or Path(tempfile.mkdtemp(prefix='snn_hwpe_integrated_'))).resolve()
     build.mkdir(parents=True, exist_ok=True)
     results = args.results.resolve()
     results.mkdir(parents=True, exist_ok=True)
@@ -34,7 +50,7 @@ def main():
         if not link.exists(): link.symlink_to(target, target_is_directory=True)
     print('Build:',build,flush=True)
     print('Results:',results,flush=True)
-    gcc = str(Path(os.environ.get('RISCV_GCC', str(DEFAULT_GCC))).resolve())
+    gcc = find_compiler()
     prefix=gcc.removesuffix('gcc')
     march='rv32imc_zicsr_xcvsimd_xcvmem_xcvhwlp'
     all_commands=[]
@@ -119,9 +135,9 @@ def main():
                         row['prediction_summary']=match[0]
                     summaries.append(row)
                     print(f'PASS {key}: {expected}/{expected}, inference={cycles:,} cycles',flush=True)
-    sources=['cv32e40p/rtl/hwpe.sv','Simulation/snn_hwpe/tb.sv','snn software test/snn.c',
-             'snn software test/snn_hwpe.c','snn software test/snn.h','snn software test/test_main.c',
-             'snn software test/snn_params.h','snn software test/snn_smoke_vectors.h','snn software test/snn_nmnist_vectors.h']
+    sources=['cv32e40p/rtl/hwpe.sv','Simulation/snn_hwpe/tb.sv','sw/snn.c',
+             'sw/snn_hwpe.c','sw/snn.h','sw/test_main.c',
+             'sw/snn_params.h','sw/snn_smoke_vectors.h','sw/snn_nmnist_vectors.h']
     manifest={'platform':'Matched standalone CV32E40P + HWPE, four shared data banks, separate instruction read port',
               'polling':True,'compiler':gcc,'march':march,'build_dir':str(build),'runs':summaries,'commands':all_commands,
               'timer_scope':'mcycle around snn_process_step: raw-event filtering, all job-register writes, trigger, CPU polling, required counter readback and bitmap clearing; debug voltage reads/assertions/printing excluded for both variants',

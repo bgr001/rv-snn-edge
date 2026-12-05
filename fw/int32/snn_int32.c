@@ -89,9 +89,11 @@ void snn_process_step(snn_state_t *s, uint32_t step,
     accumulate32(s->v1, W1, N_HID, s->spike_list, n);
     int n_hid = fire32(s->v1, N_HID, TH1, s->hid_list);
 
-    uint16_t out[N_OUT_PAD];
+    uint16_t out[N_OUT];
+    /* All 12 lanes accumulate, but only the 11 real lanes are thresholded. The
+     * padding lane keeps its accumulated value and never fires or counts. */
     accumulate32(s->v2, W2, N_OUT_PAD, s->hid_list, n_hid);
-    int n_out = fire32(s->v2, N_OUT_PAD, TH2, out);
+    int n_out = fire32(s->v2, N_OUT, TH2, out);
     for (int k = 0; k < n_out; k++) {
         int j = out[k];
         /* The hardware counter is 8 bits and saturates at 255. */

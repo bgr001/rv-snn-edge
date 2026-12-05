@@ -401,10 +401,10 @@ Reproduce from the project root:
 
 ```bash
 python3 Simulation/snn/test_custom_instructions.py
-python3 "snn software test/run_tests.py" --target core --impl 2
-python3 "snn software test/run_tests.py" --target core --impl 2 --profile
-python3 "snn software test/run_tests.py" --target core --impl 1
-python3 "snn software test/run_tests.py" --target core --impl 0
+python3 sw/run_tests.py --target core --impl 2
+python3 sw/run_tests.py --target core --impl 2 --profile
+python3 sw/run_tests.py --target core --impl 1
+python3 sw/run_tests.py --target core --impl 0
 ```
 
 Verified on 2026-11-13 with Verilator:
@@ -430,7 +430,7 @@ results with an independent integer reference. Full-core tests exercise
 the actual fetch, pipeline, register and memory paths.
 
 Logs are Simulation/snn/last_custom_instructions.log and the appropriate
-last_core_*.log files in snn software test/. Builds still emit existing-core
+last_core_*.log files in sw/. Builds still emit existing-core
 warnings; these were not treated as a warning-free lint result. No new
 hardware synthesis, FPGA timing analysis or physical-board execution was
 performed. No performance improvement is claimed from correctness tests.

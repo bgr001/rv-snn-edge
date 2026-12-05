@@ -12,23 +12,26 @@
 // orders. The bench builds all weight data itself and depends on no external
 // memory model.
 //
-// Four phases run in each instance, separated by a reset:
+// Five phases run in each instance, separated by a reset:
 //   1. the weight path, hidden and output firing, and positive saturation,
 //   2. output counter saturation at 255 over 256 firing steps,
 //   3. a spike list of 19 entries with a sentinel row after the last entry,
-//   4. negative saturation from weight accumulation against a preloaded lane.
+//   4. negative saturation from weight accumulation against a preloaded lane,
+//   5. a full address aperture that writes and reads all 76 state lanes.
 `timescale 1ns/1ps
 
 module tb_weights_harness #(
   parameter bit WEIGHTS_0213 = 1'b0,
+  parameter bit GRANT_STALL  = 1'b0,
   parameter int ID           = 0
 ) (
   input  logic clk,
   input  logic rst_ni,
   output logic soft_rst_req = 1'b0
 );
-  // Byte addresses for the three regions. Kept inside the 16-bit word index
-  // used by the memory model so the regions cannot alias.
+  // Byte addresses for the three regions. All three fit inside the 18-bit
+  // word index used by the memory model, and the guard rejects anything above
+  // the modelled range.
   localparam logic [31:0] SPIKE_PTR = 32'h0000_1000;
   localparam logic [31:0] W1_PTR    = 32'h0001_0000;
   localparam logic [31:0] W2_PTR    = 32'h0002_0000;
@@ -72,8 +75,18 @@ module tb_weights_harness #(
   logic [3:0]       rsp_valid_q;
   logic [3:0][31:0] rsp_data_q;
 
-  logic [31:0] mem [0:65535];
+  // 256 K words (1 MiB) addressed by tcdm_add[19:2]. The earlier 64 K-word
+  // model masked address bit 18 and above, so a pointer change of 0x40000 read
+  // the same cell. The model now spans that bit, and the guard below rejects
+  // any address above the modelled range.
+  localparam int MEM_WORDS = 262144;
+  logic [31:0] mem [0:MEM_WORDS-1];
   logic [15:0] spike_idx [0:7];
+
+  // Rotating partial grants. With GRANT_STALL one port is withheld each cycle,
+  // so the engine has to keep req_pending/rem_mask set across retries.
+  logic [3:0] grant_mask_q;
+  wire  [3:0] tcdm_gnt_eff = tcdm_req & grant_mask_q;
 
   logic done = 0;
 
@@ -93,8 +106,8 @@ module tb_weights_harness #(
     .periph_r_data_o(periph_rdata), .periph_r_valid_o(periph_valid)
   );
 
-  // Grant every requested port in the same cycle.
-  assign tcdm_gnt = tcdm_req;
+  // Grant every requested port in the same cycle unless the stall mode is on.
+  assign tcdm_gnt = tcdm_gnt_eff;
 
   // One-cycle read response. At most one outstanding read per port is
   // guaranteed by the engine, so a single register per port is enough.
@@ -105,11 +118,25 @@ module tb_weights_harness #(
     if (!rst_ni) begin
       rsp_valid_q <= 4'd0;
       rsp_data_q  <= '0;
+      grant_mask_q <= GRANT_STALL ? 4'b1110 : 4'b1111;
     end else begin
+      if (GRANT_STALL) grant_mask_q <= {grant_mask_q[2:0], grant_mask_q[3]};
+      else             grant_mask_q <= 4'b1111;
+
       for (int p = 0; p < 4; p++) begin
         if (tcdm_req[p] && tcdm_gnt[p]) begin
+          if (tcdm_add[p][31:20] != 12'd0) begin
+            $display("FAIL id=%0d mode=%0d TCDM address %h above the modelled range",
+                     ID, WEIGHTS_0213, tcdm_add[p]);
+            $fatal(1);
+          end
+          if (tcdm_add[p][1:0] != 2'b00) begin
+            $display("FAIL id=%0d mode=%0d unaligned TCDM address %h",
+                     ID, WEIGHTS_0213, tcdm_add[p]);
+            $fatal(1);
+          end
           rsp_valid_q[p] <= 1'b1;
-          rsp_data_q[p]  <= mem[tcdm_add[p][17:2]];
+          rsp_data_q[p]  <= mem[tcdm_add[p][19:2]];
         end else begin
           rsp_valid_q[p] <= 1'b0;
         end
@@ -153,7 +180,7 @@ module tb_weights_harness #(
       2:       return (h == 0) ? 120 : 0;
       3:       return -50;
       4:       return 30;
-      11:      return 100;
+      11:      return 120;  // padding lane: accumulates above TH2 but must not fire
       default: return 0;
     endcase
   endfunction
@@ -187,7 +214,7 @@ module tb_weights_harness #(
   // Memory construction.
   // ---------------------------------------------------------------------
   task automatic init_mem;
-    for (int i = 0; i < 65536; i++) mem[i] = 32'd0;
+    for (int i = 0; i < MEM_WORDS; i++) mem[i] = 32'd0;
 
     spike_idx[0] = 16'd3;
     spike_idx[1] = 16'd17;
@@ -231,7 +258,7 @@ module tb_weights_harness #(
   // row is built below, and positions 20..23 have empty rows. The list occupies
   // 12 words, so the final fetch batch reads positions 16..23.
   task automatic init_mem_refill;
-    for (int i = 0; i < 65536; i++) mem[i] = 32'd0;
+    for (int i = 0; i < MEM_WORDS; i++) mem[i] = 32'd0;
 
     for (int p = 0; p < (N_REFILL_LIST / 2); p++) begin
       mem[(SPIKE_PTR + p * 4) >> 2] = {16'(2 * p + 1), 16'(2 * p)};
@@ -262,7 +289,7 @@ module tb_weights_harness #(
   // Four input spikes at indices 5, 6, 7 and 8. Beat 0 of each row covers
   // lanes 0..15, so the port 0 byte 0 adds -127 to lane 0 once per spike.
   task automatic init_mem_negative;
-    for (int i = 0; i < 65536; i++) mem[i] = 32'd0;
+    for (int i = 0; i < MEM_WORDS; i++) mem[i] = 32'd0;
     for (int p = 0; p < 2; p++) begin
       mem[(SPIKE_PTR + p * 4) >> 2] = {16'(2 * p + 6), 16'(2 * p + 5)};
     end
@@ -287,11 +314,23 @@ module tb_weights_harness #(
   task automatic check_reg(
       input logic [31:0] addr, input logic [31:0] expected,
       input string label);
+    bit valid = 1'b0;
     periph_req = 1'b1;
     periph_wen = 1'b1;
     periph_add = addr;
     @(negedge clk);
-    repeat (2) @(negedge clk);
+    for (int t = 0; t < 8; t++) begin
+      if (periph_valid) begin
+        valid = 1'b1;
+        break;
+      end
+      @(negedge clk);
+    end
+    if (!valid) begin
+      $display("FAIL id=%0d mode=%0d %s addr=%h read valid timeout",
+               ID, WEIGHTS_0213, label, addr);
+      $fatal(1);
+    end
     if (periph_rdata !== expected) begin
       $display("FAIL id=%0d mode=%0d %s addr=%h got=%h expected=%h",
                ID, WEIGHTS_0213, label, addr, periph_rdata, expected);
@@ -328,8 +367,8 @@ module tb_weights_harness #(
     wait_done(label);
   endtask
 
-  // Both instances run in lockstep, so a level request from either one holds
-  // the shared reset low for the same number of cycles in both.
+  // Each instance owns its reset line, so one instance can reset without
+  // disturbing the other.
   task automatic do_soft_reset;
     soft_rst_req = 1'b1;
     repeat (4) @(negedge clk);
@@ -375,7 +414,8 @@ module tb_weights_harness #(
       end
       if (wide > INT32_MAX) wide = INT32_MAX;
       if (wide < INT32_MIN) wide = INT32_MIN;
-      // Lane 11 is padding: accumulated but never tested or counted.
+      // Lane 11 is padding: it is accumulated and its value is checked, but it
+      // is never thresholded, fired or counted.
       if (l < 11 && wide > TH2) begin
         exp_spikes[l] = 1'b1;
         exp_cnt[l]    = 1;
@@ -444,6 +484,14 @@ module tb_weights_harness #(
     if (exp_spikes !== 11'h015) begin
       $display("FAIL id=%0d mode=%0d out_spikes golden %h", ID, WEIGHTS_0213,
                exp_spikes);
+      $fatal(1);
+    end
+
+    // Directed padding case: lane 11 accumulates above TH2 and must keep the
+    // full accumulated value instead of being thresholded.
+    if (exp_v2[11] <= TH2) begin
+      $display("FAIL id=%0d mode=%0d padding lane did not exceed TH2 (%0d)",
+               ID, WEIGHTS_0213, exp_v2[11]);
       $fatal(1);
     end
   endtask
@@ -630,6 +678,59 @@ module tb_weights_harness #(
   endtask
 
   // ---------------------------------------------------------------------
+  // Phase 5: full state aperture.
+  //
+  // Every one of the 64 hidden and 12 output lanes is preloaded with a distinct
+  // nonzero value through the MMIO aperture, then one identity-beta no-spike
+  // step runs and all 76 lanes are read back. A decoder that aliases two
+  // addresses, or a bench that only compares zeros with zeros, cannot pass.
+  // ---------------------------------------------------------------------
+  task automatic run_aperture_phase;
+    int vals1 [0:63];
+    int vals2 [0:11];
+
+    write_reg(32'h0014, {16'd32768, 16'd0});           // beta 1.0, no spikes
+    write_reg(32'h0018, {16'd32767, 16'd32767});       // nothing can fire
+    for (int n = 0; n < 64; n++) begin
+      vals1[n] = (n + 1) * 101 - 3000;
+      write_reg(32'h0100 + n * 4, vals1[n]);
+    end
+    for (int l = 0; l < 12; l++) begin
+      vals2[l] = 100 - (l + 1) * 53;
+      write_reg(32'h0200 + l * 4, vals2[l]);
+    end
+
+    // Read back before the step as well, so a write that lands on the wrong
+    // lane is caught independently of the step result.
+    for (int n = 0; n < 64; n++) begin
+      check_reg(32'h0100 + n * 4, vals1[n], $sformatf("V1[%0d] aperture write", n));
+    end
+    for (int l = 0; l < 12; l++) begin
+      check_reg(32'h0200 + l * 4, vals2[l], $sformatf("V2[%0d] aperture write", l));
+    end
+
+    step_once("aperture");
+
+    for (int n = 0; n < 64; n++) begin
+      check_reg(32'h0100 + n * 4, vals1[n], $sformatf("V1[%0d] aperture hold", n));
+    end
+    for (int l = 0; l < 12; l++) begin
+      check_reg(32'h0200 + l * 4, vals2[l], $sformatf("V2[%0d] aperture hold", l));
+    end
+    check_reg(32'h0030, 32'd0, "H_FIRED[31:0] aperture");
+    check_reg(32'h0034, 32'd0, "H_FIRED[63:32] aperture");
+    check_reg(32'h0020, 32'd0, "OUT_SPIKES aperture");
+    for (int w = 0; w < 3; w++) begin
+      check_reg(32'h0024 + w * 4, 32'd0, $sformatf("OUT_CNT aperture %0d", w));
+    end
+    if (dut.h_mask_q !== 64'd0) begin
+      $display("FAIL id=%0d mode=%0d aperture h_mask_q=%h expected=0",
+               ID, WEIGHTS_0213, dut.h_mask_q);
+      $fatal(1);
+    end
+  endtask
+
+  // ---------------------------------------------------------------------
   // Test sequence.
   // ---------------------------------------------------------------------
   initial begin
@@ -647,6 +748,9 @@ module tb_weights_harness #(
     do_soft_reset();
     run_negative_phase();
 
+    do_soft_reset();
+    run_aperture_phase();
+
     $display("WEIGHTS_0213=%0d HARNESS PASS", WEIGHTS_0213);
     done = 1'b1;
   end
@@ -657,17 +761,20 @@ module tb_weights;
   logic clk = 0;
   always #5 clk = ~clk;
   logic rst_base = 0;
-  logic rst_n;
+  logic rst_n1, rst_n0;
   logic req1, req0;
 
-  assign rst_n = rst_base && !(req1 || req0);
+  assign rst_n1 = rst_base && !req1;
+  assign rst_n0 = rst_base && !req0;
 
+  // The second instance also withholds one grant port per cycle, so the
+  // ACCUM req_pending/rem_mask retry path is exercised.
   tb_weights_harness #(.WEIGHTS_0213(1'b1), .ID(1)) u_mode1 (
-    .clk(clk), .rst_ni(rst_n), .soft_rst_req(req1)
+    .clk(clk), .rst_ni(rst_n1), .soft_rst_req(req1)
   );
 
-  tb_weights_harness #(.WEIGHTS_0213(1'b0), .ID(0)) u_mode0 (
-    .clk(clk), .rst_ni(rst_n), .soft_rst_req(req0)
+  tb_weights_harness #(.WEIGHTS_0213(1'b0), .GRANT_STALL(1'b1), .ID(0)) u_mode0 (
+    .clk(clk), .rst_ni(rst_n0), .soft_rst_req(req0)
   );
 
   initial begin
