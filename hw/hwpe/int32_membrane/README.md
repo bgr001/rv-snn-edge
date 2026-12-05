@@ -24,5 +24,14 @@ The patch file shows the exact edits against the HWPE RTL in
 `../cv32e40p/rtl/hwpe.sv`. The custom instruction path uses 16-bit lanes; the
 32-bit membrane path uses the HWPE engine or the plain-C runtime.
 
+The four-port TCDM weight path is exercised by `tb_weights.sv`. The bench serves
+the spike list and both weight layers through the real request and response
+interface, checks every committed hidden and output voltage, covers firing and
+non-firing neurons, and runs the engine in both `WEIGHTS_0213` byte orders. It
+also drives an accumulation sum past the signed 32-bit limit and checks a single
+saturation. The three testbenches and the C replay test pass. Counter saturation
+at 8 bits, the spike buffer refill path, negative saturation and the h96 geometry
+remain uncovered.
+
 Synthesis, timing, area and power still require Vivado with the target part and
 constraints. No hardware verification is claimed here.
