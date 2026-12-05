@@ -1,8 +1,7 @@
 diff --git a/hw/hwpe/cv32e40p/rtl/hwpe.sv b/hw/hwpe/int32_membrane/hwpe_int32.sv
-index 910a2a8..0f50da8 100644
 --- a/hw/hwpe/cv32e40p/rtl/hwpe.sv
 +++ b/hw/hwpe/int32_membrane/hwpe_int32.sv
-@@ -52,7 +52,7 @@ module snn_hwpe #(
+@@ -52,7 +52,7 @@
    logic [31:0] w1_ptr_q;       // L2 address of Layer-1 weights
    logic [31:0] w2_ptr_q;       // L2 address of Layer-2 weights
    logic [15:0] n_in_q;         // Number of input spikes this step
@@ -11,7 +10,7 @@ index 910a2a8..0f50da8 100644
    logic signed [15:0] th1_q;   // Layer-1 firing threshold
    logic signed [15:0] th2_q;   // Layer-2 firing threshold
  
-@@ -76,10 +76,12 @@ module snn_hwpe #(
+@@ -76,10 +76,12 @@
    logic            fetch_wait_r_q; // All spike requests granted; wait for responses
  
    // --- Registers in Block 4 (Datapath) -> Read by Blocks 1, 2 ---
@@ -28,7 +27,7 @@ index 910a2a8..0f50da8 100644
    logic [63:0]        h_mask_q;          // 64-bit Hidden Spike Checklist
    logic [63:0]        h_mask_d;          // Next hidden spike mask, to be driven by Block 4
    logic [63:0]        h_fired_q;         // Last hidden firing result, retained for CPU checks.
-@@ -145,10 +147,10 @@ assign periph_gnt_o = rst_ni && periph_req_i;
+@@ -145,10 +147,10 @@
        if (periph_req_i && periph_wen_i) begin
          periph_r_valid_o <= 1'b1; // Tell CPU read data is valid next cycle
          if (periph_add_i[11:8] == 4'h1 && periph_add_i[1:0] == 2'b00) begin
@@ -41,7 +40,7 @@ index 910a2a8..0f50da8 100644
          end else begin
          case (periph_add_i[11:0])
            6'h04: periph_r_data_o <= {28'd0, state, ((state != IDLE) || start_step)}; // Include a just-accepted start.
-@@ -409,34 +411,49 @@ end
+@@ -409,34 +411,49 @@
    // =========================================================================
    // BLOCK 4: 16-LANE NEURON DATAPATH & STATE FLIP-FLOPS (The Muscle)
    // =========================================================================
@@ -99,7 +98,7 @@ index 910a2a8..0f50da8 100644
              end
          end
      end
-@@ -445,16 +462,16 @@ end
+@@ -445,16 +462,16 @@
              // Build a fresh spike mask after every weight has been added.
              h_mask_d = 64'd0;
              for (int i = 0; i < 64; i++) begin
@@ -123,7 +122,7 @@ index 910a2a8..0f50da8 100644
                  end
              end
          end
-@@ -470,15 +487,15 @@ end
+@@ -470,15 +487,15 @@
              out_spikes_d = 11'd0;
              // Only entries 0..10 are real output classes; entry 11 is padding.
              for (int i = 0; i < 11; i++) begin
@@ -145,7 +144,7 @@ index 910a2a8..0f50da8 100644
                      if (out_cnt_q[i] != 8'hFF) begin
                          out_cnt_d[i] = out_cnt_q[i] + 8'd1;
                      end
-@@ -500,16 +517,16 @@ end
+@@ -500,16 +517,16 @@
                  case (b)
                      0: V1_d[r_beat_q[p]*16 + p*4 + b] =
                             V1_d[r_beat_q[p]*16 + p*4 + b]
@@ -166,7 +165,7 @@ index 910a2a8..0f50da8 100644
                  endcase
              end
          end
-@@ -521,13 +538,13 @@ end
+@@ -521,13 +538,13 @@
              for (int b = 0; b < 4; b++) begin
                  case (b)
                      0: V2_d[p*4 + b] = V2_d[p*4 + b]
@@ -184,7 +183,7 @@ index 910a2a8..0f50da8 100644
                  endcase
              end
          end
-@@ -544,9 +561,11 @@ end
+@@ -544,21 +561,28 @@
          out_cnt_q <= '0;
          for (int i = 0; i < 64; i++) begin
              V1_q[i] <= 0;
@@ -195,8 +194,14 @@ index 910a2a8..0f50da8 100644
 +            V2_acc_q[i] <= 0;
          end
      end
-     else if(clear_state) begin
-@@ -556,9 +575,11 @@ end
+-    else if(clear_state) begin
++    // A clear is only honoured while the engine is idle. A clear issued in the
++    // middle of a step is ignored, so it cannot wipe V1_acc_q/V2_acc_q while
++    // weight data is still landing and corrupt the in-flight result.
++    else if(clear_state && state == IDLE) begin
+         h_mask_q <= 64'd0;
+         h_fired_q <= 64'd0;
+         out_spikes_q <= 11'd0;
          out_cnt_q <= '0;
          for (int i = 0; i < 64; i++) begin
              V1_q[i] <= '0;
@@ -208,7 +213,7 @@ index 910a2a8..0f50da8 100644
          end
      end
      else begin
-@@ -566,21 +587,31 @@ end
+@@ -566,21 +590,31 @@
          if (state == FIRE_L1 && !reads_in_flight) h_fired_q <= h_mask_d;
          out_spikes_q <= out_spikes_d;
          out_cnt_q <= out_cnt_d;

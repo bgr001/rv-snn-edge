@@ -5,6 +5,16 @@
 #if !SNN_HWPE || !defined(__riscv)
 #error "Build this driver for RISC-V with SNN_HWPE=1"
 #endif
+/* This driver talks to the fixed 64-lane HWPE: the MMIO aperture exposes 64
+ * V1 lanes and the RTL uses a W1 stride of 64 bytes. The h96 DVS model is
+ * C-only until the datapath is parameterised, so refuse to build a wider
+ * model against this aperture instead of writing past it. */
+#if N_HID > 64
+#error "snn_hwpe.c requires N_HID <= 64; the h96 model is C-only until the HWPE datapath is parameterised"
+#endif
+#if N_OUT_PAD > 12
+#error "snn_hwpe.c requires N_OUT_PAD <= 12 (the HWPE exposes 12 V2 lanes)"
+#endif
 #define HWPE_BASE 0x30000000u
 #define REG(offset) (*(volatile uint32_t *)(HWPE_BASE + (offset)))
 #define V1_REG(i) REG(0x100u + 4u*(unsigned)(i))
@@ -48,6 +58,10 @@ static void wait_idle(void)
 
 static void clear_engine(void)
 {
+    /* The RTL honours a clear only in IDLE, so let an in-flight step finish
+     * first; otherwise the clear would be dropped and the state would survive
+     * the reset. */
+    wait_idle();
     REG(0x00) = 2;
     wait_idle();
 }

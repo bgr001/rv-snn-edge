@@ -28,7 +28,7 @@ selection. Conv-128 is not screened because its 369 kB state does not fit.
 
 The first version of this screen carried a scaling bug in the integer conv model. The float path pools binary spikes with an average, so the first dense layer sees an input in the unit range. The integer model multiplied that average by the pool area instead of scaling the MAC down, so its input entered the same trained layer sixteen times larger. Integer test accuracies were depressed and peak voltages were inflated by up to sixteen times. The dense rows never touched that path.
 
-The bug is fixed in the training script: the integer model now keeps the pooled sum and scales the MAC down by the pool area with round-half-up, which reproduces the float input scale exactly. The three saved conv-32 checkpoints were re-evaluated with the corrected model at 20-bit and 16-bit semantics. No retraining was involved; the checkpoints are the original ones.
+The bug is fixed in the training script: the integer model now keeps the pooled sum and scales the MAC down by the pool area with round-half-up, which reproduces the float input scale exactly. The three saved conv-32 checkpoints were re-evaluated with the corrected model at 20-bit and 16-bit semantics in the re-evaluation runs `convfix_0_163520.log` through `convfix_5_163520.log`. No retraining was involved; the checkpoints are the original ones.
 
 ## Result
 
@@ -43,13 +43,13 @@ Six h80 20-epoch runs with 20-bit voltage semantics, window 2000 ms, tick-anchor
 | Conv-32 | 1 | 0.7413 | 19 | 0.6667 | 176/264 | 20,036 | PASS |
 | Conv-32 | 2 | 0.7692 | 12 | 0.5985 | 158/264 | 23,138 | PASS |
 
-**Dense means:** best validation 0.8042 plus or minus 0.0070, test 68.56 percent.
-**Conv-32 means:** best validation 0.7506 plus or minus 0.0161, test 62.63 percent plus or minus 3.58. All six seeds pass the hardware gate.
+The dense reference means are best validation 0.8042 plus or minus 0.0070, test 68.56 percent.
+The conv-32 means are best validation 0.7506 plus or minus 0.0161, test 62.63 percent plus or minus 3.58. All six seeds pass the hardware gate.
 
 The corrected conv-32 test accuracies are 61.36, 66.67 and 59.85 percent against float test accuracies of 61.74, 66.67 and 59.85 percent from the same checkpoints, so the float-to-integer gap is at most 0.4 points. The earlier 5.7-point integer drop was entirely the scaling bug.
 
-**Verdict:** rejected. Conv-32 trails the dense reference by 5.4 validation points, slightly beyond the pre-committed 4.5 point noise band, and by 5.9 corrected test points. The accuracy gap that was already present in the first conv screen remains.
+The arm is rejected. Conv-32 trails the dense reference by 5.4 validation points, slightly beyond the pre-committed 4.5 point noise band, and by 5.9 corrected test points. The accuracy gap that was already present in the first conv screen remains.
 
 The corrected peaks are 20,036 to 26,469, between 1.2 and 1.6 times below the 32,767 int16 limit with zero saturations when the same checkpoints are evaluated under 16-bit semantics. The earlier int16 record of conv-32 peaks at 63,367 to 77,276 with no cap that fit was an artifact of the same scaling bug, so a convolutional first layer is not excluded by the int16 voltage gate at cap 7. Its exclusion rests on the validation gap above.
 
-Raw logs: logs/conv_0_163175.log through conv_5_163175.log
+Raw training logs: `logs/conv_0_163175.log` through `logs/conv_5_163175.log` are the pre-fix runs. The corrected integer cells come from the re-evaluation runs `logs/convfix_0_163520.log` through `logs/convfix_5_163520.log`, which are the authoritative source for those numbers.

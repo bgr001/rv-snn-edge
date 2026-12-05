@@ -71,15 +71,29 @@ V_MIN = -(1 << (V_BITS - 1))              # -32768 at 16 bits
 DECAY_FRAC = 15                          # Q15 at 16 and 20 bits, Q31 at 32 bits
 
 
-def _nmax(beta):
-    """First Q15 decay exponent that rounds to zero at the current V width."""
-    return math.ceil(math.log(0.5 / (V_MAX + 1)) / math.log(beta))
+def _nmax(beta, vmax=None):
+    """First decay exponent that rounds to zero at the given V width."""
+    vmax = V_MAX if vmax is None else vmax
+    return math.ceil(math.log(0.5 / (vmax + 1)) / math.log(beta))
 
 
 def decay_table(beta):
     qmax = (1 << DECAY_FRAC) - 1
     return [0] + [min(qmax, round(beta ** n * (1 << DECAY_FRAC)))
                   for n in range(1, _nmax(beta))]
+
+
+def decay_table_q31_from_q15(beta):
+    """Q15 table entries shifted into Q31, exactly as the int32 runtime and RTL.
+
+    The runtime stores BETA_POW as Q15 and shifts each entry left by 16 before
+    the Q31 multiply, so the cutoff is the Q15 cutoff (84 for 7/8) rather than
+    the true Q31 cutoff (167).  Keeping the same table on the host makes the
+    integer model bit-identical to the C runtime and the hardware.
+    """
+    q15 = [0] + [min(32767, round(beta ** n * 32768))
+                 for n in range(1, _nmax(beta, 32767))]
+    return [v << 16 for v in q15]
 
 
 NMAX = _nmax(BETA)                       # 84 at 16 bits
@@ -89,8 +103,8 @@ BETA_POW = decay_table(BETA)             # Q15, index 0 unused
 BETA_MIX = 0.0
 BETA_SLOW_NUM, BETA_SLOW_DEN = 15, 16
 BETA_SLOW = BETA_SLOW_NUM / BETA_SLOW_DEN
-NMAX_SLOW = _nmax(BETA_SLOW) + 4         # 176 at 16 bits
 BETA_POW_SLOW = decay_table(BETA_SLOW)
+NMAX_SLOW = len(BETA_POW_SLOW)           # 172 at 16 bits, no table margin
 # --hidden2: neurons of a second spiking hidden LIF layer (0 = off)
 HIDDEN2 = 0
 FRAC_CAP = 0   # --frac-cap: cap per-layer weight frac bits (0 = uncapped)
@@ -124,7 +138,6 @@ WBITS1 = 8      # --wbits1: bits for layer 1 (conv when --arch conv)
 WBITS2 = 8      # --wbits2: bits for the remaining dense weight layer(s)
 STATS = {"max_v": 0, "saturations": 0}
 SLOW_MASK1 = None   # --beta-mix: bool [N_HID], true = slow neuron (set in main)
-BETA1_Q15 = None    # --beta-mix: long [N_HID] per-neuron Q15 beta (clock mode)
 WINDOW_US = 1_000_000                              # crop each recording to its first second
 
 spike_fn = surrogate.fast_sigmoid(slope=25)      # Heaviside forward, smooth backward
@@ -424,12 +437,16 @@ def n_frames_binned(window_us=None):
     return nf - 1 if LEGACY_BINNING else nf
 
 
-def to_frames(ev):
+def to_frames(ev, anchor_random=False):
     """Tick-anchored replacement for tonic's T.ToFrame (see contract above).
 
     Output layout is exactly what T.ToFrame produced: (n_frames, 2, S, S)
     float32, with S = 128 // POOL and index p*S*S + y*S + x. binarize() then
     merges polarities when requested, unchanged.
+
+    anchor_random is set only by the random-window training transform, which
+    crops a slice from an arbitrary stream offset and must anchor its frames on
+    the first event of that slice.  Evaluation always uses the stream start.
     """
     size = 128 // POOL
     n_inputs = 2 * size * size
@@ -438,7 +455,7 @@ def to_frames(ev):
         return np.zeros((nf, 1 if MERGED else 2, size, size), dtype=np.float32)
 
     t_tick = np.round(ev['t'].astype(np.float64) * 32768.0 / 1e6).astype(np.int64)
-    if RANDOM_WINDOW:
+    if anchor_random:
         # Training augmentation crops a slice from an arbitrary stream offset.
         # The chip only ever sees the stream start, so anchor these slices on
         # the frame of their earliest event; the evaluation path is untouched.
@@ -466,6 +483,11 @@ def to_frames(ev):
            + ev['y'].astype(np.int64) * size + ev['x'].astype(np.int64))
     counts = np.bincount(k * n_inputs + idx, minlength=nf * n_inputs)
     return binarize(counts.reshape(nf, 2, size, size))
+
+
+def to_frames_random(ev):
+    """Training-time random-window frames: anchor the crop on its first event."""
+    return to_frames(ev, anchor_random=True)
 
 
 def report_drops():
@@ -599,7 +621,7 @@ def make_loaders(root, batch_size):
         train_tf = T.Compose([
             pool_events,
             crop_time_random,
-            to_frames,
+            to_frames_random,
         ])
 
     nf = n_frames_binned()
@@ -642,6 +664,9 @@ def make_loaders(root, batch_size):
         # first-second crop, matching the chip's runtime condition.
         val_ds = tonic.DiskCachedDataset(raw_base, cache_path=raw_path,
                                          transform=first_tf)
+        test_ds = tonic.DiskCachedDataset(
+            tonic.datasets.DVSGesture(save_to=root, train=False, transform=first_tf),
+            cache_path=f"{root}/cache/test_{tag}")
         print(f"train cache: raw events at {raw_path} (window applied after cache)")
     else:
         train_ds = tonic.DiskCachedDataset(
@@ -1032,6 +1057,8 @@ def mulsRN_vec(v, b):
 
 
 def decay_ltc(v, n):
+    if RESET_ZERO:
+        return v
     if n <= 0 or LTC_POW is None:
         return v
     if n >= LTC_POW.shape[0] or LTC_POW[n].max() == 0:
@@ -1064,22 +1091,22 @@ def run_clock(p, x):
         if ALIF:
             a1 = decay_alif(a1, 1)
             th_eff = p["th1"] + ALIF_ALPHA * a1
-            d1 = mulsRN(v1, BETA1_Q15) if mixed else mulsRN(v1, BETA_POW[1])
+            d1 = decay_vec(v1, 1, SLOW_MASK1) if mixed else decay(v1, 1)
             v1, s1, _ = layer(d1, i1.long(), p["th1"], th_eff)
             a1 = torch.clamp(a1 + s1, 0, ALIF_MAX)
         elif LTC:
             v1, s1, _ = layer(decay_ltc(v1, 1), i1.long(), p["th1"])
         elif mixed:
-            v1, s1, _ = layer(mulsRN(v1, BETA1_Q15), i1.long(), p["th1"])
+            v1, s1, _ = layer(decay_vec(v1, 1, SLOW_MASK1), i1.long(), p["th1"])
         else:
-            v1, s1, _ = layer(mulsRN(v1, BETA_POW[1]), i1.long(), p["th1"])
-        v2, s2, _ = layer(mulsRN(v2, BETA_POW[1]), (s1.double() @ p["W2"]).long(), p["th2"])
+            v1, s1, _ = layer(decay(v1, 1), i1.long(), p["th1"])
+        v2, s2, _ = layer(decay(v2, 1), (s1.double() @ p["W2"]).long(), p["th2"])
         if RSNN:
             s_prev = s1
         if WEIGHTED_READOUT:
-            cnt += s2 * readout_weight(t, n_steps)
+            cnt = torch.clamp(cnt + s2 * readout_weight(t, n_steps), max=255)
         elif not (LATE_READOUT or FINAL_READOUT) or t >= start:
-            cnt += s2
+            cnt = torch.clamp(cnt + s2, max=255)
     return cnt
 
 
@@ -1117,9 +1144,9 @@ def run_event(p, x):
         if RSNN:
             s_prev = s1
         if WEIGHTED_READOUT:
-            cnt += s2 * readout_weight(t, n_steps)
+            cnt = torch.clamp(cnt + s2 * readout_weight(t, n_steps), max=255)
         elif not (LATE_READOUT or FINAL_READOUT) or t >= start:
-            cnt += s2
+            cnt = torch.clamp(cnt + s2, max=255)
     return cnt, awake, peak, max_in
 
 
@@ -1135,12 +1162,13 @@ def run_clock_h2(p, x):
     mixed = BETA_MIX > 0
     for t in range(x.shape[0]):
         if mixed:
-            v1, s1, _ = layer(mulsRN(v1, BETA1_Q15), (x[t] @ p["W1"]).long(), p["th1"])
+            v1, s1, _ = layer(decay_vec(v1, 1, SLOW_MASK1),
+                              (x[t] @ p["W1"]).long(), p["th1"])
         else:
-            v1, s1, _ = layer(mulsRN(v1, BETA_POW[1]), (x[t] @ p["W1"]).long(), p["th1"])
-        v2, s2, _ = layer(mulsRN(v2, BETA_POW[1]), (s1.double() @ p["W2"]).long(), p["th2"])
-        v3, s3, _ = layer(mulsRN(v3, BETA_POW[1]), (s2.double() @ p["W3"]).long(), p["th3"])
-        cnt += s3
+            v1, s1, _ = layer(decay(v1, 1), (x[t] @ p["W1"]).long(), p["th1"])
+        v2, s2, _ = layer(decay(v2, 1), (s1.double() @ p["W2"]).long(), p["th2"])
+        v3, s3, _ = layer(decay(v3, 1), (s2.double() @ p["W3"]).long(), p["th3"])
+        cnt = torch.clamp(cnt + s3, max=255)
     return cnt
 
 
@@ -1166,7 +1194,7 @@ def run_event_h2(p, x):
         v3, s3, p3 = layer(decay(v3, n), (s2.double() @ p["W3"]).long(), p["th3"])
         pk1, pk2, pk3 = max(pk1, p1), max(pk2, p2), max(pk3, p3)
         peak = max(peak, p1, p2, p3)
-        cnt += s3
+        cnt = torch.clamp(cnt + s3, max=255)
     return cnt, awake, peak, max_in, pk1, pk2, pk3
 
 
@@ -1181,11 +1209,13 @@ def _conv_step(p, x_t, vc, v1, v2, n_decay):
     i_c = F.conv2d(x_t.unsqueeze(0), p["Wc"]).squeeze(0).long()
     vc, sc, pc = layer(decay(vc, n_decay), i_c, p["thc"])
     area = p["conv_pool"] ** 2
-    shift = (area - 1).bit_length()   # area is a power of two
+    # Exact division by the pool area, rounding half up. --conv-pool accepts any
+    # positive value, so a shift would only be correct for a power of two.
     pooled = torch.round(F.avg_pool2d(sc.double(), p["conv_pool"]) * area).long()
     mac = (pooled.flatten().double() @ p["W1"]).long()
     v1, s1, p1 = layer(decay(v1, n_decay),
-                       (mac + (area >> 1)) >> shift, p["th1"])
+                       torch.div(mac + (area // 2), area, rounding_mode="floor"),
+                       p["th1"])
     v2, s2, p2 = layer(decay(v2, n_decay),
                        (s1.double() @ p["W2"]).long(), p["th2"])
     return vc, v1, v2, s1, s2, pc, p1, p2
@@ -1201,7 +1231,7 @@ def run_clock_conv(p, x):
     for t in range(x.shape[0]):
         vc, v1, v2, _s1, s2, _pc, _p1, _p2 = _conv_step(
             p, x[t], vc, v1, v2, 1)
-        cnt += s2
+        cnt = torch.clamp(cnt + s2, max=255)
     return cnt
 
 
@@ -1222,7 +1252,7 @@ def run_event_conv(p, x):
         max_in = max(max_in, n_active)
         vc, v1, v2, _s1, s2, pc, p1, p2 = _conv_step(p, x[t], vc, v1, v2, n)
         peak = max(peak, pc, p1, p2)
-        cnt += s2
+        cnt = torch.clamp(cnt + s2, max=255)
     return cnt, awake, peak, max_in
 
 
@@ -1524,6 +1554,15 @@ if __name__ == "__main__":
         ap.error("--final-readout and --late-readout are mutually exclusive")
     if args.alif and (args.arch != "dense" or args.hidden2 > 0):
         ap.error("--alif is only supported with --arch dense and --hidden2 0")
+    if args.alif and args.beta_mix > 0:
+        ap.error("--alif cannot be combined with --beta-mix (the float forward "
+                 "uses the global beta while the integer model applies the "
+                 "mixed decay)")
+    if (args.late_readout or args.final_readout or args.weighted_readout) and (
+            args.hidden2 > 0 or args.arch == "conv"):
+        ap.error("--late-readout, --final-readout and --weighted-readout are not "
+                 "supported with --hidden2 or --arch conv (the integer models "
+                 "ignore them)")
     BETA_MIX = args.beta_mix
     VCONSTRAINT = args.v_constraint
     if VCONSTRAINT > 0.0:
@@ -1546,12 +1585,6 @@ if __name__ == "__main__":
     ALIF_BETA = 0.984
     ALIF_ALPHA = 3
     ALIF_MAX = 64
-    ALIF_NMAX = _nmax(ALIF_BETA)
-    ALIF_BETA_POW = [0] + [min(32767, round(ALIF_BETA ** n * 32768))
-                           for n in range(1, ALIF_NMAX)]
-    if ALIF:
-        print(f"alif: beta {ALIF_BETA}, alpha {ALIF_ALPHA}, decay cutoff {ALIF_NMAX}",
-              flush=True)
     if LATE_READOUT:
         print("late readout: second half of the window", flush=True)
     if FINAL_READOUT:
@@ -1571,14 +1604,36 @@ if __name__ == "__main__":
     V_BITS = args.v_bits
     V_MAX = (1 << (V_BITS - 1)) - 1
     V_MIN = -(1 << (V_BITS - 1))
+    # 16 and 20 bits keep the Q15 table.  At 32 bits the int32 runtime, the RTL
+    # and the exporter all derive the multiplier from the Q15 entries and shift
+    # them into Q31, so the host model must use the same Q15-derived table with
+    # cutoff 84; a true Q31 table (cutoff 167) would diverge.  Exported vectors
+    # only ever see gaps of 0 or 1, where both tables agree exactly for beta
+    # 7/8 and 15/16, so this changes no exported replay result.
     DECAY_FRAC = 31 if V_BITS == 32 else 15
     BETA = args.beta_num / args.beta_den
-    NMAX = _nmax(BETA)
-    NMAX_SLOW = _nmax(BETA_SLOW) + 4
-    BETA_POW = decay_table(BETA)
-    BETA_POW_SLOW = decay_table(BETA_SLOW)
     if V_BITS == 32:
-        print(f"32-bit membrane model: limit {V_MAX}, Q31 decay cutoff {NMAX}", flush=True)
+        BETA_POW = decay_table_q31_from_q15(BETA)
+        BETA_POW_SLOW = decay_table_q31_from_q15(BETA_SLOW)
+        NMAX = len(BETA_POW)
+        NMAX_SLOW = len(BETA_POW_SLOW)
+    else:
+        NMAX = _nmax(BETA)
+        BETA_POW = decay_table(BETA)
+        BETA_POW_SLOW = decay_table(BETA_SLOW)
+        NMAX_SLOW = len(BETA_POW_SLOW)
+    # ALIF and LTC tables use the final DECAY_FRAC: Q15 at 16/20 bits, Q31 at
+    # 32 bits.  Build them after the width has been resolved.
+    ALIF_NMAX = _nmax(ALIF_BETA)
+    ALIF_BETA_POW = [0] + [min((1 << DECAY_FRAC) - 1,
+                               round(ALIF_BETA ** n * (1 << DECAY_FRAC)))
+                           for n in range(1, ALIF_NMAX)]
+    if ALIF:
+        print(f"alif: beta {ALIF_BETA}, alpha {ALIF_ALPHA}, decay cutoff {ALIF_NMAX}",
+              flush=True)
+    if V_BITS == 32:
+        print(f"32-bit membrane model: limit {V_MAX}, Q15-derived Q31 decay "
+              f"cutoff {NMAX}", flush=True)
     FRAC_CAP = args.frac_cap
     DROPOUT = args.dropout
     assert args.hidden % 4 == 0, "--hidden must be a multiple of 4 (hardware handles 4 neurons per loop)"
@@ -1598,20 +1653,23 @@ if __name__ == "__main__":
     if LTC:
         ltc_betas = np.linspace(0.78, 0.95, N_HID)
         ltc_nmax = max(_nmax(float(b)) for b in ltc_betas)
-        LTC_POW = torch.tensor([[0 if b ** n * 32768 < 0.5 else min(32767, round(b ** n * 32768))
-                                 for b in ltc_betas] for n in range(ltc_nmax)], dtype=torch.long)
+        ltc_scale = 1 << DECAY_FRAC
+        ltc_qmax = ltc_scale - 1
+        LTC_POW = torch.tensor([[0 if b ** n * ltc_scale < 0.5
+                                 else min(ltc_qmax, round(b ** n * ltc_scale))
+                                 for b in ltc_betas] for n in range(ltc_nmax)],
+                               dtype=torch.long)
         print(f"LTC: decay rates 0.78 to 0.95 over {N_HID} neurons, cutoff {ltc_nmax}", flush=True)
     if RSNN:
         print(f"recurrent weights: {N_HID * N_HID} bytes", flush=True)
     if BETA_MIX > 0:
         SLOW_MASK1 = beta_mask(N_HID)
-        BETA1_Q15 = torch.where(SLOW_MASK1,
-                                torch.tensor(BETA_POW_SLOW[1], dtype=torch.long),
-                                torch.tensor(BETA_POW[1], dtype=torch.long))
+        q15_shift = DECAY_FRAC - 15
         print(f"--beta-mix {BETA_MIX:g}: {int(SLOW_MASK1.sum())} of {N_HID} "
               f"hidden-1 neurons use beta {BETA_SLOW_NUM}/{BETA_SLOW_DEN} "
-              f"(Q15 {BETA_POW_SLOW[1]}), rest beta {args.beta_num}/{args.beta_den} "
-              f"(Q15 {BETA_POW[1]})", flush=True)
+              f"(Q15 {BETA_POW_SLOW[1] >> q15_shift}), rest beta "
+              f"{args.beta_num}/{args.beta_den} "
+              f"(Q15 {BETA_POW[1] >> q15_shift})", flush=True)
     MERGED = args.merged
     RANDOM_WINDOW = args.random_window
     LEGACY_BINNING = args.legacy_binning
@@ -1680,15 +1738,21 @@ if __name__ == "__main__":
         n = min(args.max_train, len(train_idx))
         train_idx = train_idx[:n]
         print(f"train subset: {n} samples")
-    if not args.eval_only and (holdout or args.max_train > 0):
-        train_base = Subset(train_dl.dataset, train_idx)
-        if args.time_reverse > 0.0 or args.hflip > 0.0:
-            train_base = SymmetryAugment(train_base, args.time_reverse,
-                                         args.hflip, args.seed)
-            print(f"symmetry augmentation: time_reverse={args.time_reverse}, "
-                  f"hflip={args.hflip}", flush=True)
-        train_dl = DataLoader(train_base, args.batch,
-                              shuffle=True, collate_fn=train_dl.collate_fn)
+    if not args.eval_only:
+        if holdout or args.max_train > 0:
+            train_base = Subset(train_dl.dataset, train_idx)
+        elif args.time_reverse > 0.0 or args.hflip > 0.0:
+            train_base = train_dl.dataset
+        else:
+            train_base = None
+        if train_base is not None:
+            if args.time_reverse > 0.0 or args.hflip > 0.0:
+                train_base = SymmetryAugment(train_base, args.time_reverse,
+                                             args.hflip, args.seed)
+                print(f"symmetry augmentation: time_reverse={args.time_reverse}, "
+                      f"hflip={args.hflip}", flush=True)
+            train_dl = DataLoader(train_base, args.batch,
+                                  shuffle=True, collate_fn=train_dl.collate_fn)
 
     eval_ds = make_eval_subset(test_dl.dataset, args.n_eval, args.eval_seed)
     eval_loader = DataLoader(eval_ds, args.batch, shuffle=False,
@@ -1751,6 +1815,10 @@ if __name__ == "__main__":
         suffix += "_ltc"
     if BETA_MIX > 0:
         suffix += f"_bm{int(BETA_MIX * 100)}"
+    if RESET_ZERO:
+        suffix += "_rmzero"
+    if V_BITS != 16:
+        suffix += f"_v{V_BITS}"
     suffix += f"_w{WINDOW_US // 1000}"
     torch.save(net.state_dict(), f"snn_float{suffix}.pt")
 
@@ -1797,6 +1865,15 @@ if __name__ == "__main__":
     elif LTC:
         print("header export: DEFERRED for --ltc models "
               "(needs per-neuron decay parameters)")
+    elif BETA_MIX > 0:
+        print("header export: DEFERRED for --beta-mix models "
+              "(needs per-neuron decay parameters)")
+    elif RESET_ZERO:
+        print("header export: DEFERRED for --reset-mode zero models "
+              "(the firmware runtime uses reset by subtraction)")
+    elif V_BITS == 20:
+        print("header export: DEFERRED for --v-bits 20 models "
+              "(needs the HWPE guard-bit datapath)")
     elif V_BITS == 32:
         print("header export: DEFERRED for --v-bits 32 models "
               "(needs a 32-bit membrane datapath)")

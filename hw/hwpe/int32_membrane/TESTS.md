@@ -29,6 +29,11 @@ and a return to IDLE, and checks that the busy write was ignored. A write
 decoder that aliases lanes or a read decoder that ignores the lane index cannot
 pass these checks.
 
+A clear command is honoured only while the engine is idle. A clear that arrives
+during a step is ignored, so it cannot wipe `V1_acc_q` or `V2_acc_q` while weight
+data is still landing and corrupt the in-flight result. The driver waits for
+IDLE before issuing a clear for the same reason.
+
 ## Datapath
 
 The datapath test supplies a minimal TCDM model that grants every request and
@@ -174,6 +179,12 @@ with the loop bound in FIRE_L2. The 16-bit and int32 C runtimes call their fire
 helper with `N_OUT`, and both Python exporters pass the real lane count to the
 layer helper. The weight bench and both C test programs carry directed cases
 where the padding lane is above the threshold.
+
+The 16-bit DVS runtime decodes the event x and y fields as 5-bit values with a
+mask of 0x1F, matching the int32 runtime and the 32x32 pooled model. The event
+index is therefore bounded by `p*1024 + 31*32 + 31`, so it cannot run past the
+2048-entry bitmap or the W1 rows. The DVS replay compares every stored V2 lane,
+including the padding lane, at every step.
 
 ## Mutation coverage
 

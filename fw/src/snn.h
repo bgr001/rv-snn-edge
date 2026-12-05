@@ -39,9 +39,13 @@
 
 #define BITMAP_WORDS ((N_IN + 31) / 32)    /* N_IN inputs, 32 words for the shipped h96 DVS model */
 
-/* One event = 16 bits: x in bits 0-5, y in bits 6-11, polarity in bit 12 */
-#define EV_X(e) ((e) & 0x3Fu)
-#define EV_Y(e) (((e) >> 6) & 0x3Fu)
+/* One event = 16 bits. This runtime targets the 32x32 pooled DVS model, so x
+ * and y are decoded as 5-bit fields (mask 0x1F) exactly as
+ * fw/int32/snn_int32.c does: x in bits 0-5, y in bits 6-11, polarity in bit 12.
+ * Decoding 6-bit fields would let x or y reach 63 and index past the 32x32
+ * bitmap and weight matrix (p*1024 + y*32 + x). */
+#define EV_X(e) ((e) & 0x1Fu)
+#define EV_Y(e) (((e) >> 6) & 0x1Fu)
 #define EV_P(e) (((e) >> 12) & 0x1u)
 
 typedef struct {

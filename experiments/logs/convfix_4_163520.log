@@ -1,0 +1,15 @@
+binning: tick-anchored, 256 frames per 2000 ms window (step 256 ticks = 7.8125 ms)
+eval subset: 264 samples, eval-seed 0
+loaded checkpoint: /cta/users/baris.gorur/dvs/train/runs/conv_c32_seed1/snn_float_dvs_p4_h80_s8_conv16k5p4_seed1_val_cap7_w2000.pt
+QAT float accuracy (same subset) : 0.6667
+integer clock-driven accuracy : 0.6667
+integer event-driven accuracy : 0.6667
+identical spike counts        : 0.9962 of samples
+steps processed (event mode)  : 1.000 of all steps
+largest |V| seen (limit 32767): 20036  (headroom x1.6)
+most active inputs in one step: 486
+avg active inputs / timestep  : 169.8 of 2048
+avg active inputs / used step : 169.9 of 2048
+STATS                         : {'max_v': 20036, 'saturations': 0}
+hardware safe                 : PASS  (max_v 20036 <= 32767, saturations 0)
+binning: boundary drops 0 over 0 transformed samples (max 0/sample)

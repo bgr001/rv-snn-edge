@@ -13,7 +13,14 @@ datapath.
 
 The datapath keeps the 64-neuron N-MNIST geometry: 64 V1 lanes, 12 V2 lanes, a
 W1 stride of 64 and a W2 stride of 12. The h96 DVS vectors in `fw/int32` are
-C-only until the datapath is parameterised for another hidden width.
+C-only until the datapath is parameterised for another hidden width. The 16-bit
+DVS runtime in `fw/src` decodes the event x and y fields as 5-bit values with a
+mask of 0x1F, matching the int32 runtime and the 32x32 pooled model, so an event
+cannot index past the 2048-entry bitmap or the W1 rows.
+
+A clear command is honoured only while the engine is idle. A clear issued during
+a step is ignored, so it cannot wipe the working accumulators while weight data
+is still returning. The driver waits for IDLE before issuing a clear.
 
 The output counter saturates at 255 in the RTL because `out_cnt_q` is 8 bits.
 The C runtimes and both vector exporters apply the same limit, so the replay

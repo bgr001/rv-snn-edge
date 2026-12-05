@@ -9,5 +9,5 @@ Recorded classification was 11 of 11. The harness printed SNN TEST PASS.
 
 This validates the 32 by 32 event-index fix, the h96 header, the DVS vector
 format and the event-driven golden model against the C runtime. It is a host
-check only; no FPGA or chip result is implied. The generated vector header is on
-the cluster at ~/dvs/vectors/snn_dvs_vectors.h and is not stored in this repository.
+check only; no FPGA or chip result is implied. The generated vector header is
+committed at `vectors/generated/snn_dvs_vectors.h`.

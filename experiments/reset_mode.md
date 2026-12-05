@@ -45,6 +45,13 @@ reset-zero seeds on cn22 to cn24.
 percent. Reset-zero means: best validation 0.6643 plus or minus 0.0370, test
 60.23 percent plus or minus 1.31.
 
+The clock-driven integer diagnostic in this screen was affected by a decay bug.
+The clock models called the membrane multiply directly instead of routing it
+through the reset-aware decay path, so their reset-zero voltages still leaked.
+The integer clock-side figures from these runs should not be quoted. The
+promotion decision used the float validation numbers, which were not affected by
+that bug, and it stands.
+
 **Verdict:** rejected. The reset-zero arm loses 17.2 validation points and 10.6
 test points against the same-batch reference, far beyond the three-seed noise
 band. Every reset seed also fails the hardware gate with between 1.1 and 1.5

@@ -126,6 +126,21 @@ static void recorded_tests(void)
         return;
     }
 
+    /* A header with no samples would otherwise pass every loop and report a
+     * clean run. The header also declares its own step total twice, once as the
+     * last NM_START entry and once as the length of NM_STEP; require them to
+     * agree before replaying anything. */
+    const unsigned header_steps = (unsigned)(sizeof(NM_STEP) / sizeof(NM_STEP[0]));
+    const unsigned declared_steps = NM_START[NM_SAMPLES];
+    if (NM_SAMPLES == 0 || declared_steps != header_steps) {
+        text("FAIL recorded vector totals: samples="); number(NM_SAMPLES);
+        text(" declared steps="); number(declared_steps);
+        text(" header steps="); number(header_steps); text("\n");
+        check(0, "recorded vector totals", 0);
+        return;
+    }
+
+    unsigned replayed_steps = 0;
     for (unsigned sample = 0; sample < NM_SAMPLES; sample++) {
         snn_reset(&state);
         unsigned sample_cycles = 0;
@@ -146,7 +161,9 @@ static void recorded_tests(void)
             for (unsigned neuron = 0; neuron < N_HID && neuron < v1_cols; neuron++) {
                 if (state.v1[neuron] != NM_V1[step_index][neuron]) ok = 0;
             }
-            for (unsigned neuron = 0; neuron < N_OUT && neuron < v2_cols; neuron++) {
+            /* Compare every stored V2 lane, including the padding lane. The
+             * geometry check above guarantees v2_cols == N_OUT_PAD. */
+            for (unsigned neuron = 0; neuron < v2_cols; neuron++) {
                 if (state.v2[neuron] != NM_V2[step_index][neuron]) ok = 0;
             }
             for (unsigned neuron = 0; neuron < N_OUT && neuron < cnt_cols; neuron++) {
@@ -156,6 +173,7 @@ static void recorded_tests(void)
                 if (state.bitmap[word] != 0) ok = 0;
             }
             check(ok, "recorded active step", step_index);
+            replayed_steps++;
         }
         unsigned prediction = (unsigned)snn_predict(&state);
         if (prediction == NM_LABEL[sample]) correct_predictions++;
@@ -179,6 +197,11 @@ static void recorded_tests(void)
             number(snn_profile.cycles[phase]); text(" cycles\n");
         }
 #endif
+    }
+    if (replayed_steps != header_steps) {
+        text("FAIL replayed steps "); number(replayed_steps);
+        text(" differ from header total "); number(header_steps); text("\n");
+        check(0, "replayed step total", 0);
     }
     summary("Recorded DVS active steps", before, checks-old_checks);
     text("Recorded classification correct: "); number(correct_predictions);

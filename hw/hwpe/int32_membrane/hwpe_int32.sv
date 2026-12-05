@@ -568,7 +568,10 @@ end
             V2_acc_q[i] <= 0;
         end
     end
-    else if(clear_state) begin
+    // A clear is only honoured while the engine is idle. A clear issued in the
+    // middle of a step is ignored, so it cannot wipe V1_acc_q/V2_acc_q while
+    // weight data is still landing and corrupt the in-flight result.
+    else if(clear_state && state == IDLE) begin
         h_mask_q <= 64'd0;
         h_fired_q <= 64'd0;
         out_spikes_q <= 11'd0;
