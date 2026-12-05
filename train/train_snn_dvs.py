@@ -300,7 +300,7 @@ class Net(nn.Module):
             v2 = x.new_zeros(b, N_OUT)
             for t in range(steps):
                 vc, sc = lif_step(vc, self.conv(x[t]))
-                pooled = F.avg_pool2d(sc, CONV_POOL)   # floor division
+                pooled = F.avg_pool2d(sc, CONV_POOL)   # exact average, multiples of 1/area
                 v1, s1 = lif_step(v1, self.fc1(pooled.flatten(1)))
                 if DROPOUT > 0:
                     s1 = F.dropout(s1, DROPOUT, training=self.training)
@@ -1173,16 +1173,19 @@ def run_event_h2(p, x):
 def _conv_step(p, x_t, vc, v1, v2, n_decay):
     """One integer conv step: int8 conv, LIF, average pool, two dense LIF layers.
 
-    Pooling is the average of binary spikes, which is fractional; the integer
-    model rounds the pooled average to the nearest integer so V stays on the
-    same scale as the dense path (the float path uses the exact average).
+    The float path pools binary spikes with avg_pool2d, so the fc1 input is the
+    exact average in [0, 1] (a multiple of 1/area). The integer model keeps the
+    pooled sum in [0, area] and scales the MAC down by area with round-half-up,
+    which reproduces the float input scale exactly, so th1 needs no rescaling.
     """
     i_c = F.conv2d(x_t.unsqueeze(0), p["Wc"]).squeeze(0).long()
     vc, sc, pc = layer(decay(vc, n_decay), i_c, p["thc"])
     area = p["conv_pool"] ** 2
+    shift = (area - 1).bit_length()   # area is a power of two
     pooled = torch.round(F.avg_pool2d(sc.double(), p["conv_pool"]) * area).long()
+    mac = (pooled.flatten().double() @ p["W1"]).long()
     v1, s1, p1 = layer(decay(v1, n_decay),
-                       (pooled.flatten().double() @ p["W1"]).long(), p["th1"])
+                       (mac + (area >> 1)) >> shift, p["th1"])
     v2, s2, p2 = layer(decay(v2, n_decay),
                        (s1.double() @ p["W2"]).long(), p["th2"])
     return vc, v1, v2, s1, s2, pc, p1, p2
