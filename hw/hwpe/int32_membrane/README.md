@@ -43,3 +43,6 @@ int32 C replay and the DVS replay pass.
 
 Synthesis, timing, area and power still require Vivado with the target part and
 constraints. No hardware verification is claimed here.
+
+Closing the h96 geometry gap is planned in `PLAN.md`: parameterise the datapath, port the testbenches and replay the h96 vectors through the engine.
+

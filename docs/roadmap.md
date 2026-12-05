@@ -46,3 +46,6 @@ Figures worth building from the existing results are the gate lottery across
 seeds, the accuracy versus headroom frontier, the mirror-pair error structure,
 and the model-to-C state equivalence trace. The paper should lead with the
 design method and the validated deployment path.
+
+The int32 engine keeps the h64 N-MNIST geometry, so the h96 vectors run on the C runtime only. The parameterisation, testbench port and RTL vector replay that close this gap are planned in `hw/hwpe/int32_membrane/PLAN.md`.
+
