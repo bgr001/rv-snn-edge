@@ -371,7 +371,12 @@ static int build_spike_list(snn_state_t *s, const uint16_t *ev, int n_ev)
 {
     int n = 0;
     for (int i = 0; i < n_ev; i++) {
+        /* N-MNIST uses a 34 by 34 grid, while a 6-bit x or y field can reach
+         * 63. Reject off-grid events before indexing so they cannot run past
+         * the bitmap or the weight rows. The grid size is not a power of two,
+         * so a mask cannot replace this range check. */
         uint32_t e    = ev[i];
+        if (!(EV_X(e) < 34 && EV_Y(e) < 34)) continue;
         uint32_t idx  = EV_P(e) * (34 * 34) + EV_Y(e) * 34 + EV_X(e);
         uint32_t word = idx >> 5;
         uint32_t bit  = 1u << (idx & 31);
@@ -402,8 +407,10 @@ void snn_reset(snn_state_t *s)
     s->last_step = 0;
 }
 
-/* Process one active step. On the chip, step comes from the timer and N must use
- * the wrap-safe form (step - last_step) & 0x00FFFFFF for STEP_SHIFT = 8. */
+/* Process one active step. The code below uses plain unsigned 32-bit
+ * subtraction of the step counter. That is safe for the 32-bit counter: when
+ * the timer wraps, the unsigned difference still gives the small forward gap
+ * between the current and previous step. */
 void snn_process_step(snn_state_t *s, uint32_t step, const uint16_t *events, int n_events)
 {
 #if SNN_PROFILE

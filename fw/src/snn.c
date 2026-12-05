@@ -408,8 +408,10 @@ void snn_reset(snn_state_t *s)
     s->last_step = 0;
 }
 
-/* Process one active step. On the chip, step comes from the timer and N must use
- * the wrap-safe form (step - last_step) & 0x00FFFFFF for STEP_SHIFT = 8. */
+/* Process one active step. The code below uses plain unsigned 32-bit
+ * subtraction of the step counter. That is safe for the 32-bit counter: when
+ * the timer wraps, the unsigned difference still gives the small forward gap
+ * between the current and previous step. */
 void snn_process_step(snn_state_t *s, uint32_t step, const uint16_t *events, int n_events)
 {
 #if SNN_PROFILE

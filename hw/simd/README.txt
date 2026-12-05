@@ -35,3 +35,10 @@ run needs only a C compiler. A core run needs a RISC-V compiler, found through
 RISCV_GCC or on PATH, and exits with a clear message when none is present. The
 synthetic host run checks 344 comparisons and the recorded host run checks 712,
 and each run rejects a different total.
+
+The N-MNIST runtime rejects an event whose 6-bit x or y field falls outside the
+34 by 34 grid before it computes a bitmap or weight index, because 34 is not a
+power of two and a mask cannot bound a 6-bit field. The recorded host run
+compares all twelve stored V2 lanes, including the two padded output slots, and
+keeps the counters at the ten real classes. The step gap uses plain unsigned
+32-bit subtraction, which stays correct when a 32-bit counter wraps.

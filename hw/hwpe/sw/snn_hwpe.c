@@ -97,7 +97,12 @@ void snn_process_step(snn_state_t *s, uint32_t step, const uint16_t *events, int
     BEGIN_PHASE();
     unsigned n = 0;
     for (int k = 0; k < n_events; k++) {
+        /* N-MNIST uses a 34 by 34 grid, while a 6-bit x or y field can reach
+         * 63. Reject off-grid events before indexing so they cannot run past
+         * the bitmap or the weight rows. The grid size is not a power of two,
+         * so a mask cannot replace this range check. */
         uint32_t e = events[k];
+        if (!(EV_X(e) < 34 && EV_Y(e) < 34)) continue;
         uint32_t index = EV_P(e)*1156u + EV_Y(e)*34u + EV_X(e);
         uint32_t word = index >> 5, bit = 1u << (index & 31);
         if ((s->bitmap[word] & bit) == 0) {
@@ -186,10 +191,19 @@ int snn_test_fire(int16_t *v, int n, int32_t threshold, uint16_t *out)
     return fired;
 }
 
+/* The software reference saturates the membrane sum to signed 16 bits, so clamp
+ * the same way before the voltage register sees it. */
+static int16_t saturate16(int32_t x)
+{
+    if (x > 32767) return 32767;
+    if (x < -32768) return -32768;
+    return (int16_t)x;
+}
+
 int snn_test_lif(int16_t *v, int32_t input, int32_t threshold)
 {
     clear_engine();
-    V1_REG(0) = (uint32_t)((int32_t)*v + input);
+    V1_REG(0) = (uint32_t)(int32_t)saturate16((int32_t)*v + input);
     start_job(unit_indices, 0, unit_weights, zero_w2, 32768u, threshold, 32767);
     wait_idle();
     *v = (int16_t)V1_REG(0);

@@ -36,6 +36,11 @@ The default build directory is created under the system temporary directory.
 Use --results to choose the output directory; otherwise new logs/results are
 created under Reports/Results/HWPE_Integrated_2026-11-16 inside this folder.
 
+The software variant is the custom-ISA hybrid built with SNN_IMPL=2 and
+SNN_SIMD_HYBRID=1, not the scalar C reference. The runner prints this baseline
+when it starts, puts a baseline field in every summary row, and records the same
+description at the top level of summary.json.
+
 Expected one-cycle unprofiled results
   Synthetic: software 1,676,288 / CPU+HWPE 529,729 cycles; both 344/344 checks.
   N-MNIST: software 4,878,710 / CPU+HWPE 1,616,351 cycles; both 712/712 checks
@@ -53,6 +58,15 @@ the engine's default setting is natural 0,1,2,3 order. Neuron state is held insi
 the engine. MMIO is at 0x30000000; use full-word peripheral accesses. The replay
 uses 64 hidden neurons and 10 trained classes, with the additional output slots
 zero-padded. Partial-byte peripheral writes remain outside scope.
+
+The N-MNIST event fields are 6 bits wide, so the driver rejects an event whose x
+or y value falls outside the 34 by 34 grid before it computes a bitmap or weight
+index. The grid size is not a power of two, so a mask cannot replace that range
+check. The recorded harness compares all twelve stored V2 lanes, including the
+two padded output slots, and counts only the ten real classes. The LIF component
+test saturates its sum to the signed 16-bit range before writing the voltage
+register, matching the software reference. The step gap is a plain unsigned
+32-bit subtraction, which stays correct when a 32-bit counter wraps.
 
 Package intentionally excludes reports, old snapshots, raw recordings, build
 products, logs, disassemblies, JSON/CSV files and unrelated project documents.

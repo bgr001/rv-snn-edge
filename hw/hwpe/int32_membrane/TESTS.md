@@ -131,6 +131,12 @@ the end of the phase, so the membrane stayed inside range. A scratch run with th
 saturation guard removed reads zero from the class 0 counter after the 256th
 step, which confirms the check reaches the wrap boundary.
 
+## LIF component saturation
+
+The 16-bit HWPE drivers clamp the LIF component-test sum to the signed 16-bit
+range before writing the voltage register. The software reference applies the
+same saturation, so a sum that leaves the range saturates instead of wrapping.
+
 ## Spike list refill
 
 The refill phase programs 19 spike indices, which the fetch engine reads in three
@@ -184,7 +190,14 @@ The 16-bit DVS runtime decodes the event x and y fields as 5-bit values with a
 mask of 0x1F, matching the int32 runtime and the 32x32 pooled model. The event
 index is therefore bounded by `p*1024 + 31*32 + 31`, so it cannot run past the
 2048-entry bitmap or the W1 rows. The DVS replay compares every stored V2 lane,
-including the padding lane, at every step.
+including the padding lane, at every step, and a mismatch in a padding lane is a
+failure like any other lane.
+
+The N-MNIST harnesses in `hw/hwpe`, `hw/custom_isa` and `hw/simd` compare all
+twelve stored V2 lanes, so the two padded output slots are checked as well. The
+N-MNIST runtimes decode x and y as 6-bit fields and reject an event outside the
+34 by 34 grid before computing an index, because 34 is not a power of two and a
+mask cannot bound a 6-bit field.
 
 ## Mutation coverage
 

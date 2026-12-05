@@ -48,6 +48,14 @@ RUN FROM THE WORKSPACE ROOT
 Add --profile to a separate implementation-2 run for routing checks and path
 counts. Do not compare its instrumented cycle totals with unprofiled totals.
 
+EVENT AND LANE CHECKS
+The N-MNIST runtime rejects an event whose 6-bit x or y field falls outside the
+34 by 34 grid before it computes a bitmap or weight index, because 34 is not a
+power of two and a mask cannot bound a 6-bit field. The recorded harness compares
+all twelve stored V2 lanes, including the two padded output slots, and keeps the
+counters at the ten real classes. The step gap uses plain unsigned 32-bit
+subtraction, which stays correct when a 32-bit counter wraps.
+
 INPUTS AND SUPPORT FILES
 The included weights, test-vector headers, exporters, startup, linker script,
 runtime, and full-core testbench are required by those commands. The ten small

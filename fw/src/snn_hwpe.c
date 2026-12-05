@@ -200,10 +200,19 @@ int snn_test_fire(int16_t *v, int n, int32_t threshold, uint16_t *out)
     return fired;
 }
 
+/* The software reference saturates the membrane sum to signed 16 bits, so clamp
+ * the same way before the voltage register sees it. */
+static int16_t saturate16(int32_t x)
+{
+    if (x > 32767) return 32767;
+    if (x < -32768) return -32768;
+    return (int16_t)x;
+}
+
 int snn_test_lif(int16_t *v, int32_t input, int32_t threshold)
 {
     clear_engine();
-    V1_REG(0) = (uint32_t)((int32_t)*v + input);
+    V1_REG(0) = (uint32_t)(int32_t)saturate16((int32_t)*v + input);
     start_job(unit_indices, 0, unit_weights, zero_w2, 32768u, threshold, 32767);
     wait_idle();
     *v = (int16_t)V1_REG(0);

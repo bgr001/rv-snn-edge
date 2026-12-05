@@ -241,8 +241,12 @@ static void recorded_tests(void)
             for (unsigned neuron = 0; neuron < N_HID; neuron++) {
                 if (state.v1[neuron] != NM_V1[step_index][neuron]) ok = 0;
             }
-            for (unsigned neuron = 0; neuron < N_OUT; neuron++) {
+            /* NM_V2 stores the full padded width, so compare all twelve lanes.
+             * Only the real classes carry counters. */
+            for (unsigned neuron = 0; neuron < N_OUT_PAD; neuron++) {
                 if (state.v2[neuron] != NM_V2[step_index][neuron]) ok = 0;
+            }
+            for (unsigned neuron = 0; neuron < N_OUT; neuron++) {
                 if (state.counts[neuron] != NM_COUNTS[step_index][neuron]) ok = 0;
             }
             for (unsigned word = 0; word < BITMAP_WORDS; word++) {

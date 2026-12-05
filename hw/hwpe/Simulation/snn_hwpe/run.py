@@ -50,6 +50,8 @@ def main():
         if not link.exists(): link.symlink_to(target, target_is_directory=True)
     print('Build:',build,flush=True)
     print('Results:',results,flush=True)
+    print('Software baseline: custom-ISA hybrid (SNN_IMPL=2, SNN_SIMD_HYBRID=1), '
+          'not scalar C',flush=True)
     gcc = find_compiler()
     prefix=gcc.removesuffix('gcc')
     march='rv32imc_zicsr_xcvsimd_xcvmem_xcvhwlp'
@@ -125,7 +127,10 @@ def main():
                     phases=collections.Counter()
                     for phase,value in re.findall(r'^  ([\w /]+): (\d+) cycles$',output,re.M): phases[phase]+=int(value)
                     row={'variant':variant,'dataset':dataset,'profile':profile,'latency':latency,'cycles':cycles,
-                         'checks':expected,'phases':dict(phases),'log':key+'.log'}
+                         'checks':expected,
+                         'baseline':('custom-ISA hybrid (SNN_IMPL=2, SNN_SIMD_HYBRID=1)'
+                                     if variant=='software' else 'HWPE MMIO driver'),
+                         'phases':dict(phases),'log':key+'.log'}
                     row['sequences']=[dict(sequence=int(a),raw=int(b),steps=int(c),cycles=int(d))
                                       for a,b,c,d in re.findall(r'(?:Sequence|Recording) (\d+):[^\n]*?raw events=(\d+) active timesteps=(\d+) inference cycles=(\d+)',output)]
                     assert sum(s['cycles'] for s in row['sequences'])==cycles,key
@@ -139,6 +144,7 @@ def main():
              'sw/snn_hwpe.c','sw/snn.h','sw/test_main.c',
              'sw/snn_params.h','sw/snn_smoke_vectors.h','sw/snn_nmnist_vectors.h']
     manifest={'platform':'Matched standalone CV32E40P + HWPE, four shared data banks, separate instruction read port',
+              'baseline':'the software variant is the custom-ISA hybrid (SNN_IMPL=2, SNN_SIMD_HYBRID=1), not scalar C',
               'polling':True,'compiler':gcc,'march':march,'build_dir':str(build),'runs':summaries,'commands':all_commands,
               'timer_scope':'mcycle around snn_process_step: raw-event filtering, all job-register writes, trigger, CPU polling, required counter readback and bitmap clearing; debug voltage reads/assertions/printing excluded for both variants',
               'source_hashes':{s:hashlib.sha256((ROOT/s).read_bytes()).hexdigest() for s in sources}}
