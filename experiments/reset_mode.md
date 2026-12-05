@@ -50,9 +50,11 @@ The clock models called the membrane multiply directly instead of routing it
 through the reset-aware decay path, so their reset-zero voltages still leaked.
 The integer clock-side figures from these runs should not be quoted. The
 promotion decision used the float validation numbers, which were not affected by
-that bug, and it stands.
+that bug, and it stands. The 32-bit retest was re-run after the fix and
+reproduced its validation and peak numbers, as recorded in
+`gate_failure_retests.md`; the 16-bit clock figures here remain unquoted.
 
-**Verdict:** rejected. The reset-zero arm loses 17.2 validation points and 10.6
+The arm is rejected. The reset-zero arm loses 17.2 validation points and 10.6
 test points against the same-batch reference, far beyond the three-seed noise
 band. Every reset seed also fails the hardware gate with between 1.1 and 1.5
 million clamps and peak voltage about 35k, just over the 32767 limit. The
