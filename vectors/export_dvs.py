@@ -108,7 +108,9 @@ def main():
             v1, fired = model.layer(v1, idx, model.w1, model.th1)
             v2, spikes = model.layer(v2, fired, model.w2, model.th2)
             for j in spikes:
-                if j < model.no:
+                # The hardware output counter is 8 bits and saturates at 255.
+                # This applies to both voltage widths.
+                if j < model.no and cnt[j] < 255:
                     cnt[j] += 1
             steps.append(t)
             for i in idx:

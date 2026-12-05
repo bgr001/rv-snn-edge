@@ -11,14 +11,21 @@
 // to 1 and once with it cleared, so the byte permutation is checked in both
 // orders. The bench builds all weight data itself and depends on no external
 // memory model.
+//
+// Four phases run in each instance, separated by a reset:
+//   1. the weight path, hidden and output firing, and positive saturation,
+//   2. output counter saturation at 255 over 256 firing steps,
+//   3. a spike list of 19 entries with a sentinel row after the last entry,
+//   4. negative saturation from weight accumulation against a preloaded lane.
 `timescale 1ns/1ps
 
 module tb_weights_harness #(
   parameter bit WEIGHTS_0213 = 1'b0,
   parameter int ID           = 0
 ) (
-  input logic clk,
-  input logic rst_ni
+  input  logic clk,
+  input  logic rst_ni,
+  output logic soft_rst_req = 1'b0
 );
   // Byte addresses for the three regions. Kept inside the 16-bit word index
   // used by the memory model so the regions cannot alias.
@@ -32,6 +39,17 @@ module tb_weights_harness #(
   localparam int     N_IN      = 3;
   localparam int     TH1       = 20;
   localparam int     TH2       = 100;
+
+  // Refill phase: 19 listed spikes, a sentinel at position 19 and four
+  // padding positions, so the final batch carries three real entries.
+  localparam int     N_REFILL      = 19;
+  localparam int     SENTINEL_POS  = 19;
+  localparam int     SENTINEL_W    = 7;
+  localparam int     N_REFILL_LIST = 24;
+
+  // Negative phase preload: INT32_MIN + 300. One row per input spike adds
+  // -127 to lane 0, so four spikes take the wide sum 208 below INT32_MIN.
+  localparam logic [31:0] NEG_PRELOAD = 32'h8000_012C;
 
   logic        periph_req   = 0;
   logic        periph_wen   = 1;
@@ -58,6 +76,11 @@ module tb_weights_harness #(
   logic [15:0] spike_idx [0:7];
 
   logic done = 0;
+
+  // Spike fetch address monitor. It is cleared by reset, so each phase starts
+  // counting its own FETCH_SPIKES batches.
+  int          fetch_seen;
+  logic [31:0] fetch_addr [0:7];
 
   snn_hwpe #(.WEIGHTS_0213(WEIGHTS_0213)) dut (
     .clk_i(clk), .rst_ni(rst_ni), .evt_o(evt),
@@ -94,6 +117,17 @@ module tb_weights_harness #(
     end
   end
 
+  // Capture the first address of every spike batch while the engine accepts
+  // the requests for it.
+  always_ff @(posedge clk or negedge rst_ni) begin
+    if (!rst_ni) begin
+      fetch_seen <= 0;
+    end else if (dut.state == 3'd2 && !dut.fetch_wait_r_q && dut.beat_granted) begin
+      if (fetch_seen < 8) fetch_addr[fetch_seen] <= tcdm_add[0];
+      fetch_seen <= fetch_seen + 1;
+    end
+  end
+
   // ---------------------------------------------------------------------
   // Directed weight functions. Each word holds four int8 weights for four
   // consecutive lanes. pack_word applies the byte order the engine expects.
@@ -122,6 +156,12 @@ module tb_weights_harness #(
       11:      return 100;
       default: return 0;
     endcase
+  endfunction
+
+  // Small signed pattern keyed by the spike index, so every listed index has
+  // a distinct row and a missing or repeated index changes the sum.
+  function automatic int w1_refill(input int idx, input int n);
+    return ((idx * 7 + n * 3) % 5) - 2;
   endfunction
 
   // Place four logical lane weights into the raw word byte order.
@@ -187,6 +227,50 @@ module tb_weights_harness #(
     end
   endtask
 
+  // 24 spike-list positions: 0..18 are real, position 19 is the sentinel whose
+  // row is built below, and positions 20..23 have empty rows. The list occupies
+  // 12 words, so the final fetch batch reads positions 16..23.
+  task automatic init_mem_refill;
+    for (int i = 0; i < 65536; i++) mem[i] = 32'd0;
+
+    for (int p = 0; p < (N_REFILL_LIST / 2); p++) begin
+      mem[(SPIKE_PTR + p * 4) >> 2] = {16'(2 * p + 1), 16'(2 * p)};
+    end
+
+    for (int idx = 0; idx < N_REFILL; idx++) begin
+      for (int beat = 0; beat < 4; beat++) begin
+        for (int p = 0; p < 4; p++) begin
+          int n0 = beat * 16 + p * 4;
+          logic [31:0] word;
+          word = pack_word(w1_refill(idx, n0), w1_refill(idx, n0 + 1),
+                           w1_refill(idx, n0 + 2), w1_refill(idx, n0 + 3));
+          mem[(W1_PTR + idx * 64 + beat * 16 + p * 4) >> 2] = word;
+        end
+      end
+    end
+
+    // Sentinel row: every lane gets SENTINEL_W. If the engine used the
+    // over-fetched position 19, every hidden voltage would rise by that value.
+    for (int beat = 0; beat < 4; beat++) begin
+      for (int p = 0; p < 4; p++) begin
+        mem[(W1_PTR + SENTINEL_POS * 64 + beat * 16 + p * 4) >> 2] =
+            pack_word(SENTINEL_W, SENTINEL_W, SENTINEL_W, SENTINEL_W);
+      end
+    end
+  endtask
+
+  // Four input spikes at indices 5, 6, 7 and 8. Beat 0 of each row covers
+  // lanes 0..15, so the port 0 byte 0 adds -127 to lane 0 once per spike.
+  task automatic init_mem_negative;
+    for (int i = 0; i < 65536; i++) mem[i] = 32'd0;
+    for (int p = 0; p < 2; p++) begin
+      mem[(SPIKE_PTR + p * 4) >> 2] = {16'(2 * p + 6), 16'(2 * p + 5)};
+    end
+    for (int idx = 5; idx < 9; idx++) begin
+      mem[(W1_PTR + idx * 64) >> 2] = pack_word(-127, 0, 0, 0);
+    end
+  endtask
+
   // ---------------------------------------------------------------------
   // APB helpers.
   // ---------------------------------------------------------------------
@@ -215,6 +299,42 @@ module tb_weights_harness #(
     end
     periph_req = 1'b0;
     repeat (1) @(negedge clk);
+  endtask
+
+  task automatic wait_done(input string label);
+    bit seen = 1'b0;
+    for (int t = 0; t < 4000; t++) begin
+      @(negedge clk);
+      if (evt) begin
+        seen = 1'b1;
+        break;
+      end
+    end
+    if (!seen) begin
+      $display("FAIL id=%0d mode=%0d timeout in %s, state=%0d",
+               ID, WEIGHTS_0213, label, dut.state);
+      $fatal(1);
+    end
+    repeat (2) @(negedge clk);
+    if (dut.state !== 3'd0) begin
+      $display("FAIL id=%0d mode=%0d did not return to IDLE after %s",
+               ID, WEIGHTS_0213, label);
+      $fatal(1);
+    end
+  endtask
+
+  task automatic step_once(input string label);
+    write_reg(32'h0000, 32'd1);
+    wait_done(label);
+  endtask
+
+  // Both instances run in lockstep, so a level request from either one holds
+  // the shared reset low for the same number of cycles in both.
+  task automatic do_soft_reset;
+    soft_rst_req = 1'b1;
+    repeat (4) @(negedge clk);
+    soft_rst_req = 1'b0;
+    repeat (4) @(negedge clk);
   endtask
 
   // ---------------------------------------------------------------------
@@ -329,12 +449,9 @@ module tb_weights_harness #(
   endtask
 
   // ---------------------------------------------------------------------
-  // Test sequence.
+  // Phase 1: weight path, hidden firing, output firing, positive clamp.
   // ---------------------------------------------------------------------
-  initial begin
-    wait (rst_ni == 1'b1);
-    repeat (3) @(negedge clk);
-
+  task automatic run_weight_phase;
     init_mem();
 
     write_reg(32'h0008, SPIKE_PTR);
@@ -347,31 +464,188 @@ module tb_weights_harness #(
     // clamp has to saturate exactly once.
     write_reg(32'h0100 + 63 * 4, PRELOAD[31:0]);
 
-    write_reg(32'h0000, 32'd1);                        // start step
+    step_once("weights");
 
-    begin : wait_done
-      bit seen = 1'b0;
-      for (int t = 0; t < 4000; t++) begin
-        @(negedge clk);
-        if (evt) begin
-          seen = 1'b1;
-          break;
-        end
-      end
-      if (!seen) begin
-        $display("FAIL id=%0d mode=%0d timeout, state=%0d",
-                 ID, WEIGHTS_0213, dut.state);
+    check_all();
+  endtask
+
+  // ---------------------------------------------------------------------
+  // Phase 2: output counter saturation at 8 bits.
+  //
+  // With identity decay, th2 = 1 and V2[0] preloaded to 257, the lane fires on
+  // every step while V2[0] > 1. Steps 1..256 all fire, so the counter would
+  // reach 256 without the saturation. After 255 steps V2[0] is 2 and the
+  // counter is 255. The 256th step fires and must stay at 255, and the 257th
+  // step does not fire because V2[0] is 1.
+  // ---------------------------------------------------------------------
+  task automatic run_counter_phase;
+    init_mem();
+
+    write_reg(32'h0008, SPIKE_PTR);
+    write_reg(32'h0014, {16'd32768, 16'd0});           // beta 1.0, no spikes
+    write_reg(32'h0018, {16'd1, 16'd1});               // th2 = 1, th1 = 1
+    write_reg(32'h0200, 32'd257);
+    check_reg(32'h0200, 32'd257, "V2[0] preload");
+
+    for (int i = 0; i < 255; i++) step_once("counter fill");
+    check_reg(32'h0200, 32'd2, "V2[0] after 255 steps");
+    check_reg(32'h0024, 32'h0000_00FF, "OUT_CNT[0] after 255 steps");
+    check_reg(32'h0020, 32'h0000_0001, "OUT_SPIKES after 255 steps");
+
+    // The 256th firing step would make an unsaturated counter reach 256.
+    step_once("counter boundary");
+    check_reg(32'h0200, 32'd1, "V2[0] after 256 steps");
+    check_reg(32'h0024, 32'h0000_00FF, "OUT_CNT[0] saturates at 255");
+    check_reg(32'h0020, 32'h0000_0001, "OUT_SPIKES after 256 steps");
+
+    // One more step does not fire, so the counter must stay at 255.
+    step_once("counter hold");
+    check_reg(32'h0200, 32'd1, "V2[0] after 257 steps");
+    check_reg(32'h0024, 32'h0000_00FF, "OUT_CNT[0] stays at 255");
+    check_reg(32'h0020, 32'h0000_0000, "OUT_SPIKES after non-firing step");
+
+    // The membrane stayed inside range for the whole phase.
+    for (int n = 0; n < 64; n++) begin
+      check_reg(32'h0100 + n * 4, 32'd0, $sformatf("V1[%0d] counter", n));
+    end
+    for (int l = 1; l < 12; l++) begin
+      check_reg(32'h0200 + l * 4, 32'd0, $sformatf("V2[%0d] counter", l));
+    end
+  endtask
+
+  // ---------------------------------------------------------------------
+  // Phase 3: spike buffer refill beyond eight indices.
+  //
+  // The 19 listed spikes are positions 0..18, so FETCH_SPIKES runs three
+  // times: 8 at offset 0, 8 at offset 16 and 8 at offset 32. The engine only
+  // uses positions 16..18 from the last batch. Position 19 carries a sentinel
+  // index whose row adds 7 to every lane, and positions 20..23 have empty
+  // rows. The hidden voltages must equal the sum of the 19 listed rows.
+  // ---------------------------------------------------------------------
+  task automatic run_refill_phase;
+    logic [31:0] exp32;
+    int expect_list [0:7];
+
+    init_mem_refill();
+    for (int i = 0; i < 8; i++) expect_list[i] = 16 + i;
+
+    write_reg(32'h0008, SPIKE_PTR);
+    write_reg(32'h000C, W1_PTR);
+    write_reg(32'h0010, W2_PTR);
+    write_reg(32'h0014, {16'd32768, 16'(N_REFILL)});   // beta 1.0, 19 spikes
+    write_reg(32'h0018, {16'd100, 16'd32767});         // no hidden or output fire
+
+    step_once("refill");
+
+    // The final fetch batch must come from spike_ptr + 32 bytes.
+    if (fetch_seen !== 3) begin
+      $display("FAIL id=%0d mode=%0d refill fetch batches %0d expected 3",
+               ID, WEIGHTS_0213, fetch_seen);
+      $fatal(1);
+    end
+    if (fetch_addr[0] !== SPIKE_PTR || fetch_addr[1] !== SPIKE_PTR + 32'd16
+        || fetch_addr[2] !== SPIKE_PTR + 32'd32) begin
+      $display("FAIL id=%0d mode=%0d refill fetch addrs %h %h %h expected %h %h %h",
+               ID, WEIGHTS_0213, fetch_addr[0], fetch_addr[1], fetch_addr[2],
+               SPIKE_PTR, SPIKE_PTR + 32'd16, SPIKE_PTR + 32'd32);
+      $fatal(1);
+    end
+
+    // The buffer retains the short final batch, including the sentinel at
+    // position 19 and the four padding positions.
+    for (int i = 0; i < 8; i++) begin
+      if (dut.spike_buf_q[i] !== 16'(expect_list[i])) begin
+        $display("FAIL id=%0d mode=%0d refill spike_buf[%0d]=%0d expected=%0d",
+                 ID, WEIGHTS_0213, i, dut.spike_buf_q[i], expect_list[i]);
         $fatal(1);
       end
     end
 
-    repeat (2) @(negedge clk);
-    if (dut.state !== 3'd0) begin
-      $display("FAIL id=%0d mode=%0d did not return to IDLE", ID, WEIGHTS_0213);
-      $fatal(1);
+    // Every hidden lane is the sum of exactly the 19 listed rows.
+    for (int n = 0; n < 64; n++) begin
+      longint wide = 0;
+      for (int idx = 0; idx < N_REFILL; idx++) wide += w1_refill(idx, n);
+      exp_v1[n] = wide;
+      exp32 = wide[31:0];
+      check_reg(32'h0100 + n * 4, exp32, $sformatf("V1[%0d] refill", n));
     end
 
-    check_all();
+    // No hidden or output neuron fired, so the sentinel row did not land.
+    check_reg(32'h0030, 32'd0, "H_FIRED[31:0] refill");
+    check_reg(32'h0034, 32'd0, "H_FIRED[63:32] refill");
+    check_reg(32'h0020, 32'd0, "OUT_SPIKES refill");
+    check_reg(32'h0024, 32'd0, "OUT_CNT[3:0] refill");
+    check_reg(32'h0028, 32'd0, "OUT_CNT[7:4] refill");
+    check_reg(32'h002C, 32'd0, "OUT_CNT[10:8] refill");
+    for (int l = 0; l < 12; l++) begin
+      check_reg(32'h0200 + l * 4, 32'd0, $sformatf("V2[%0d] refill", l));
+    end
+    if (dut.h_mask_q !== 64'd0) begin
+      $display("FAIL id=%0d mode=%0d refill h_mask_q=%h expected=0",
+               ID, WEIGHTS_0213, dut.h_mask_q);
+      $fatal(1);
+    end
+  endtask
+
+  // ---------------------------------------------------------------------
+  // Phase 4: negative saturation from weight accumulation.
+  //
+  // V1[0] starts at INT32_MIN + 300. Four input rows add -127 each to lane 0,
+  // which takes the wide sum to INT32_MIN - 208. A single clamp at FIRE
+  // commits 0x80000000 and the threshold test does not fire because th1 is
+  // zero. If the sum were kept in 32 bits without the clamp it would wrap to
+  // 2147483440, fire and commit that positive value.
+  // ---------------------------------------------------------------------
+  task automatic run_negative_phase;
+    init_mem_negative();
+
+    write_reg(32'h0008, SPIKE_PTR);
+    write_reg(32'h000C, W1_PTR);
+    write_reg(32'h0010, W2_PTR);
+    write_reg(32'h0014, {16'd32768, 16'd4});           // beta 1.0, four spikes
+    write_reg(32'h0018, {16'd100, 16'd0});             // th1 = 0, th2 = 100
+    write_reg(32'h0100, NEG_PRELOAD);
+    check_reg(32'h0100, NEG_PRELOAD, "V1[0] negative preload");
+
+    step_once("negative");
+
+    check_reg(32'h0100, 32'h8000_0000, "V1[0] negative clamp");
+    check_reg(32'h0030, 32'd0, "H_FIRED[31:0] negative");
+    check_reg(32'h0034, 32'd0, "H_FIRED[63:32] negative");
+    check_reg(32'h0020, 32'd0, "OUT_SPIKES negative");
+    check_reg(32'h0024, 32'd0, "OUT_CNT[3:0] negative");
+    check_reg(32'h0028, 32'd0, "OUT_CNT[7:4] negative");
+    check_reg(32'h002C, 32'd0, "OUT_CNT[10:8] negative");
+    if (dut.h_mask_q !== 64'd0) begin
+      $display("FAIL id=%0d mode=%0d negative h_mask_q=%h expected=0",
+               ID, WEIGHTS_0213, dut.h_mask_q);
+      $fatal(1);
+    end
+    for (int n = 1; n < 64; n++) begin
+      check_reg(32'h0100 + n * 4, 32'd0, $sformatf("V1[%0d] negative", n));
+    end
+    for (int l = 0; l < 12; l++) begin
+      check_reg(32'h0200 + l * 4, 32'd0, $sformatf("V2[%0d] negative", l));
+    end
+  endtask
+
+  // ---------------------------------------------------------------------
+  // Test sequence.
+  // ---------------------------------------------------------------------
+  initial begin
+    wait (rst_ni == 1'b1);
+    repeat (3) @(negedge clk);
+
+    run_weight_phase();
+
+    do_soft_reset();
+    run_counter_phase();
+
+    do_soft_reset();
+    run_refill_phase();
+
+    do_soft_reset();
+    run_negative_phase();
 
     $display("WEIGHTS_0213=%0d HARNESS PASS", WEIGHTS_0213);
     done = 1'b1;
@@ -382,20 +656,24 @@ endmodule
 module tb_weights;
   logic clk = 0;
   always #5 clk = ~clk;
-  logic rst_n = 0;
+  logic rst_base = 0;
+  logic rst_n;
+  logic req1, req0;
+
+  assign rst_n = rst_base && !(req1 || req0);
 
   tb_weights_harness #(.WEIGHTS_0213(1'b1), .ID(1)) u_mode1 (
-    .clk(clk), .rst_ni(rst_n)
+    .clk(clk), .rst_ni(rst_n), .soft_rst_req(req1)
   );
 
   tb_weights_harness #(.WEIGHTS_0213(1'b0), .ID(0)) u_mode0 (
-    .clk(clk), .rst_ni(rst_n)
+    .clk(clk), .rst_ni(rst_n), .soft_rst_req(req0)
   );
 
   initial begin
-    rst_n = 1'b0;
+    rst_base = 1'b0;
     repeat (5) @(negedge clk);
-    rst_n = 1'b1;
+    rst_base = 1'b1;
     wait (u_mode1.done && u_mode0.done);
     repeat (2) @(negedge clk);
     $display("INT32 WEIGHTS PASS");

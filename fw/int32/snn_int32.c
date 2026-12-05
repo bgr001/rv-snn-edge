@@ -94,7 +94,8 @@ void snn_process_step(snn_state_t *s, uint32_t step,
     int n_out = fire32(s->v2, N_OUT_PAD, TH2, out);
     for (int k = 0; k < n_out; k++) {
         int j = out[k];
-        if (j < N_OUT) s->counts[j]++;
+        /* The hardware counter is 8 bits and saturates at 255. */
+        if (j < N_OUT && s->counts[j] < 255u) s->counts[j]++;
     }
 
     if (n > BITMAP_WORDS) {
