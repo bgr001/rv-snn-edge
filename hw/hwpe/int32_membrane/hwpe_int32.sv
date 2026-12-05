@@ -78,8 +78,10 @@ module snn_hwpe #(
   // --- Registers in Block 4 (Datapath) -> Read by Blocks 1, 2 ---
   logic signed [31:0] V1_q [0:63];       // 64 Hidden neuron voltages, signed 32-bit
   logic signed [31:0] V2_q [0:11];       // 12 Output neuron voltages, signed 32-bit
-  logic signed [31:0] V1_d [0:63];
-  logic signed [31:0] V2_d [0:11];
+  logic signed [35:0] V1_d [0:63];       // Wide next-state so a step cannot wrap
+  logic signed [35:0] V2_d [0:11];
+  logic signed [35:0] V1_acc_q [0:63];   // Wide working accumulator for one step
+  logic signed [35:0] V2_acc_q [0:11];
   logic [63:0]        h_mask_q;          // 64-bit Hidden Spike Checklist
   logic [63:0]        h_mask_d;          // Next hidden spike mask, to be driven by Block 4
   logic [63:0]        h_fired_q;         // Last hidden firing result, retained for CPU checks.
@@ -410,33 +412,48 @@ end
   // BLOCK 4: 16-LANE NEURON DATAPATH & STATE FLIP-FLOPS (The Muscle)
   // =========================================================================
   // - 16 parallel math lanes (weight adder + Q31 decay multiplier)
-  // - Updates V1_q[0..63] and V2_q[0..11] on DECAY, ACCUM_L1 (via r_beat_q), ACCUM_L2
-  // - Clamps V1_q/V2_q to int32, checks V > TH, resets V -= TH, and updates h_mask_q / out_spikes_q
+  // - Fills wide accumulators on DECAY, then adds weights in ACCUM_L1 and ACCUM_L2
+  // - Clamps the wide value to int32 at FIRE, checks V > TH, resets V -= TH
+  // - Commits the 32-bit V1_q and V2_q once per step and updates h_mask_q / out_spikes_q
+  function automatic logic signed [35:0] weight36(input logic [7:0] byte_in);
+    weight36 = 36'($signed(byte_in)); // Sign-extend a packed int8 weight into the wide lane
+  endfunction
+
+  function automatic logic signed [31:0] clip32(input logic signed [35:0] wide_in);
+    if (wide_in > 36'sd2147483647)
+      clip32 = 32'sd2147483647;
+    else if (wide_in < -36'sd2147483648)
+      clip32 = 32'sh80000000;
+    else
+      clip32 = wide_in[31:0];
+  endfunction
+
   always_comb begin : block4_datapath_lanes_comb
     // [Block 4 Combinational 16-Lane Math Goes Here]
         h_mask_d = h_mask_q;
         out_spikes_d = out_spikes_q;
         out_cnt_d = out_cnt_q;
         for (int i = 0; i < 64; i++) begin
-            V1_d[i] = V1_q[i];
+            V1_d[i] = V1_acc_q[i];
         end
 
         for (int i = 0; i < 12; i++) begin
-            V2_d[i] = V2_q[i];
+            V2_d[i] = V2_acc_q[i];
         end
     case(state)
     DECAY: begin
         if(decay_cnt_q!=4) begin
             for (int lane = 0; lane < 16; lane++) begin
                V1_d[decay_cnt_q*16 + lane] =
-                   32'((64'(V1_q[decay_cnt_q*16 + lane])
-                        * $signed({beta_scale_q, 16'b0}) + 64'sd1073741824) >>> 31);
+                   36'((64'(V1_q[decay_cnt_q*16 + lane])
+                        * $signed({1'b0, beta_scale_q, 16'b0}) + 64'sd1073741824) >>> 31);
             end
         end
         else begin
             for (int lane = 0; lane < 12; lane++) begin
                V2_d[lane] =
-                   32'((64'(V2_q[lane]) * $signed({beta_scale_q, 16'b0}) + 64'sd1073741824) >>> 31);
+                   36'((64'(V2_q[lane])
+                        * $signed({1'b0, beta_scale_q, 16'b0}) + 64'sd1073741824) >>> 31);
             end
         end
     end
@@ -445,16 +462,16 @@ end
             // Build a fresh spike mask after every weight has been added.
             h_mask_d = 64'd0;
             for (int i = 0; i < 64; i++) begin
-                // Clamp to the signed 32-bit range before checking the threshold.
-                if (V1_d[i] > 32'sd2147483647) begin
-                    V1_d[i] = 32'sd2147483647;
-                end else if (V1_d[i] < 32'sh80000000) begin
-                    V1_d[i] = 32'sh80000000;
+                // Clamp the wide next-state to the signed 32-bit range before checking the threshold.
+                if (V1_d[i] > 36'sd2147483647) begin
+                    V1_d[i] = 36'sd2147483647;
+                end else if (V1_d[i] < -36'sd2147483648) begin
+                    V1_d[i] = -36'sd2147483648;
                 end
 
-                if (V1_d[i] > 32'(th1_q)) begin
+                if (V1_d[i] > $signed(36'(th1_q))) begin
                     h_mask_d[i] = 1'b1;
-                    V1_d[i] = V1_d[i] - 32'(th1_q);
+                    V1_d[i] = V1_d[i] - $signed(36'(th1_q));
                 end
             end
         end
@@ -470,15 +487,15 @@ end
             out_spikes_d = 11'd0;
             // Only entries 0..10 are real output classes; entry 11 is padding.
             for (int i = 0; i < 11; i++) begin
-                if (V2_d[i] > 32'sd2147483647) begin
-                    V2_d[i] = 32'sd2147483647;
-                end else if (V2_d[i] < 32'sh80000000) begin
-                    V2_d[i] = 32'sh80000000;
+                if (V2_d[i] > 36'sd2147483647) begin
+                    V2_d[i] = 36'sd2147483647;
+                end else if (V2_d[i] < -36'sd2147483648) begin
+                    V2_d[i] = -36'sd2147483648;
                 end
 
-                if (V2_d[i] > 32'(th2_q)) begin
+                if (V2_d[i] > $signed(36'(th2_q))) begin
                     out_spikes_d[i] = 1'b1;
-                    V2_d[i] = V2_d[i] - 32'(th2_q);
+                    V2_d[i] = V2_d[i] - $signed(36'(th2_q));
                     if (out_cnt_q[i] != 8'hFF) begin
                         out_cnt_d[i] = out_cnt_q[i] + 8'd1;
                     end
@@ -500,16 +517,16 @@ end
                 case (b)
                     0: V1_d[r_beat_q[p]*16 + p*4 + b] =
                            V1_d[r_beat_q[p]*16 + p*4 + b]
-                           + $signed(tcdm_r_data_i[p][7:0]);
+                           + weight36(tcdm_r_data_i[p][7:0]);
                     1: V1_d[r_beat_q[p]*16 + p*4 + b] =
                            V1_d[r_beat_q[p]*16 + p*4 + b]
-                           + (WEIGHTS_0213 ? $signed(tcdm_r_data_i[p][23:16]) : $signed(tcdm_r_data_i[p][15:8]));
+                           + (WEIGHTS_0213 ? weight36(tcdm_r_data_i[p][23:16]) : weight36(tcdm_r_data_i[p][15:8]));
                     2: V1_d[r_beat_q[p]*16 + p*4 + b] =
                            V1_d[r_beat_q[p]*16 + p*4 + b]
-                           + (WEIGHTS_0213 ? $signed(tcdm_r_data_i[p][15:8]) : $signed(tcdm_r_data_i[p][23:16]));
+                           + (WEIGHTS_0213 ? weight36(tcdm_r_data_i[p][15:8]) : weight36(tcdm_r_data_i[p][23:16]));
                     3: V1_d[r_beat_q[p]*16 + p*4 + b] =
                            V1_d[r_beat_q[p]*16 + p*4 + b]
-                           + $signed(tcdm_r_data_i[p][31:24]);
+                           + weight36(tcdm_r_data_i[p][31:24]);
                 endcase
             end
         end
@@ -521,13 +538,13 @@ end
             for (int b = 0; b < 4; b++) begin
                 case (b)
                     0: V2_d[p*4 + b] = V2_d[p*4 + b]
-                                      + $signed(tcdm_r_data_i[p][7:0]);
+                                      + weight36(tcdm_r_data_i[p][7:0]);
                     1: V2_d[p*4 + b] = V2_d[p*4 + b]
-                                      + (WEIGHTS_0213 ? $signed(tcdm_r_data_i[p][23:16]) : $signed(tcdm_r_data_i[p][15:8]));
+                                      + (WEIGHTS_0213 ? weight36(tcdm_r_data_i[p][23:16]) : weight36(tcdm_r_data_i[p][15:8]));
                     2: V2_d[p*4 + b] = V2_d[p*4 + b]
-                                      + (WEIGHTS_0213 ? $signed(tcdm_r_data_i[p][15:8]) : $signed(tcdm_r_data_i[p][23:16]));
+                                      + (WEIGHTS_0213 ? weight36(tcdm_r_data_i[p][15:8]) : weight36(tcdm_r_data_i[p][23:16]));
                     3: V2_d[p*4 + b] = V2_d[p*4 + b]
-                                      + $signed(tcdm_r_data_i[p][31:24]);
+                                      + weight36(tcdm_r_data_i[p][31:24]);
                 endcase
             end
         end
@@ -544,9 +561,11 @@ end
         out_cnt_q <= '0;
         for (int i = 0; i < 64; i++) begin
             V1_q[i] <= 0;
+            V1_acc_q[i] <= 0;
         end
         for (int i = 0; i < 12; i++) begin
             V2_q[i] <=0;
+            V2_acc_q[i] <= 0;
         end
     end
     else if(clear_state) begin
@@ -556,9 +575,11 @@ end
         out_cnt_q <= '0;
         for (int i = 0; i < 64; i++) begin
             V1_q[i] <= '0;
+            V1_acc_q[i] <= '0;
         end
         for (int i = 0; i < 12; i++) begin
             V2_q[i] <= '0;
+            V2_acc_q[i] <= '0;
         end
     end
     else begin
@@ -566,13 +587,23 @@ end
         if (state == FIRE_L1 && !reads_in_flight) h_fired_q <= h_mask_d;
         out_spikes_q <= out_spikes_d;
         out_cnt_q <= out_cnt_d;
-        for (int i = 0; i < 64; i++) begin
-            V1_q[i] <= V1_d[i];
+        // V1_acc_q and V2_acc_q hold one step in 36 bits. They follow the
+        // next-state every cycle so a weight that returns after ACCUM still
+        // lands. The named 32-bit state is written once per step from the
+        // clamped and threshold-subtracted value.
+        if (state == IDLE) begin
+            for (int i = 0; i < 64; i++) V1_acc_q[i] <= 36'(V1_q[i]);
+            for (int i = 0; i < 12; i++) V2_acc_q[i] <= 36'(V2_q[i]);
+        end else begin
+            for (int i = 0; i < 64; i++) V1_acc_q[i] <= V1_d[i];
+            for (int i = 0; i < 12; i++) V2_acc_q[i] <= V2_d[i];
+        end
+        if (state == FIRE_L1 && !reads_in_flight) begin
+            for (int i = 0; i < 64; i++) V1_q[i] <= clip32(V1_d[i]);
+        end else if (state == FIRE_L2 && !reads_in_flight) begin
+            for (int i = 0; i < 12; i++) V2_q[i] <= clip32(V2_d[i]);
         end
 
-        for (int i = 0; i < 12; i++) begin
-            V2_q[i] <= V2_d[i];
-        end
         // State aperture for context initialization and untimed verification.
         // Real inference keeps these registers inside the engine between steps.
         if (state == IDLE && !start_step && periph_req_i && !periph_wen_i

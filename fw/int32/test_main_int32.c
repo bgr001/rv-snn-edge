@@ -18,7 +18,7 @@ int main(void)
     unsigned long checks = 0, failures = 0, correct = 0;
     for (int s = 0; s < NM_SAMPLES; s++) {
         snn_reset(&state);
-        for (int k = NM_START[s]; k < NM_START[s + 1]; k++) {
+        for (uint32_t k = NM_START[s]; k < NM_START[s + 1]; k++) {
             snn_process_step(&state, NM_STEP[k],
                              &NM_EVENTS[NM_OFF[k]],
                              NM_OFF[k + 1] - NM_OFF[k]);

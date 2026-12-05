@@ -4,9 +4,11 @@ Three hidden stacks were run at h96 with two, three and four hidden LIF layers. 
 
 | Hidden layers | Weight bytes | Scratchpad left with int32 state |
 |---:|---:|---:|
-| 2 | 206,880 | 54,452 |
-| 3 | 216,096 | 44,852 |
-| 4 | 225,312 | 35,252 |
+| 2 | 206,976 | 54,352 |
+| 3 | 216,192 | 44,752 |
+| 4 | 225,408 | 35,152 |
+
+The weight bytes count the padded twelfth output column of the final weight matrix, and the int32 state counts the padded output lane. A count with eleven outputs would use 100 fewer bytes in each row.
 
 All three configurations fit under the 230,000 byte soft limit and the 262,144 byte hard limit.
 

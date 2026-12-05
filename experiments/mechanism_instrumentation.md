@@ -22,7 +22,7 @@ The adaptation variable has mean 16.2, standard deviation 20.4 and maximum 61.5,
 with 59.4 percent of its entries positive. Per neuron time averages span 0 to
 47.7 with standard deviation 12.7, and the mean within neuron time standard
 deviation is 13.4. The fixed threshold is 1.0 and each adaptation unit adds
-3/128 to it, so the most adapted neurons raise their threshold to about 2.5.
+3/128 to it, so the most adapted neurons raise their threshold to about 2.4.
 Adaptation builds a large and uneven threshold landscape across neurons and
 through time. The adaptive LIF screens still failed to promote.
 

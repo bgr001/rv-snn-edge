@@ -30,12 +30,9 @@ class Model:
         self.w1 = unpack(array(text, 'W1'), self.nh)
         self.w2 = unpack(array(text, 'W2'), self.pad)
         if self.v_bits == 32:
-            beta = self.beta[1] / 32768.0
-            nmax = 1
-            while beta ** nmax * (1 << 31) >= 0.5:
-                nmax += 1
-            self.beta31 = [0] + [min((1 << 31) - 1, round(beta ** n * (1 << 31)))
-                                for n in range(1, nmax)]
+            # The C runtime and the RTL both shift the Q15 table into Q31, so
+            # derive the wide table from the same entries instead of a float power.
+            self.beta31 = [max(0, b) << 16 for b in self.beta]
 
     def decay(self, v, n):
         if n == 0:

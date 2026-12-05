@@ -2,8 +2,6 @@
 #include <limits.h>
 #include <stddef.h>
 
-#define NMAX31 162
-
 static inline int32_t mulsrn31(int32_t x, uint16_t b_q15)
 {
     int64_t b_q31 = (int64_t)b_q15 << 16;
@@ -13,7 +11,7 @@ static inline int32_t mulsrn31(int32_t x, uint16_t b_q15)
 static void decay31(int32_t *v, int n, uint32_t gap)
 {
     if (gap == 0) return;
-    if (gap >= NMAX31 || BETA_POW[gap] == 0) {
+    if (gap >= (uint32_t)NMAX || BETA_POW[gap] == 0) {
         for (int j = 0; j < n; j++) v[j] = 0;
         return;
     }
@@ -32,13 +30,15 @@ static void accumulate32(int32_t *v, const int8_t *w, int n_out,
                          const uint16_t *list, int n)
 {
     static const int perm[4] = {0, 2, 1, 3};
-    for (int k = 0; k < n; k++) {
-        uint32_t i = list[k];
-        const int8_t *row = w + (size_t)i * n_out;
-        for (int j = 0; j < n_out; j++) {
+    for (int j = 0; j < n_out; j++) {
+        int64_t acc = v[j];
+        for (int k = 0; k < n; k++) {
+            uint32_t i = list[k];
+            const int8_t *row = w + (size_t)i * n_out;
             int off = (j / 4) * 4 + perm[j % 4];
-            v[j] = clip32((int64_t)v[j] + row[off]);
+            acc += row[off];
         }
+        v[j] = clip32(acc);
     }
 }
 

@@ -20,6 +20,6 @@ The paired validation gap is 0.1398 with standard deviation 0.0786. Its 95 perce
 
 Longer training helps the reference. The 40-epoch reference gains 4.2 validation points and 4.7 test points over the 20-epoch three-seed reference, so the enabling arm is not harmed by the training length itself.
 
-All 18 runs pass the hardware gate with zero clamps. Reference peaks run from 19,478 to 31,337, which keeps the 32-bit model under tight headroom use. Enabling peaks run from 137,789 to 255,376, between 8,700 and 15,600 times below the int32 limit. The regression is not a clamp, an overflow or a gate veto.
+All 18 runs pass the hardware gate with zero clamps. Reference peaks run from 19,478 to 31,337, which approach the 16-bit limit of 32,767 but leave the 32-bit model with ample headroom. Enabling peaks run from 137,789 to 255,376, between 8,400 and 15,600 times below the int32 limit. The regression is not a clamp, an overflow or a gate veto.
 
 The enabling arm is rejected. Giving the temporal mechanisms a long membrane, no activity cap and a late-weighted readout does not recover an accuracy gain in this recipe. Combined with the mechanism instrumentation, the result says the ideas were active and still unhelpful when their conditions were met. No weaker screen promotes them on this dataset and model size.
