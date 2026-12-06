@@ -45,7 +45,8 @@ and training length. Every later stage depends on this answer.
 These arms need no hardware change and use nine seeds each.
 
 The optimization package combines AdamW, dropout at 0.1, weight decay and
-cosine decay over 80 epochs. It is one arm rather than four, because single-knob
+cosine decay over 64 epochs, the epoch count the two strongest baselines in
+training_recipes.md use. It is one arm rather than four, because single-knob
 changes against a tuned baseline hide interactions.
 
 The augmentation package applies a spatial shift of one to two pixels with
@@ -72,8 +73,9 @@ Fractional cap 8 doubles the voltage scale, so the integer threshold becomes 256
 and peaks roughly double. It is safe under 32-bit voltage and likely fails the
 int16 gate, so it is screened under 32-bit first.
 
-Training for 120 epochs with cosine decay and dropout tests whether the 40-epoch
-budget is the limit.
+Training for 100 epochs with cosine decay and dropout tests whether the 40-epoch
+budget is the limit. The recipe table shows 64 epochs in both SEW-ResNet and PLIF,
+so 100 is already beyond the common budget.
 
 ## Stage 3, convolutional front end
 
@@ -112,6 +114,19 @@ use learnable thresholds (TET) or adaptive thresholds, but those are refinements
 on top of a stronger backbone, not substitutes for it. Our notes also show SNE
 training with the hardware neuron in the loop, DVS-Gesture-Chain studying leak
 and hard reset, and FeNN using adaptive neurons with saturation.
+
+## Recipe-informed choices
+
+The recipe table changes three things. The first is training length: the two
+strongest baselines train for 64 epochs, so our 40 is short and the optimization
+arm should test 64 before anything more exotic. The second is normalization:
+the convolutional baselines use batch normalization or one batch norm per
+timestep, which is standard for accuracy but awkward in integer hardware, so the
+accuracy track may use it while the deployed dense path keeps dropout and weight
+normalization that fold into the weights. The third is the target: most papers
+do not state which loader count they used, and SNE evaluates on a random split,
+so ColibriES at 83 percent on an explicit six-subject test set is the only fair
+external calibration. The plan does not chase the 92.8 number.
 
 ## What not to do
 
