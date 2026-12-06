@@ -94,6 +94,16 @@ below the best single seed at 79.92 and roughly level with the selected shipped
 model at 79.17. It is kept as a fallback and not promoted. The detail is in
 `experiments/stage1_ensemble.md`.
 
+The regularization package was also rejected. Four completed seeds average
+0.8392 validation and 71.03 percent test against 0.8788 and 75.50, so dropout,
+weight decay and cosine at a fixed 40-epoch budget do not close the gap. No
+incomplete seed reaches the reference mean. The detail is in
+`experiments/stage1_regularization.md`.
+
+With both cheap training-only packages rejected, the next lever is architecture
+or training length rather than more optimizer variation. The plan order becomes
+a longer plain schedule, then the convolutional front end.
+
 ## Stage 2, capacity and quantisation
 
 These arms run only if Stage 0 shows underfitting.
