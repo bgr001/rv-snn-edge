@@ -63,6 +63,26 @@ points, while the cache files and seeded random streams matched. No paper we
 read reports this for QAT SNN deployment. It is supporting evidence for the
 numerical-fidelity story, not a standalone paper claim.
 
+## Memory-efficient training
+
+SkiST, Huang et al., DAC 2026, DOI 10.1145/3770743.3803948, reduces the memory
+cost of BPTT fine-tuning rather than improving accuracy. On the spatial side it
+uses low-rank side networks with adaptive rank filtering to shrink the trainable
+parameters. On the temporal side it uses Dynamic Sparse BPTT, which skips
+non-critical timesteps during gradient propagation and compensates with
+exponentially decayed gradients. The abstract reports up to 50 percent less GPU
+memory than full fine-tuning at competitive accuracy, and 23.2 GB against 40.3 GB
+on a 1024-token SNN language model.
+
+This does not change our accuracy plan. The dense h96 model trains from scratch
+in about 25 minutes on one node and is not memory bound, so the method has no
+headroom to recover. It is relevant as prior art for on-device or subject-level
+adaptation, where a shipped model is fine-tuned with a small parameter budget,
+and the sparse BPTT idea could matter if we ever train much longer windows or a
+convolutional model. Adapting on test subjects would violate the subject-disjoint
+protocol, so it stays outside the main result. Only the abstract was accessible;
+the ACM full text returned 403 and no preprint or code repository was found.
+
 ## What this means for us
 
 HWPE is not novel as a concept. The PULP ecosystem has several official HWPE
