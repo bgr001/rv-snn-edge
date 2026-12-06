@@ -1,0 +1,77 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2023.1 (lin64) Build 3865809 Sun May  7 15:04:56 MDT 2023
+| Date         : Sun Dec  6 13:32:28 2026
+| Host         : 15f38e2313e4 running 64-bit Ubuntu 22.04.5 LTS
+| Command      : report_utilization -hierarchical -hierarchical_depth 4 -file reports_hwpe_impl/utilization_hier.rpt
+| Design       : xilinx_pulpissimo
+| Device       : xc7a100tcsg324-1
+| Speed File   : -1
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++---------------------------------+-----------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+|             Instance            |               Module              | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | DSP Blocks |
++---------------------------------+-----------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+| xilinx_pulpissimo               |                             (top) |      57946 |      57934 |       0 |   12 | 24775 |     82 |      0 |         40 |
+|   (xilinx_pulpissimo)           |                             (top) |          0 |          0 |       0 |    0 |     0 |      0 |      0 |          0 |
+|   i_pulpissimo                  |                        pulpissimo |      57946 |      57934 |       0 |   12 | 24775 |     82 |      0 |         40 |
+|     i_apb_demux_addr_decode     |                       addr_decode |         53 |         53 |       0 |    0 |     0 |      0 |      0 |          0 |
+|       i_addr_decode_dync        |                  addr_decode_dync |         53 |         53 |       0 |    0 |     0 |      0 |      0 |          0 |
+|     i_clock_gen                 |                         clock_gen |         25 |         25 |       0 |    0 |    23 |      0 |      0 |          0 |
+|       i_clk_manager             |                   xilinx_clk_mngr |          0 |          0 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         inst                    |           xilinx_clk_mngr_clk_wiz |          0 |          0 |       0 |    0 |     0 |      0 |      0 |          0 |
+|       i_fll_per_bypass_mux      |                   tc_clk_mux2__10 |          0 |          0 |       0 |    0 |     0 |      0 |      0 |          0 |
+|       i_fll_soc_bypass_mux      |                    tc_clk_mux2__9 |          0 |          0 |       0 |    0 |     0 |      0 |      0 |          0 |
+|       i_slow_clk_bypass_mux     |                       tc_clk_mux2 |          0 |          0 |       0 |    0 |     0 |      0 |      0 |          0 |
+|       i_slow_clk_div            |                       clk_int_div |         24 |         24 |       0 |    0 |    15 |      0 |      0 |          0 |
+|         (i_slow_clk_div)        |                       clk_int_div |         24 |         24 |       0 |    0 |    15 |      0 |      0 |          0 |
+|         i_clk_bypass_mux        |                    tc_clk_mux2__8 |          0 |          0 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         i_clk_mux               |                    tc_clk_mux2__7 |          0 |          0 |       0 |    0 |     0 |      0 |      0 |          0 |
+|       i_slow_clk_mngr           |              xilinx_slow_clk_mngr |          1 |          1 |       0 |    0 |     8 |      0 |      0 |          0 |
+|         inst                    |      xilinx_slow_clk_mngr_clk_wiz |          1 |          1 |       0 |    0 |     8 |      0 |      0 |          0 |
+|     i_demux                     |                    apb_demux_intf |          8 |          8 |       0 |    0 |     0 |      0 |      0 |          0 |
+|       i_apb_cdc                 |                         apb_demux |          8 |          8 |       0 |    0 |     0 |      0 |      0 |          0 |
+|     i_err_slv                   |                  apb_err_slv_intf |          1 |          1 |       0 |    0 |     0 |      0 |      0 |          0 |
+|       i_apb_err_slv             |                       apb_err_slv |          1 |          1 |       0 |    0 |     0 |      0 |      0 |          0 |
+|     i_padframe                  |                  padframe_adapter |       2953 |       2953 |       0 |    0 |   288 |      0 |      0 |          0 |
+|       i_apb_to_regbus           |                        apb_to_reg |          1 |          1 |       0 |    0 |     0 |      0 |      0 |          0 |
+|       i_pulpissimo_pads         |               pulpissimo_padframe |       2952 |       2952 |       0 |    0 |   288 |      0 |      0 |          0 |
+|         i_addr_decode           |       addr_decode__parameterized0 |         10 |         10 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         i_all_pads              |      pulpissimo_padframe_all_pads |       2927 |       2927 |       0 |    0 |   288 |      0 |      0 |          0 |
+|         i_config_demuxer        |                         reg_demux |         15 |         15 |       0 |    0 |     0 |      0 |      0 |          0 |
+|     i_rstgen_soc_clk            |                         rstgen__2 |          1 |          1 |       0 |    0 |     4 |      0 |      0 |          0 |
+|       i_rstgen_bypass           |                  rstgen_bypass__2 |          1 |          1 |       0 |    0 |     4 |      0 |      0 |          0 |
+|         (i_rstgen_bypass)       |                  rstgen_bypass__2 |          1 |          1 |       0 |    0 |     4 |      0 |      0 |          0 |
+|         i_tc_clk_mux2_rst_n     |                   tc_clk_mux2__16 |          0 |          0 |       0 |    0 |     0 |      0 |      0 |          0 |
+|         i_tc_clk_mux2_rst_no    |                   tc_clk_mux2__15 |          0 |          0 |       0 |    0 |     0 |      0 |      0 |          0 |
+|     i_soc_domain                |                        soc_domain |      54929 |      54917 |       0 |   12 | 24460 |     82 |      0 |         40 |
+|       i_pulp_soc                |                          pulp_soc |      54929 |      54917 |       0 |   12 | 24460 |     82 |      0 |         40 |
+|         (i_pulp_soc)            |                          pulp_soc |          1 |          1 |       0 |    0 |     1 |      0 |      0 |          0 |
+|         apb2per_newdebug_i      |                           apb2per |          3 |          3 |       0 |    0 |     1 |      0 |      0 |          0 |
+|         axi_master_cdc_i        |                       axi_cdc_src |         75 |         75 |       0 |    0 |    64 |      0 |      0 |          0 |
+|         axi_slave_cdc_i         |                       axi_cdc_dst |         83 |         83 |       0 |    0 |    66 |      0 |      0 |          0 |
+|         boot_rom_i              |                          boot_rom |          0 |          0 |       0 |    0 |     0 |      2 |      0 |          0 |
+|         fc_subsystem_i          |                      fc_subsystem |      26694 |      26694 |       0 |    0 |  5600 |      0 |      0 |         37 |
+|         i_dm_top                |                            dm_top |       4042 |       4042 |       0 |    0 |   739 |      0 |      0 |          0 |
+|         i_dmi_jtag              |                          dmi_jtag |        413 |        413 |       0 |    0 |   426 |      0 |      0 |          0 |
+|         i_event_cdc_src         | cdc_fifo_gray_src__parameterized7 |         15 |         15 |       0 |    0 |    12 |      0 |      0 |          0 |
+|         i_lint_jtag             |                    lint_jtag_wrap |        157 |        157 |       0 |    0 |   207 |      0 |      0 |          0 |
+|         i_soc_interconnect_wrap |             soc_interconnect_wrap |       5838 |       5838 |       0 |    0 |  1072 |      0 |      0 |          0 |
+|         jtag_lint_arbiter_i     |                  tcdm_arbiter_2x1 |         79 |         79 |       0 |    0 |     3 |      0 |      0 |          0 |
+|         jtag_tap_top_i          |                      jtag_tap_top |         41 |         41 |       0 |    0 |    64 |      0 |      0 |          0 |
+|         l2_ram_i                |                 l2_ram_multi_bank |        120 |        120 |       0 |    0 |     0 |     80 |      0 |          0 |
+|         soc_peripherals_i       |                   soc_peripherals |      17445 |      17433 |       0 |   12 | 16205 |      0 |      0 |          3 |
++---------------------------------+-----------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

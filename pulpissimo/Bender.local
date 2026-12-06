@@ -1,0 +1,3 @@
+overrides:
+  pulp_soc: { path: "hw/custom_ips/pulp_soc" }
+  cv32e40p: { path: "hw/custom_ips/cv32e40p" }

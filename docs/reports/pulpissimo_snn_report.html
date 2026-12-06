@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PULPissimo Integration: Custom CV32E40P, SNN HWPE, and Nexys A7-100T Implementation</title>
+<style>
+  @page {
+    size: letter;
+    margin: 0.85in 0.85in 0.8in 0.85in;
+    @top-left {
+      content: "ENS491/492 GRADUATION PROJECT — PULPISSIMO SNN INTEGRATION";
+      font-family: "Charter", "Bitstream Charter", Georgia, serif;
+      font-size: 8.2pt;
+      letter-spacing: 0.25pt;
+      color: #111;
+      vertical-align: bottom;
+      border-bottom: 0.6pt solid #111;
+      padding-bottom: 3pt;
+      margin-bottom: 14pt;
+    }
+    @top-right {
+      content: counter(page) "/" counter(pages);
+      font-family: "Charter", "Bitstream Charter", Georgia, serif;
+      font-size: 8.6pt;
+      color: #111;
+      vertical-align: bottom;
+      border-bottom: 0.6pt solid #111;
+      padding-bottom: 3pt;
+      margin-bottom: 14pt;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: "Charter", "Bitstream Charter", Georgia, "Times New Roman", serif;
+    font-size: 9.9pt;
+    line-height: 1.4;
+    color: #111;
+    margin: 0;
+    padding: 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  /* Title Block — ETH Computer Architecture Lab Style */
+  .title-block {
+    text-align: center;
+    margin-top: 2pt;
+    margin-bottom: 14pt;
+  }
+  .title-block h1 {
+    font-size: 16.5pt;
+    font-weight: 700;
+    line-height: 1.22;
+    margin: 0 0 9pt 0;
+    letter-spacing: -0.1pt;
+  }
+  .meta-line {
+    font-size: 9.2pt;
+    font-variant: small-caps;
+    line-height: 1.4;
+    margin: 1.5pt 0;
+    color: #111;
+  }
+  .meta-date {
+    font-size: 9.2pt;
+    font-variant: small-caps;
+    margin-top: 5pt;
+    color: #111;
+  }
+
+  /* Headings */
+  h2 {
+    font-size: 11.8pt;
+    font-weight: 700;
+    margin: 12pt 0 4.5pt 0;
+    padding: 0;
+    text-align: left;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 10.3pt;
+    font-weight: 700;
+    margin: 9pt 0 3.5pt 0;
+    padding: 0;
+    text-align: left;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  p {
+    margin: 0 0 6pt 0;
+  }
+
+  .lead {
+    font-weight: 700;
+  }
+
+  /* Lists */
+  ul, ol {
+    margin: 2.5pt 0 6.5pt 0;
+    padding-left: 17pt;
+  }
+  li {
+    margin-bottom: 2.5pt;
+  }
+
+  /* Monospace inline & blocks */
+  code {
+    font-family: "Menlo", "SF Mono", "DejaVu Sans Mono", monospace;
+    font-size: 8.4pt;
+    color: #111;
+    hyphens: none;
+  }
+  pre {
+    font-family: "Menlo", "SF Mono", "DejaVu Sans Mono", monospace;
+    font-size: 8.1pt;
+    line-height: 1.36;
+    background: #f7f7f7;
+    border-left: 1.5pt solid #888;
+    padding: 5pt 8pt;
+    margin: 4.5pt 0 7.5pt 0;
+    white-space: pre;
+    text-align: left;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Booktabs Tables — matching ETH Lab 2 p.3 */
+  .table-wrap {
+    margin: 6pt 0 8pt 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 3pt 0;
+    font-size: 8.7pt;
+    line-height: 1.3;
+    text-align: left;
+    hyphens: none;
+  }
+  thead th {
+    border-top: 1.1pt solid #111;
+    border-bottom: 0.6pt solid #111;
+    padding: 3.8pt 4.5pt;
+    text-align: left;
+    font-weight: 700;
+    vertical-align: bottom;
+  }
+  tbody td {
+    padding: 3pt 4.5pt;
+    vertical-align: top;
+    border: none;
+    hyphens: none;
+  }
+  tbody tr:last-child td {
+    border-bottom: 1.1pt solid #111;
+  }
+  tbody tr.rule-above td {
+    border-top: 0.5pt solid #777;
+  }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  th.num {
+    text-align: right;
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .table-caption {
+    font-size: 8.6pt;
+    line-height: 1.34;
+    margin: 2pt 0 0 0;
+    text-align: justify;
+    color: #222;
+  }
+
+  /* Figure container */
+  .figure {
+    margin: 6pt 0 8pt 0;
+    text-align: center;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .figure-caption {
+    font-size: 8.6pt;
+    line-height: 1.34;
+    margin-top: 3pt;
+    text-align: justify;
+    color: #222;
+  }
+
+  .footnote {
+    font-size: 8.2pt;
+    line-height: 1.32;
+    color: #222;
+    border-top: 0.5pt solid #555;
+    padding-top: 3.5pt;
+    margin-top: 6pt;
+    margin-bottom: 4pt;
+    text-align: justify;
+  }
+</style>
+</head>
+<body>
+
+<div class="title-block">
+  <h1>PULPissimo Integration: Custom CV32E40P, SNN HWPE,<br>and Nexys A7-100T Implementation</h1>
+  <div class="meta-line">Project: Event-Driven SNN Engine on PULPissimo (DVS Gesture 2048 &rarr; 96 &rarr; 11)</div>
+  <div class="meta-line">Target FPGA: Xilinx Artix-7 xc7a100tcsg324-1 (Digilent Nexys A7-100T) &nbsp;&middot;&nbsp; Vivado 2023.1 &nbsp;&middot;&nbsp; Verilator 5.054</div>
+  <div class="meta-date">Date: December 6, 2026</div>
+</div>
+
+<h2>1. Overview</h2>
+<p>
+This report documents how the custom <code>CV32E40P</code> instructions (<code>snn.acc.lo</code>/<code>snn.acc.hi</code>) and the parameterized 96-neuron SNN Hardware Processing Engine (<code>snn_hwpe</code>) were connected into upstream PULPissimo, verified in full-SoC Verilator simulation, and implemented for the Nexys A7-100T FPGA. Every interconnect path, L2 memory constraint, interrupt register, and Vivado synthesis/post-route number below maps directly to the active RTL.
+</p>
+<p>
+All three milestones are verified: (i) local Bender overrides inject custom <code>pulp_soc</code> and <code>cv32e40p</code> packages cleanly without altering upstream checkouts; (ii) full-SoC Verilator simulation executes a 256-timestep DVS Gesture recording (24,366 events) bit-exact against the reference model while clock-gating the CPU with <code>wfi</code> between hardware interrupts; and (iii) Vivado <code>synth_1</code> and <code>impl_1</code> close setup and hold timing with zero failing endpoints and produce a flashable <code>3.7 MB</code> bitstream (<code>xilinx_pulpissimo.bit</code>) without removing any peripherals.
+</p>
+
+<h2>2. Connecting Custom Hardware to PULPissimo Interconnects</h2>
+<p>
+PULPissimo provides a built-in Fabric Controller (FC) accelerator slot inside <code>fc_subsystem.sv</code>. Rather than adding new top-level buses, <code>snn_hwpe</code> connects directly to PULPissimo&rsquo;s three existing HWPE interfaces: an APB slave for control registers, a 4-port TCDM master for parallel L2 SRAM reads, and an event line routed through the SoC Event Generator for interrupt-driven CPU wakeup. Figure 1 shows the complete signal and bus map.
+</p>
+
+<div class="figure">
+<svg viewBox="0 0 700 292" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: Charter, Georgia, serif;">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#111"/>
+    </marker>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <!-- Outer pulp_soc boundary -->
+  <rect x="4" y="4" width="692" height="284" fill="none" stroke="#444" stroke-width="0.85" stroke-dasharray="4,3"/>
+  <text x="12" y="16" font-size="8.2" font-weight="700" fill="#333">pulp_soc (hw/custom_ips/pulp_soc)</text>
+
+  <!-- fc_subsystem box -->
+  <rect x="14" y="24" width="272" height="172" fill="#fafafa" stroke="#111" stroke-width="0.95"/>
+  <text x="22" y="37" font-size="8.2" font-weight="700" fill="#111">fc_subsystem (USE_FPU=0, USE_HWPE=1)</text>
+
+  <!-- CV32E40P -->
+  <rect x="24" y="46" width="112" height="58" fill="#fff" stroke="#111" stroke-width="1"/>
+  <text x="80" y="61" font-size="8.7" font-weight="700" text-anchor="middle">CV32E40P Core</text>
+  <text x="80" y="73" font-size="7.3" text-anchor="middle" font-family="Menlo, monospace">snn.acc.lo/hi</text>
+  <text x="80" y="84" font-size="7.1" text-anchor="middle" fill="#333">0x2B, f3=5, f7=0/1</text>
+  <text x="80" y="95" font-size="7.1" text-anchor="middle" fill="#333">WFI &rarr; core_sleep_o</text>
+
+  <!-- apb_interrupt_cntrl -->
+  <rect x="164" y="46" width="112" height="58" fill="#fff" stroke="#111" stroke-width="0.95"/>
+  <text x="220" y="61" font-size="8.1" font-weight="700" text-anchor="middle">apb_interrupt_cntrl</text>
+  <text x="220" y="73" font-size="7.1" text-anchor="middle" font-family="Menlo, monospace">0x1A10_9000</text>
+  <text x="220" y="84" font-size="7.1" text-anchor="middle" fill="#333">Event FIFO &rarr; IRQ 26</text>
+  <text x="220" y="95" font-size="7.1" text-anchor="middle" fill="#333">REG_FIFO (+0x24)</text>
+
+  <!-- apb_interrupt_cntrl -> CV32E40P IRQ 26 -->
+  <line x1="164" y1="75" x2="138" y2="75" stroke="#111" stroke-width="1.05" marker-end="url(#arr)"/>
+  <text x="150" y="69" font-size="6.9" text-anchor="middle" font-weight="700">IRQ 26</text>
+
+  <!-- fc_hwpe -->
+  <rect x="24" y="116" width="252" height="72" fill="#fff" stroke="#111" stroke-width="1"/>
+  <text x="32" y="129" font-size="8.2" font-weight="700">fc_hwpe (wrapper)</text>
+
+  <!-- apb2per inside fc_hwpe -->
+  <rect x="32" y="136" width="84" height="44" fill="#f3f3f3" stroke="#111" stroke-width="0.8"/>
+  <text x="74" y="151" font-size="8" font-weight="700" text-anchor="middle">apb2per</text>
+  <text x="74" y="162" font-size="7" text-anchor="middle" font-family="Menlo, monospace">~periph_we</text>
+  <text x="74" y="173" font-size="6.9" text-anchor="middle" fill="#333">1c wr / 2c rd</text>
+
+  <!-- snn_hwpe inside fc_hwpe -->
+  <rect x="134" y="136" width="134" height="44" fill="#f3f3f3" stroke="#111" stroke-width="0.95"/>
+  <text x="201" y="150" font-size="8.4" font-weight="700" text-anchor="middle">snn_hwpe</text>
+  <text x="201" y="161" font-size="7" text-anchor="middle" font-family="Menlo, monospace">N_HID=96, 0213=1</text>
+  <text x="201" y="172" font-size="7" text-anchor="middle" fill="#333">4&times; TCDM Rd &middot; evt_o</text>
+
+  <!-- apb2per -> snn_hwpe -->
+  <line x1="116" y1="158" x2="132" y2="158" stroke="#111" stroke-width="1" marker-end="url(#arr)"/>
+
+  <!-- soc_interconnect_wrap -->
+  <rect x="346" y="24" width="140" height="172" fill="#fafafa" stroke="#111" stroke-width="0.95"/>
+  <text x="416" y="37" font-size="8.2" font-weight="700" text-anchor="middle">soc_interconnect_wrap</text>
+
+  <rect x="353" y="46" width="126" height="58" fill="#fff" stroke="#111" stroke-width="0.85"/>
+  <text x="416" y="62" font-size="8" font-weight="700" text-anchor="middle">Contiguous Crossbar</text>
+  <text x="416" y="75" font-size="7.1" text-anchor="middle" fill="#333">CPU instr/data &rarr; Pri L2,</text>
+  <text x="416" y="86" font-size="7.1" text-anchor="middle" fill="#333">Boot ROM, APB Periphs</text>
+
+  <rect x="353" y="116" width="126" height="72" fill="#fff" stroke="#111" stroke-width="0.95"/>
+  <text x="416" y="132" font-size="8" font-weight="700" text-anchor="middle">Interleaved Crossbar</text>
+  <text x="416" y="144" font-size="7.1" text-anchor="middle" fill="#333">4-bank word-striped</text>
+  <text x="416" y="155" font-size="7" text-anchor="middle" font-family="Menlo, monospace">bank = addr[3:2]</text>
+  <text x="416" y="167" font-size="6.9" text-anchor="middle" fill="#333">HWPE restricted here</text>
+  <text x="416" y="177" font-size="6.8" text-anchor="middle" fill="#444">(else 0xBADACCE5)</text>
+
+  <!-- L2 SRAM Banks -->
+  <rect x="524" y="24" width="162" height="172" fill="#fafafa" stroke="#111" stroke-width="0.95"/>
+  <text x="605" y="37" font-size="8.2" font-weight="700" text-anchor="middle">l2_ram_multi_bank (320 KB)</text>
+
+  <rect x="534" y="46" width="142" height="58" fill="#fff" stroke="#111" stroke-width="0.85"/>
+  <text x="605" y="59" font-size="7.9" font-weight="700" text-anchor="middle">Private Banks 0 &amp; 1 (64 KB)</text>
+  <text x="605" y="70" font-size="7" text-anchor="middle" font-family="Menlo, monospace">0x1C00_0000–0x1C00_FFFF</text>
+  <text x="605" y="81" font-size="7" text-anchor="middle" fill="#333">Vectors, Code, Stack, Bitmap</text>
+  <text x="605" y="92" font-size="6.9" text-anchor="middle" fill="#444">16 RAMB36 &middot; Zero HWPE traffic</text>
+
+  <rect x="534" y="114" width="142" height="74" fill="#fff" stroke="#111" stroke-width="0.95"/>
+  <text x="605" y="128" font-size="7.9" font-weight="700" text-anchor="middle">4 Interleaved Banks (256 KB)</text>
+  <text x="605" y="139" font-size="7" text-anchor="middle" font-family="Menlo, monospace">0x1C01_0000–0x1C08_FFFF</text>
+  <text x="605" y="151" font-size="7" text-anchor="middle" fill="#333">W1 (196.6 KB) + W2 (1.2 KB)</text>
+  <text x="605" y="162" font-size="7" text-anchor="middle" fill="#333">spike_list (4 KB) + Events</text>
+  <text x="605" y="173" font-size="6.9" text-anchor="middle" fill="#444">64 RAMB36 &middot; 4 reads / cycle</text>
+
+  <!-- soc_peripherals box at bottom -->
+  <rect x="14" y="220" width="672" height="58" fill="#fafafa" stroke="#111" stroke-width="0.95"/>
+  <text x="22" y="233" font-size="8.2" font-weight="700">soc_peripherals (APB Bus 0x1A10_0000–0x1A10_FFFF)</text>
+
+  <rect x="24" y="240" width="166" height="31" fill="#fff" stroke="#111" stroke-width="0.85"/>
+  <text x="107" y="253" font-size="7.8" font-weight="700" text-anchor="middle">APB Decode &rarr; HWPE Slave</text>
+  <text x="107" y="264" font-size="7.1" text-anchor="middle" font-family="Menlo, monospace">0x1A10_C000–0x1A10_CFFF</text>
+
+  <rect x="208" y="240" width="224" height="31" fill="#fff" stroke="#111" stroke-width="0.85"/>
+  <text x="320" y="253" font-size="7.8" font-weight="700" text-anchor="middle">soc_event_generator (0x1A10_6000)</text>
+  <text x="320" y="264" font-size="7" text-anchor="middle" font-family="Menlo, monospace">s_events[140] &larr; fc_hwpe.evt_o[0]</text>
+
+  <rect x="450" y="240" width="226" height="31" fill="#fff" stroke="#111" stroke-width="0.85"/>
+  <text x="563" y="253" font-size="7.8" font-weight="700" text-anchor="middle">uDMA Subsystem, Timers, GPIO, Stdout</text>
+  <text x="563" y="264" font-size="7" text-anchor="middle" fill="#333">UART/QSPI DMA &harr; Interleaved L2</text>
+
+  <!-- CLEAN NON-OVERLAPPING WIRING -->
+  <!-- CPU -> Contiguous Crossbar -->
+  <polyline points="286,62 351,62" fill="none" stroke="#111" stroke-width="1" marker-end="url(#arr)"/>
+  <text x="319" y="57" font-size="6.9" text-anchor="middle">Instr/Data</text>
+  <!-- CPU -> Interleaved Crossbar -->
+  <polyline points="286,74 320,74 320,132 351,132" fill="none" stroke="#555" stroke-width="0.85" marker-end="url(#arr-gray)"/>
+
+  <!-- snn_hwpe 4-port TCDM -> Interleaved Crossbar -->
+  <line x1="268" y1="158" x2="351" y2="158" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="320" y="152" font-size="7.1" font-weight="700" text-anchor="middle">4&times; TCDM</text>
+  <text x="320" y="168" font-size="6.7" text-anchor="middle" fill="#333">(32-bit ea.)</text>
+
+  <!-- Crossbars -> L2 Banks -->
+  <line x1="479" y1="74" x2="532" y2="74" stroke="#111" stroke-width="1" marker-end="url(#arr)"/>
+  <line x1="479" y1="152" x2="532" y2="152" stroke="#111" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="506" y="146" font-size="6.9" font-weight="700" text-anchor="middle">4 Banks</text>
+
+  <!-- Contiguous Xbar -> soc_peripherals APB (clean channel between xbar & L2) -->
+  <polyline points="479,92 505,92 505,218" fill="none" stroke="#555" stroke-width="0.9" marker-end="url(#arr-gray)"/>
+  <text x="501" y="211" font-size="6.8" text-anchor="end" fill="#333">AXI-Lite &rarr; APB</text>
+
+  <!-- APB HWPE -> apb2per -->
+  <polyline points="74,240 74,182" fill="none" stroke="#111" stroke-width="1" marker-end="url(#arr)"/>
+  <text x="70" y="212" font-size="6.9" text-anchor="end">APB Cfg</text>
+
+  <!-- snn_hwpe evt_o -> soc_event_generator -->
+  <polyline points="222,180 222,238" fill="none" stroke="#111" stroke-width="1" marker-end="url(#arr)"/>
+  <text x="218" y="212" font-size="6.9" text-anchor="end">evt_o (140)</text>
+
+  <!-- soc_event_generator -> apb_interrupt_cntrl (routed cleanly at x=293, clear of all boxes and labels) -->
+  <polyline points="293,240 293,92 278,92" fill="none" stroke="#111" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr)"/>
+  <text x="297" y="212" font-size="6.9" text-anchor="start">event_fifo</text>
+</svg>
+<div class="figure-caption"><strong>Figure 1:</strong> Signal and bus integration of custom <code>CV32E40P</code> and <code>snn_hwpe</code> inside PULPissimo&rsquo;s <code>pulp_soc</code>. Thick arrows mark the 4-port parallel TCDM data path; the dashed line marks the hardware event FIFO path that raises IRQ 26.</div>
+</div>
+
+<h3>2.1. Control Path (CPU &rarr; APB &rarr; <code>snn_hwpe</code> Registers)</h3>
+<p>
+<span class="lead">Address Space.</span> PULPissimo&rsquo;s peripheral bus (<code>periph_bus_defines.sv</code>) maps the HWPE configuration window to <code>0x1A10_C000&ndash;0x1A10_CFFF</code> (4 KB). CPU loads and stores to this range travel from <code>CV32E40P</code> through the contiguous crossbar to <code>soc_peripherals</code>, which drives <code>apb_slave_hwpe</code> into <code>fc_hwpe.sv</code>.
+</p>
+<p>
+<span class="lead">APB-to-Peripheral Bridge.</span> Inside <code>fc_hwpe.sv</code>, PULPissimo&rsquo;s <code>apb2per</code> bridge translates standard APB transfers (<code>PSEL</code>, <code>PENABLE</code>, <code>PWRITE</code>, <code>PADDR</code>, <code>PWDATA</code>) into the PULP peripheral handshake expected by <code>snn_hwpe</code> (<code>periph_req_i</code>, <code>periph_gnt_o</code>, <code>periph_wen_i</code>, <code>periph_r_valid_o</code>). Two details are essential in <code>fc_hwpe.sv</code>: (i) <code>periph_we</code> from <code>apb2per</code> is active-high and is inverted (<code>~periph_we</code>) to drive <code>snn_hwpe</code>&rsquo;s active-low <code>periph_wen_i</code>; and (ii) upstream <code>fc_hwpe.sv</code> referenced an undeclared wire <code>periph_r_opc</code>, which we tied to <code>1'b0</code>. Writes complete in 1 cycle (combinational grant); reads complete in 2 cycles (<code>apb2per</code> holds <code>PREADY=0</code> until <code>periph_r_valid_o</code> arrives).
+</p>
+<p>
+<span class="lead">Module Replacement.</span> The stock <code>mac_top_wrap</code> placeholder inside <code>fc_hwpe.sv</code> was replaced with <code>snn_hwpe #(.WEIGHTS_0213(1'b1), .N_HID(96)) i_snn_hwpe</code>. Setting <code>WEIGHTS_0213 = 1'b1</code> consumes the existing packed <code>[w0, w2, w1, w3]</code> weight layout directly from L2 without repacking weights between CPU and HWPE execution.
+</p>
+
+<h3>2.2. Data Path (<code>snn_hwpe</code> &rarr; 4-Port TCDM Crossbar &rarr; L2 SRAM)</h3>
+<p>
+<span class="lead">4-Port TCDM Master.</span> <code>fc_hwpe.sv</code> exposes <code>NB_HWPE_PORTS = 4</code> instances of <code>XBAR_TCDM_BUS.Master</code>, wired 1-to-1 to <code>snn_hwpe</code>&rsquo;s 4 read ports (<code>tcdm_req_o</code>, <code>tcdm_gnt_i</code>, <code>tcdm_add_o</code>, <code>tcdm_wen_o</code>, <code>tcdm_be_o</code>, <code>tcdm_wdata_o</code>, <code>tcdm_r_valid_i</code>, <code>tcdm_r_data_i</code>). During Layer-1 accumulation, <code>snn_hwpe</code> issues 4 consecutive 32-bit word reads (16 int8 weights) per cycle; because PULPissimo&rsquo;s interleaved L2 stripes consecutive words across 4 independent SRAM banks using <code>addr[3:2]</code>, all 4 requests grant in parallel with zero bank conflicts.
+</p>
+<p>
+<span class="lead">Critical Interconnect Constraint.</span> In <code>soc_interconnect.sv</code>, the HWPE master ports connect <em>only</em> to the 4-bank interleaved region (<code>0x1C01_0000&ndash;0x1C08_FFFF</code>). Any HWPE access targeting the 64 KB private banks (<code>0x1C00_0000&ndash;0x1C00_FFFF</code>) hits <code>tcdm_error_slave</code> and returns <code>0xBADACCE5</code>. Table 1 summarizes the L2 partitioning enforced by our linker script.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>L2 Region</th>
+      <th>Address Range</th>
+      <th class="num">Size</th>
+      <th>Access Masters</th>
+      <th>Placed Contents (DVS <code>h96</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="nowrap">Private Bank 0</td>
+      <td class="nowrap"><code>0x1C00_0000&ndash;0x1C00_7FFF</code></td>
+      <td class="num">32 KB</td>
+      <td class="nowrap">CPU only (no HWPE)</td>
+      <td>Vector table, <code>crt0</code>, firmware code, <code>.bss</code></td>
+    </tr>
+    <tr>
+      <td class="nowrap">Private Bank 1</td>
+      <td class="nowrap"><code>0x1C00_8000&ndash;0x1C00_FFFF</code></td>
+      <td class="num">32 KB</td>
+      <td class="nowrap">CPU only (no HWPE)</td>
+      <td>Stack, duplicate-event bitmap (256 B)</td>
+    </tr>
+    <tr>
+      <td class="nowrap">Interleaved 0&ndash;3</td>
+      <td class="nowrap"><code>0x1C01_0000&ndash;0x1C08_FFFF</code></td>
+      <td class="num">256 KB</td>
+      <td class="nowrap">CPU, HWPE (4-port), uDMA</td>
+      <td><code>W1</code> (196.6 KB), <code>W2</code> (1.2 KB), <code>spike_list</code> (4 KB), events/uDMA (~54 KB free)</td>
+    </tr>
+  </tbody>
+</table>
+<div class="table-caption"><strong>Table 1:</strong> PULPissimo 320 KB L2 SRAM layout (80 <code>RAMB36</code> tiles). Keeping CPU code and stack in private banks eliminates instruction-fetch contention while <code>snn_hwpe</code> streams weights from the 4 interleaved banks.</div>
+</div>
+
+<h3>2.3. Interrupt &amp; Sleep Path (<code>snn_hwpe</code> &rarr; Event 140 &rarr; IRQ 26 &rarr; <code>WFI</code>)</h3>
+<p>
+To eliminate busy-polling and allow <code>CV32E40P</code> to clock-gate during SNN inference, <code>snn_hwpe</code>&rsquo;s 1-cycle completion pulse traverses four hardware stages:
+</p>
+<ol>
+  <li><strong>HWPE wrapper (<code>fc_hwpe.sv</code>):</strong> Drives <code>evt_o = {1'b0, s_hwpe_evt}</code> out of <code>fc_subsystem</code>.</li>
+  <li><strong>SoC Event Generator (<code>soc_event_generator.sv</code>, base <code>0x1A10_6000</code>):</strong> <code>soc_peripherals.sv</code> wires <code>fc_hwpe_events_i[0]</code> to <code>s_events[140]</code>. Event masks reset to <code>1</code> (masked); writing <code>~(1u &lt;&lt; 12)</code> to <code>REG_FC_MASK_4</code> (<code>0x1A10_6014</code>) unmasks event 140 so it enters the FC event FIFO.</li>
+  <li><strong>Interrupt Controller (<code>apb_interrupt_cntrl.sv</code>, base <code>0x1A10_9000</code>):</strong> Any non-empty FIFO entry asserts internal line 26. Writing <code>(1u &lt;&lt; 26)</code> to <code>REG_MASK_SET</code> (<code>0x1A10_9004</code>) enables IRQ 26 to the CPU. When the CPU acknowledges IRQ 26, hardware pops the FIFO into <code>REG_FIFO</code> (<code>0x1A10_9024</code>) and clears the pending bit automatically.</li>
+  <li><strong>CPU Vectored Wakeup (<code>CV32E40P</code>):</strong> <code>crt0.S</code> sets <code>mtvec = 0x1C00_0101</code> (vectored mode, 256-byte aligned). Enabling <code>mie[26]</code> and <code>mstatus.MIE</code> lets IRQ 26 un-gate <code>core_sleep_o</code>, jump to slot 26 (<code>irq26_trampoline</code> &rarr; <code>irq26_handler</code>), confirm <code>EU_FIFO == 140</code>, set <code>g_hwpe_done = 1</code>, and return via <code>mret</code>.</li>
+</ol>
+
+<pre>/* Boot-time unmask (once) */
+SOC_EVT_FC_MASK_4 = ~(1u &lt;&lt; 12);               // Unmask event 140 (0 = unmasked)
+EU_MASK_SET       =  (1u &lt;&lt; 26);               // Enable IRQ 26 in apb_interrupt_cntrl
+asm volatile("csrs mie, %0" :: "r"(1u &lt;&lt; 26)); // Enable IRQ 26 in CPU mie CSR
+asm volatile("csrsi mstatus, 8");              // Enable global interrupts (MIE)
+
+/* Per-timestep execution (replaces busy-polling) */
+g_hwpe_done = 0;
+HWPE_REG(0x00) = 1u;                           // Trigger snn_hwpe
+while (!g_hwpe_done) {
+    asm volatile("wfi" ::: "memory");          // Clock-gate CPU until IRQ 26 arrives
+}</pre>
+
+<h3>2.4. Custom CPU Instructions (<code>snn.acc.lo</code> / <code>snn.acc.hi</code>)</h3>
+<p>
+<span class="lead">Encoding Compatibility.</span> PULPissimo checks out <code>cv32e40p</code> commit <code>7a49867</code> (XPULP v1 naming), where major opcode <code>7'h2b</code> is named <code>OPCODE_STORE_POST</code> rather than <code>OPCODE_CUSTOM_1</code>. To preserve the exact software encoding (<code>.insn r 0x2B, 5, 0/1, rd, rs1, rs2</code>) with zero C changes, the decode branch for <code>opcode == 7'h2b</code>, <code>funct3 == 3'b101</code>, <code>funct7 &isin; {7'b0000000, 7'b0000001}</code> was placed at the head of <code>OPCODE_STORE_POST</code> in <code>cv32e40p_decoder.sv</code>. It selects <code>VEC_MODE16</code> and internal ALU ops <code>ALU_SNN_ACC_LO = 7'b1001010</code> / <code>ALU_SNN_ACC_HI = 7'b1001011</code>, reusing the existing partitioned 16-bit adder in <code>cv32e40p_alu.sv</code> with signed int16 saturation.
+</p>
+
+<h2>3. Build Structure &amp; Bender Overrides</h2>
+<p>
+PULPissimo manages its ~40 IP repositories with <strong>Bender</strong> (a Verilog dependency manager and file-list generator). Rather than mutating git checkouts under <code>.bender/</code>, we copied <code>pulp_soc</code> and <code>cv32e40p</code> into <code>pulpissimo/hw/custom_ips/</code> and added <code>pulpissimo/Bender.local</code>:
+</p>
+<pre>overrides:
+  pulp_soc: { path: "hw/custom_ips/pulp_soc" }
+  cv32e40p: { path: "hw/custom_ips/cv32e40p" }</pre>
+<p>
+Running <code>bender --local update</code> redirects both Verilator (<code>bender --local script verilator</code>) and Vivado (<code>bender --local script vivado &gt; compile.tcl</code>) to the same custom RTL tree. Only the files below were added or modified:
+</p>
+<ul>
+  <li><code>pulpissimo/Bender.local</code>: Redirects <code>pulp_soc</code> and <code>cv32e40p</code> to local paths.</li>
+  <li><code>hw/custom_ips/pulp_soc/rtl/fc/snn_hwpe.sv</code>: Parameterized SNN accelerator (<code>N_HID=96</code>, <code>WEIGHTS_0213=1</code>).</li>
+  <li><code>hw/custom_ips/pulp_soc/rtl/fc/fc_hwpe.sv</code>: Instantiates <code>snn_hwpe</code>, fixes <code>per_master_r_opc_i(1'b0)</code>, wires <code>evt_o</code>.</li>
+  <li><code>hw/custom_ips/pulp_soc/rtl/fc/fc_subsystem.sv</code>: Exposes <code>core_sleep</code> internal wire for Verilator sleep-cycle counting.</li>
+  <li><code>hw/custom_ips/pulp_soc/Bender.yml</code>: Removes <code>hwpe-mac-engine</code> and adds <code>rtl/fc/snn_hwpe.sv</code>.</li>
+  <li><code>hw/custom_ips/cv32e40p/rtl/{include/cv32e40p_pkg.sv, cv32e40p_decoder.sv, cv32e40p_alu.sv}</code>: Adds <code>snn.acc.lo/hi</code>.</li>
+  <li><code>target/fpga/pulpissimo-nexys/rtl/xilinx_pulpissimo.v</code>: Sets <code>USE_FPU = 0</code> and <code>USE_HWPE = 1</code> (disabling the unused FPU frees LUTs and DSPs required for <code>snn_hwpe</code> to fit on the Artix-7 100T).</li>
+</ul>
+
+<h2>4. Full-SoC Functional Verification (Verilator)</h2>
+<p>
+Full-SoC RTL simulation runs natively on Apple Silicon using Verilator 5.054 (668 modules of <code>soc_domain</code> compile in <code>13.8 s</code>).<sup>1</sup> Firmware is compiled with <code>riscv32-corev-elf-gcc</code> (<code>-march=rv32imc_zicsr</code>), split into six L2 bank hex files (<code>pri0</code>, <code>pri1</code>, <code>intl0..3</code>), and preloaded into <code>l2_ram_i</code>. Table 2 summarizes the verified full-SoC runs.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>Test Firmware</th>
+      <th>Scope Verified</th>
+      <th class="num">SoC Cycles</th>
+      <th class="num">WFI Sleep</th>
+      <th>Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="nowrap"><code>hello.s19</code></td>
+      <td>Unmodified PULPissimo boot, L2 4-bank R/W, stdout, EOC</td>
+      <td class="num">461</td>
+      <td class="num">0</td>
+      <td class="nowrap"><strong>PASS</strong> (exit 0)</td>
+    </tr>
+    <tr>
+      <td class="nowrap"><code>test_hwpe.s19</code></td>
+      <td><code>snn.acc.lo/hi</code> (normal+sat), APB R/W (96 V1 + 12 V2), 3-step HWPE + IRQ 26</td>
+      <td class="num">133,267</td>
+      <td class="num">210</td>
+      <td class="nowrap"><strong>PASS</strong> (3/3 IRQ 26)</td>
+    </tr>
+    <tr>
+      <td class="nowrap"><code>dvs_h96.s19</code></td>
+      <td>Full DVS Gesture Sample 0: 256 steps, 24,366 events, real <code>h96</code> weights in L2</td>
+      <td class="num">1,004,897</td>
+      <td class="num">165,615</td>
+      <td class="nowrap"><strong>PASS</strong> (bit-exact)</td>
+    </tr>
+  </tbody>
+</table>
+<div class="table-caption"><strong>Table 2:</strong> Cycle-accurate Verilator verification on full PULPissimo <code>soc_domain</code>. In <code>dvs_h96.s19</code>, active CPU <code>mcycle</code> was <code>833,699</code> while total SoC cycles were <code>1,004,897</code> (<code>833,699 + 165,615 &approx; 999,314</code>), directly confirming hardware clock-gating during <code>wfi</code>.</div>
+</div>
+
+<p>
+<span class="lead">DVS Gesture Bit-Exactness.</span> On <code>dvs_h96.s19</code>, all 96 final hidden voltages (<code>v1_err = 0</code>), all 12 final output voltages (<code>v2_err = 0</code>), all 11 output spike counts (<code>cnt_err = 0</code>), and the final class prediction (<code>pred = 0</code>, ground truth <code>label = 0</code>) matched the Python golden vectors bit-for-bit across all 256 timesteps, with <code>256 / 256</code> IRQ 26 interrupts delivered.
+</p>
+
+<div class="footnote">
+  <sup>1</sup>Vivado <code>xsim 2023.1</code> was evaluated first and isolated to a simulator-specific zero-time hang inside <code>axi_xbar_intf</code> (<code>pulp-platform/axi</code> v0.39.3). Native Verilator 5.054 avoids this bug and simulates ~100&times; faster; Vivado is used strictly for FPGA synthesis, place-and-route, and bitstream generation.
+</div>
+
+<h2>5. Nexys A7-100T Vivado Synthesis &amp; Implementation Results</h2>
+<p>
+Vivado 2023.1 was run inside <code>vivado_container</code> targeting <code>xc7a100tcsg324-1</code> with the stock Nexys clock constraints (<code>10 MHz</code> FC clock, <code>5 MHz</code> peripheral clock, <code>8 MHz</code> slow clock; <code>-flatten_hierarchy none -sfcu</code> for synthesis; <code>RuntimeOptimized</code> directive for <code>impl_1</code> with <code>pre_opt_tieoff.tcl</code> tying off unused HyperBus/bootsel/JTAG-TRST pads).
+</p>
+
+<h3>5.1. Baseline vs. Integrated Synthesis &amp; Post-Route Comparison</h3>
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th class="num">Unmod <code>synth_1</code><br>(FPU=1, HWPE=0)</th>
+      <th class="num">Integrated <code>synth_1</code><br>(FPU=0, HWPE=1)</th>
+      <th class="num">Integrated <code>impl_1</code><br>(Post-Route)</th>
+      <th class="num">Nexys A7-100T<br>Available</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="nowrap">Slice LUTs</td>
+      <td class="num">44,309 (69.9%)</td>
+      <td class="num">60,308 (95.1%)</td>
+      <td class="num"><strong>57,946 (91.4%)</strong></td>
+      <td class="num">63,400</td>
+    </tr>
+    <tr>
+      <td class="nowrap">Slice Registers (FFs)</td>
+      <td class="num">24,313 (19.2%)</td>
+      <td class="num">26,754 (21.1%)</td>
+      <td class="num"><strong>24,775 (19.5%)</strong></td>
+      <td class="num">126,800</td>
+    </tr>
+    <tr>
+      <td class="nowrap">Block RAM (<code>RAMB36</code>)</td>
+      <td class="num">82 (60.7%)</td>
+      <td class="num">82 (60.7%)</td>
+      <td class="num"><strong>82 (60.7%)</strong></td>
+      <td class="num">135</td>
+    </tr>
+    <tr>
+      <td class="nowrap">DSP48E1 Blocks</td>
+      <td class="num">12 (5.0%)</td>
+      <td class="num">40 (16.7%)</td>
+      <td class="num"><strong>40 (16.7%)</strong></td>
+      <td class="num">240</td>
+    </tr>
+    <tr class="rule-above">
+      <td class="nowrap">Setup WNS / Failing</td>
+      <td class="num">+8.788 ns / 0</td>
+      <td class="num">+8.788 ns / 0</td>
+      <td class="num"><strong>+12.338 ns / 0</strong></td>
+      <td class="num">62,961 endpts</td>
+    </tr>
+    <tr>
+      <td class="nowrap">Hold WHS / Failing</td>
+      <td class="num">&minus;0.932 ns / 2901</td>
+      <td class="num">&minus;0.932 ns / 2901</td>
+      <td class="num"><strong>+0.047 ns / 0</strong></td>
+      <td class="num">62,961 endpts</td>
+    </tr>
+    <tr>
+      <td class="nowrap">Pulse Width WPWS / Failing</td>
+      <td class="num">+3.000 ns / 0</td>
+      <td class="num">+3.000 ns / 0</td>
+      <td class="num"><strong>+3.000 ns / 0</strong></td>
+      <td class="num">23,505 endpts</td>
+    </tr>
+    <tr class="rule-above">
+      <td class="nowrap">Routed Nets / Errors</td>
+      <td class="num">&mdash;</td>
+      <td class="num">&mdash;</td>
+      <td class="num"><strong>80,651 / 0</strong></td>
+      <td class="num">100% routed</td>
+    </tr>
+    <tr>
+      <td class="nowrap">Est. On-Chip Power</td>
+      <td class="num">0.367 W</td>
+      <td class="num">0.378 W</td>
+      <td class="num"><strong>0.381 W</strong></td>
+      <td class="num">26.7 &deg;C junc.</td>
+    </tr>
+    <tr>
+      <td class="nowrap">Bitstream</td>
+      <td class="num">&mdash;</td>
+      <td class="num">&mdash;</td>
+      <td class="num"><strong>3.7 MB (0 DRC)</strong></td>
+      <td class="num"><code>.bit</code> ready</td>
+    </tr>
+  </tbody>
+</table>
+<div class="table-caption"><strong>Table 3:</strong> Vivado 2023.1 synthesis and post-route implementation results on <code>xc7a100tcsg324-1</code>. Reports archived under <code>pulpissimo/target/fpga/pulpissimo-nexys/{reports_unmod, reports_hwpe, reports_hwpe_impl}/</code>.</div>
+</div>
+
+<h3>5.2. Post-Route Hierarchical Resource Breakdown</h3>
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>Module Instance</th>
+      <th>Function</th>
+      <th class="num">LUTs</th>
+      <th class="num">FFs</th>
+      <th class="num">RAMB36</th>
+      <th class="num">DSPs</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="nowrap"><code>fc_subsystem_i</code></td>
+      <td>Custom <code>CV32E40P</code> (7 DSPs) + <code>snn_hwpe</code> <code>h96</code> (30 DSPs) + IRQ ctrl</td>
+      <td class="num">26,694</td>
+      <td class="num">5,600</td>
+      <td class="num">0</td>
+      <td class="num">37</td>
+    </tr>
+    <tr>
+      <td class="nowrap"><code>soc_peripherals_i</code></td>
+      <td>uDMA (UART, QSPI, I2C, I2S, SDIO, Cam, Hyper, Filter), timers, GPIO</td>
+      <td class="num">17,445</td>
+      <td class="num">16,205</td>
+      <td class="num">0</td>
+      <td class="num">3</td>
+    </tr>
+    <tr>
+      <td class="nowrap"><code>i_soc_interconnect_wrap</code></td>
+      <td>Contiguous &amp; 4-bank interleaved crossbars, AXI bridge</td>
+      <td class="num">5,838</td>
+      <td class="num">1,072</td>
+      <td class="num">0</td>
+      <td class="num">0</td>
+    </tr>
+    <tr>
+      <td class="nowrap"><code>i_dm_top</code> (+ JTAG/DMI)</td>
+      <td>RISC-V Debug Module &amp; JTAG TAP</td>
+      <td class="num">4,771</td>
+      <td class="num">1,439</td>
+      <td class="num">0</td>
+      <td class="num">0</td>
+    </tr>
+    <tr>
+      <td class="nowrap"><code>i_padframe</code></td>
+      <td>Nexys A7 pad multiplexer &amp; IOBUFs</td>
+      <td class="num">2,953</td>
+      <td class="num">288</td>
+      <td class="num">0</td>
+      <td class="num">0</td>
+    </tr>
+    <tr>
+      <td class="nowrap"><code>l2_ram_i</code> + <code>boot_rom_i</code></td>
+      <td>320 KB L2 SRAM (80 BRAM) + Boot ROM (2 BRAM)</td>
+      <td class="num">122</td>
+      <td class="num">0</td>
+      <td class="num">82</td>
+      <td class="num">0</td>
+    </tr>
+    <tr class="rule-above">
+      <td class="nowrap"><strong>Total (<code>xilinx_pulpissimo</code>)</strong></td>
+      <td><strong>Complete post-route FPGA design</strong></td>
+      <td class="num"><strong>57,946</strong></td>
+      <td class="num"><strong>24,775</strong></td>
+      <td class="num"><strong>82</strong></td>
+      <td class="num"><strong>40</strong></td>
+    </tr>
+  </tbody>
+</table>
+<div class="table-caption"><strong>Table 4:</strong> Post-route utilization by major SoC block from <code>reports_hwpe_impl/utilization_hier.rpt</code>.</div>
+</div>
+
+<h3>5.3. Timing Closure &amp; Fit Takeaways</h3>
+<ul>
+  <li><strong>Pre-route vs. post-route hold closure:</strong> Both unmodified and integrated <code>synth_1</code> reported <code>WHS = &minus;0.932 ns</code> (2,901 failing endpoints) because post-synthesis timing uses estimated wire delays prior to clock-tree routing. During <code>impl_1</code>, <code>route_design</code> balanced clock skew and closed hold cleanly at <code>WHS = +0.047 ns</code> (0 failing endpoints).</li>
+  <li><strong>No critical-path penalty from <code>snn_hwpe</code>:</strong> Adding <code>snn_hwpe</code> left post-synthesis setup slack unchanged (<code>+8.788 ns</code>), and post-route setup closed with <code>+12.338 ns</code> margin across all 62,961 endpoints.</li>
+  <li><strong>LUT fit &amp; optional headroom:</strong> <code>opt_design</code> LUT combining reduced total LUTs from <code>95.1%</code> (<code>60,308</code>) to <code>91.4%</code> (<code>57,946</code>), routing all <code>80,651</code> nets with zero errors and generating <code>xilinx_pulpissimo.bit</code> (<code>3.7 MB</code>). All standard peripherals remain intact; if future RTL additions ever require extra routing margin, unused blocks inside <code>soc_peripherals_i</code> (<code>udma_hyper</code>, <code>udma_camera</code>, <code>udma_i2s</code>, <code>udma_filter</code>, <code>apb_adv_timer</code>) can be disabled to reclaim thousands of LUTs without affecting SNN operation.</li>
+</ul>
+
+</body>
+</html>
