@@ -901,8 +901,128 @@ def eval_float(net, loader, dev):
     return correct / total
 
 
+@torch.no_grad()
+def _diag_confusion(net, loader, dev, n_classes=11):
+    """Confusion matrix using the same readout as eval_float."""
+    net.eval()
+    cm = torch.zeros(n_classes, n_classes, dtype=torch.long)
+    for x, y in loader:
+        if RCS:
+            counts = None
+            for crop in rcs_crops(x.to(dev)):
+                c = net(crop).sum(0)
+                counts = c if counts is None else counts + c
+        else:
+            spikes = net(x.to(dev))
+            if WEIGHTED_READOUT:
+                w = torch.arange(1, x.shape[0] + 1, device=spikes.device).double()
+                w = w / max(x.shape[0], 1)
+                counts = (spikes.double() * w[:, None, None]).sum(0)
+            else:
+                if LATE_READOUT or FINAL_READOUT:
+                    spikes = spikes[readout_start(x.shape[0]):]
+                counts = spikes.sum(0)
+        pred = counts.argmax(1).cpu()
+        for t, p in zip(y.view(-1).tolist(), pred.tolist()):
+            if 0 <= int(t) < n_classes:
+                cm[int(t), int(p)] += 1
+    return cm
+
+
+@torch.no_grad()
+def _diag_report(net, train_dl, val_dl, dev, grad_epochs):
+    """Stage 0 diagnostics printed after training (--diagnose only)."""
+    for ep, rec in enumerate(grad_epochs):
+        for name in ("W1", "Wout"):
+            if name not in rec:
+                continue
+            mean, mx, cnt = rec[name]
+            print(f"DIAG grad-norm {name} epoch {ep}: mean {mean:.4e} "
+                  f"max {mx:.4e} ({cnt} steps)", flush=True)
+
+    def hidden_counts(max_batches):
+        counts = None
+        slots = 0
+        batches = 0
+        buf = []
+        handle = net.fc2.register_forward_pre_hook(
+            lambda module, inputs: buf.append(inputs[0].detach()))
+        net.eval()
+        loader = DataLoader(train_dl.dataset, train_dl.batch_size,
+                            shuffle=False, collate_fn=train_dl.collate_fn)
+        try:
+            for x, _ in loader:
+                buf.clear()
+                net(x.to(dev))
+                c = torch.zeros_like(buf[0][0], dtype=torch.double)
+                for s in buf:
+                    c += s.double().sum(0)
+                counts = c if counts is None else counts + c
+                slots += len(buf) * int(buf[0].shape[0])
+                batches += 1
+                if batches >= max_batches:
+                    break
+        finally:
+            handle.remove()
+        return counts, slots, batches
+
+    if len(train_dl.dataset) > 0:
+        counts, slots, batches = hidden_counts(1)
+        rates = counts / max(slots, 1)
+        print(f"DIAG hidden spikes (fixed train batch, {batches} batch, "
+              f"{slots} neuron-timesteps): mean {float(rates.mean()):.4f} "
+              f"spikes/neuron/timestep", flush=True)
+        print(f"DIAG hidden never-fire fraction (fixed batch): "
+              f"{float((counts == 0).float().mean()):.4f}", flush=True)
+        print(f"DIAG hidden per-neuron rate min/median/max: "
+              f"{float(rates.min()):.4f} / {float(rates.median()):.4f} / "
+              f"{float(rates.max()):.4f}", flush=True)
+        counts_all, slots_all, nbatches = hidden_counts(10 ** 9)
+        H_all = int(counts_all.numel())
+        dead_all = int((counts_all == 0).sum())
+        print(f"DIAG dead hidden neurons over full train pass: {dead_all} of {H_all} "
+              f"= {dead_all / H_all:.4f} ({nbatches} batches, "
+              f"{slots_all} neuron-timesteps)", flush=True)
+    else:
+        print("DIAG hidden spikes: no training data available", flush=True)
+
+    layers = [("W1", net.conv if ARCH == "conv" else net.fc1)]
+    if HIDDEN2 > 0:
+        layers += [("W2", net.fc2), ("Wout", net.fc3)]
+    else:
+        layers += [("Wout", net.fc2)]
+    if RSNN:
+        layers.append(("Wrec", net.rec))
+    for name, mod in layers:
+        wq, f = mod.int_weights()
+        qmin, qmax = qrange(mod.bits)
+        wabs = wq.float().abs()
+        print(f"DIAG weights {name}: bits {mod.bits} frac_bits {f} "
+              f"mean|w| {float(wabs.mean()):.4f} "
+              f"max|w| {float(wabs.max()):.0f} "
+              f"frac at +limit {float((wq == qmax).float().mean()):.4f} "
+              f"frac at -limit {float((wq == qmin).float().mean()):.4f} "
+              f"(limit {qmin}..{qmax})", flush=True)
+
+    if val_dl is None:
+        print("DIAG validation confusion matrix: skipped (no --val-holdout)",
+              flush=True)
+        return
+    cm = _diag_confusion(net, val_dl, dev)
+    print("DIAG validation confusion matrix (rows = true, cols = pred):",
+          flush=True)
+    for c in range(cm.shape[0]):
+        print(f"DIAG cm {c:2d}: " + " ".join(str(int(v)) for v in cm[c]),
+              flush=True)
+    for c in range(cm.shape[0]):
+        n = int(cm[c].sum())
+        rec = int(cm[c, c]) / n if n else float("nan")
+        print(f"DIAG recall {c}: {rec:.4f} ({int(cm[c, c])}/{n})", flush=True)
+
+
 def train(net, train_dl, test_dl, epochs, dev, val_dl=None,
-          lr_decay_epoch=0, lr_gamma=0.1, lr_cosine=False):
+          lr_decay_epoch=0, lr_gamma=0.1, lr_cosine=False,
+          diagnose=False, diag_seed=0):
     base_lr = 2e-3
     opt = torch.optim.Adam(net.parameters(), lr=base_lr)
     cos_sched = None
@@ -911,7 +1031,23 @@ def train(net, train_dl, test_dl, epochs, dev, val_dl=None,
         print(f"lr schedule: cosine annealing 2e-3 -> ~0 over {epochs} epochs", flush=True)
     loss_fn = SF.ce_rate_loss()
     best_state, best_acc, best_ep = None, -1.0, -1
+    diag_loader = None
+    grad_layers = []
+    grad_epochs = []
+    if diagnose:
+        ds = train_dl.dataset
+        n = min(512, len(ds))
+        gen = torch.Generator().manual_seed(int(diag_seed) + 7919)
+        idx = torch.randperm(len(ds), generator=gen)[:n].tolist()
+        diag_loader = DataLoader(Subset(ds, idx), train_dl.batch_size,
+                                 shuffle=False, collate_fn=train_dl.collate_fn)
+        in_mod = net.conv if ARCH == "conv" else net.fc1
+        out_mod = net.fc3 if HIDDEN2 > 0 else net.fc2
+        grad_layers = [("W1", in_mod), ("Wout", out_mod)]
+        print(f"DIAG train accuracy: fixed random subset of {n} of {len(ds)} "
+              f"training samples", flush=True)
     for ep in range(epochs):
+        ep_grads = {name: [0.0, 0.0, 0] for name, _ in grad_layers}
         if lr_decay_epoch > 0 and ep >= lr_decay_epoch:
             for g in opt.param_groups:
                 g['lr'] = base_lr * lr_gamma
@@ -947,6 +1083,16 @@ def train(net, train_dl, test_dl, epochs, dev, val_dl=None,
                 loss = loss + MARGIN_LOSS * margin.mean()
             opt.zero_grad()
             loss.backward()
+            if diagnose:
+                for name, mod in grad_layers:
+                    g = mod.weight.grad
+                    if g is None:
+                        continue
+                    gn = float(g.detach().float().norm(2).item())
+                    acc = ep_grads[name]
+                    acc[0] += gn
+                    acc[1] = max(acc[1], gn)
+                    acc[2] += 1
             opt.step()
             if VCONSTRAINT > 0.0:
                 with torch.no_grad():
@@ -957,6 +1103,14 @@ def train(net, train_dl, test_dl, epochs, dev, val_dl=None,
                     net.fc1.weight.copy_(wproj / (2 ** f))
         if cos_sched is not None:
             cos_sched.step()
+        if diagnose:
+            rec = {}
+            for name, _ in grad_layers:
+                s, mx, cnt = ep_grads[name]
+                rec[name] = (s / cnt if cnt else float("nan"), mx, cnt)
+            grad_epochs.append(rec)
+            print(f"DIAG epoch {ep}: train accuracy = "
+                  f"{eval_float(net, diag_loader, dev):.4f}", flush=True)
         if val_dl is not None:
             acc = eval_float(net, val_dl, dev)
             print(f"epoch {ep}: QAT float val accuracy = {acc:.4f}", flush=True)
@@ -970,6 +1124,8 @@ def train(net, train_dl, test_dl, epochs, dev, val_dl=None,
     if val_dl is not None and best_state is not None:
         net.load_state_dict({k: v.to(dev) for k, v in best_state.items()})
         print(f"best val epoch {best_ep}: QAT float val accuracy = {best_acc:.4f}", flush=True)
+    if diagnose:
+        _diag_report(net, train_dl, val_dl, dev, grad_epochs)
     return best_ep, best_acc
 
 
@@ -1513,6 +1669,10 @@ if __name__ == "__main__":
                     help="skip training; load --checkpoint and only evaluate")
     ap.add_argument("--checkpoint", default=None,
                     help="saved .pt state dict for --eval-only")
+    ap.add_argument("--diagnose", action="store_true",
+                    help="Stage 0 diagnostics: per-epoch train accuracy, "
+                         "gradient norms, hidden spike/dead-neuron and weight "
+                         "stats, and a validation confusion matrix (default off)")
     args = ap.parse_args()
     if args.beta_den == 0:
         ap.error("--beta-den must be non-zero")
@@ -1774,7 +1934,7 @@ if __name__ == "__main__":
     train(net, train_dl, test_dl, args.epochs, dev,
           val_dl=val_loader if holdout else None,
           lr_decay_epoch=args.lr_decay_epoch, lr_gamma=args.lr_gamma,
-          lr_cosine=args.lr_cosine)
+          lr_cosine=args.lr_cosine, diagnose=args.diagnose, diag_seed=args.seed)
     suffix = f"_dvs_p{POOL}_h{N_HID}_s{STEP_SHIFT}"
     if MERGED:
         suffix += "_merged"
