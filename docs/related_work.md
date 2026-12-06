@@ -2,7 +2,8 @@
 
 This document lists the strongest related papers and repositories and compares
 their methods and evidence with ours. For each it states what they have over us
-and what directions remain available.
+and what directions remain available. The training recipes behind their reported
+numbers are in [training_recipes.md](training_recipes.md).
 
 ## Event-camera SNN training
 
