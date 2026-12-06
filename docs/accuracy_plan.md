@@ -11,17 +11,24 @@ variant. The only measured wins were hidden width 80 to 96 and training length
 
 ## Evaluation protocol
 
-All comparisons use the same fixed subject-disjoint split. Validation is the
-three held-out training subjects 9, 17 and 20, which is 143 recordings at 13 per
-class. The test set is the standard 264 recordings at 24 per class and is scored
+All comparisons use the standard DVS Gesture subject-disjoint split, which is
+the same one used by the papers we compare against: 1,077 training recordings
+and 264 test recordings at 24 per class. Validation is a fixed carve-out of
+three training subjects, 9, 17 and 20, which is 143 recordings at 13 per class.
+The training pool after the carve-out is 934 recordings. The test set is scored
 once, after selection.
+
+Cross-validation is not used for the main table. The standard split exists so
+results are comparable across papers, it keeps the test set untouched, and
+folding over subjects would either cost several times the compute or leak
+subjects across folds. A full-train retrain, using all 1,077 recordings after
+tuning, is reported as a separate arm and not mixed into the split comparison.
 
 An arm runs with nine seeds, a same-batch reference and 40 epochs unless the arm
 is explicitly about training length. Promotion requires a paired gain whose 95
 percent interval excludes zero, a gain of at least 1.5 validation points, and a
 hardware gate pass with zero clamps. Test results are reported but never used
-for selection. A gain below the interval is recorded as an observation, not a
-promotion.
+for selection.
 
 ## Stage 0, diagnosis
 
@@ -37,13 +44,16 @@ and training length. Every later stage depends on this answer.
 
 These arms need no hardware change and use nine seeds each.
 
-The optimization package combines AdamW, dropout at 0.1 and cosine decay over 80
-epochs. It is one arm rather than four, because single-knob changes against a
-tuned baseline hide interactions.
+The optimization package combines AdamW, dropout at 0.1, weight decay and
+cosine decay over 80 epochs. It is one arm rather than four, because single-knob
+changes against a tuned baseline hide interactions.
 
 The augmentation package applies a spatial shift of one to two pixels with
 wraparound and a temporal jitter of one frame. It does not use time reversal,
 which destroyed the model in the earlier symmetry screen.
+
+The reset arm repeats reset to zero while keeping the leak, so the reset rule is
+separated from the leak change that confounded the earlier screen.
 
 The readout arm classifies from the output membrane at the final step instead of
 the accumulated spike count.
@@ -75,9 +85,33 @@ layer at 20 epochs does not settle the question.
 
 ## Stage 4, confirmation
 
-An arm that clears Stage 1 or Stage 2 is confirmed on an independent seed set or
-a second split, then gated, then scored on the test set once. Only a confirmed
-arm replaces the shipped model.
+An arm that clears Stage 1 or Stage 2 is confirmed on an independent seed set,
+then gated, then scored on the test set once. Only a confirmed arm replaces the
+shipped model.
+
+## Thresholds, scales and normalisation
+
+The threshold is not an independent accuracy knob in this scheme. The float
+threshold is 1.0, and the integer threshold is the weight scale, 128 at cap 7
+and 256 at cap 8. Changing the threshold alone would rescale every weight or
+change the firing rate without retraining, so the meaningful knob is the weight
+scale and threshold follows from it.
+
+Normalisation is useful in principle but constrained by deployment. Batch
+normalisation over time is awkward for a spiking model and is not free in
+integer hardware unless it folds into the weights. The cheap options are dropout
+on hidden spikes, which disappears at inference, weight decay through AdamW and
+input augmentation. Weight or threshold normalisation can be applied per neuron
+during training and folded into the weights before export. These are the
+regularisation candidates for Stage 1.
+
+Papers that reach higher accuracy on this dataset mostly use convolutional
+backbones with batch normalisation, surrogate-gradient training over 100 to 300
+epochs, data augmentation and a fixed threshold with normalised weights. Some
+use learnable thresholds (TET) or adaptive thresholds, but those are refinements
+on top of a stronger backbone, not substitutes for it. Our notes also show SNE
+training with the hardware neuron in the loop, DVS-Gesture-Chain studying leak
+and hard reset, and FeNN using adaptive neurons with saturation.
 
 ## What not to do
 
@@ -89,10 +123,13 @@ packaged.
 
 Time reversal augmentation is known to destroy this model.
 
-Depth without normalization, initialization and a longer budget failed three
+Depth without normalisation, initialisation and a longer budget failed three
 times at 40 epochs and should not be repeated unchanged.
 
 The test set is never used for selection or tuning.
+
+Cross-validation is not used for the main comparison table, for comparability
+and to keep subjects out of both sides of a fold.
 
 ## Compute cost
 
