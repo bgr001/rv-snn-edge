@@ -40,6 +40,22 @@ The decision is whether the model underfits or overfits. Training accuracy far
 above validation points to regularization and data. Both low points to capacity
 and training length. Every later stage depends on this answer.
 
+## Stage 0 result and decision
+
+The diagnostic run (job 163541, recorded in `experiments/stage0_diagnosis.md`)
+found overfitting, not underfitting. Training reaches 0.9766 at epoch 39 while
+validation peaks at 0.8951 at epoch 33, where training is already 0.9785. The
+gap is about ten points at the end. Twenty-one of 96 hidden neurons never fire,
+and the int8 grid is not saturating.
+
+The decision is to start Stage 1 with regularization and data augmentation and
+to defer width and depth. The first arm is the augmentation package at 40 epochs,
+because it targets the measured failure directly and needs no new reference. The
+optimization package with 64 epochs follows if augmentation helps or if the
+training curve shows the schedule is the limit. The clean reset ablation and the
+membrane readout are lower priority for an overfitting model. Width 112 stays a
+Stage 2 check until a regularized model makes training accuracy the limit.
+
 ## Stage 1, cheap training-only arms
 
 These arms need no hardware change and use nine seeds each.
