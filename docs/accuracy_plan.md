@@ -78,6 +78,16 @@ the accumulated spike count.
 The test-time arm uses multi-crop averaging and a seed ensemble. It is evaluated
 by replaying existing checkpoints, so it costs no training.
 
+## Stage 1 result
+
+The augmentation package was rejected. The completed seeds average 0.7290
+validation against 0.8788 for the same-batch reference, and the partial seeds do
+not exceed 0.7762. Spatial warping destroys the position cue that separates the
+gesture classes, so the next arm is the optimization package at a fixed
+40-epoch budget: AdamW, weight decay 1e-4, dropout 0.1 and cosine decay.
+Training length is tested separately only if that package helps. The detail is
+in `experiments/stage1_augmentation.md`.
+
 ## Stage 2, capacity and quantisation
 
 These arms run only if Stage 0 shows underfitting.
