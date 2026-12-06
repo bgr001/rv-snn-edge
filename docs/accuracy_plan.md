@@ -88,6 +88,12 @@ gesture classes, so the next arm is the optimization package at a fixed
 Training length is tested separately only if that package helps. The detail is
 in `experiments/stage1_augmentation.md`.
 
+The ensemble evaluation is also recorded. Summing the nine reference
+checkpoints reaches 78.41 percent test, 2.9 points above the recipe mean but
+below the best single seed at 79.92 and roughly level with the selected shipped
+model at 79.17. It is kept as a fallback and not promoted. The detail is in
+`experiments/stage1_ensemble.md`.
+
 ## Stage 2, capacity and quantisation
 
 These arms run only if Stage 0 shows underfitting.
