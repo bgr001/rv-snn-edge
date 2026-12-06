@@ -8,10 +8,12 @@ int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
     auto* top = new Vtb_soc_verilator;
 
-    uint64_t max_cycles = 200000;
+    uint64_t max_cycles = 2000000;
     for (int i = 1; i < argc; i++) {
         if (std::strncmp(argv[i], "--max-cycles=", 13) == 0) {
             max_cycles = std::strtoull(argv[i] + 13, nullptr, 10);
+        } else if (std::strncmp(argv[i], "+max_cycles=", 12) == 0) {
+            max_cycles = std::strtoull(argv[i] + 12, nullptr, 10);
         }
     }
 

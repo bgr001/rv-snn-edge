@@ -223,7 +223,7 @@
 This report documents how the custom <code>CV32E40P</code> instructions (<code>snn.acc.lo</code>/<code>snn.acc.hi</code>) and the parameterized 96-neuron SNN Hardware Processing Engine (<code>snn_hwpe</code>) were connected into upstream PULPissimo, verified in full-SoC Verilator simulation, and implemented for the Nexys A7-100T FPGA. Every interconnect path, L2 memory constraint, interrupt register, and Vivado synthesis/post-route number below maps directly to the active RTL.
 </p>
 <p>
-All three milestones are verified: (i) local Bender overrides inject custom <code>pulp_soc</code> and <code>cv32e40p</code> packages cleanly without altering upstream checkouts; (ii) full-SoC Verilator simulation executes a 256-timestep DVS Gesture recording (24,366 events) bit-exact against the reference model while clock-gating the CPU with <code>wfi</code> between hardware interrupts; and (iii) Vivado <code>synth_1</code> and <code>impl_1</code> close setup and hold timing with zero failing endpoints and produce a flashable <code>3.7 MB</code> bitstream (<code>xilinx_pulpissimo.bit</code>) without removing any peripherals.
+All three milestones are verified: (i) local Bender overrides inject custom <code>pulp_soc</code> and <code>cv32e40p</code> packages cleanly without altering upstream checkouts; (ii) full-SoC Verilator simulation executes a 256-timestep DVS Gesture recording (24,366 events) bit-exact against the reference model while clock-gating the CPU with <code>wfi</code> between hardware interrupts; and (iii) Vivado <code>impl_1</code> closes setup and hold timing after routing, with <code>WHS = +0.047 ns</code>; <code>synth_1</code> does not close hold and is repaired by implementation. The flow produces a flashable <code>3.7 MB</code> bitstream (<code>xilinx_pulpissimo.bit</code>) with the FPU disabled and all other peripherals retained.
 </p>
 
 <h2>2. Connecting Custom Hardware to PULPissimo Interconnects</h2>
@@ -518,11 +518,11 @@ Full-SoC RTL simulation runs natively on Apple Silicon using Verilator 5.054 (66
     </tr>
   </tbody>
 </table>
-<div class="table-caption"><strong>Table 2:</strong> Cycle-accurate Verilator verification on full PULPissimo <code>soc_domain</code>. In <code>dvs_h96.s19</code>, active CPU <code>mcycle</code> was <code>833,699</code> while total SoC cycles were <code>1,004,897</code> (<code>833,699 + 165,615 &approx; 999,314</code>), directly confirming hardware clock-gating during <code>wfi</code>.</div>
+<div class="table-caption"><strong>Table 2:</strong> Cycle-accurate Verilator verification on full PULPissimo <code>soc_domain</code>. In <code>dvs_h96.s19</code>, active CPU <code>mcycle</code> was <code>833,699</code> while total SoC cycles were <code>1,004,897</code> (<code>833,699 + 165,615 &approx; 999,314</code>), directly confirming hardware clock-gating during <code>wfi</code>. Regenerating this run needs the raised <code>max_cycles</code> default, and the run log is not committed.</div>
 </div>
 
 <p>
-<span class="lead">DVS Gesture Bit-Exactness.</span> On <code>dvs_h96.s19</code>, all 96 final hidden voltages (<code>v1_err = 0</code>), all 12 final output voltages (<code>v2_err = 0</code>), all 11 output spike counts (<code>cnt_err = 0</code>), and the final class prediction (<code>pred = 0</code>, ground truth <code>label = 0</code>) matched the Python golden vectors bit-for-bit across all 256 timesteps, with <code>256 / 256</code> IRQ 26 interrupts delivered.
+<span class="lead">DVS Gesture Bit-Exactness.</span> On <code>dvs_h96.s19</code>, all 96 final hidden voltages (<code>v1_err = 0</code>), all 12 final output voltages (<code>v2_err = 0</code>), all 11 output spike counts (<code>cnt_err = 0</code>), and the final class prediction (<code>pred = 0</code>, ground truth <code>label = 0</code>) matched the Python golden vectors at the final step, and <code>256 / 256</code> IRQ 26 interrupts were delivered. Per-step state is not compared.
 </p>
 
 <div class="footnote">
@@ -701,7 +701,7 @@ Vivado 2023.1 was run inside <code>vivado_container</code> targeting <code>xc7a1
 <ul>
   <li><strong>Pre-route vs. post-route hold closure:</strong> Both unmodified and integrated <code>synth_1</code> reported <code>WHS = &minus;0.932 ns</code> (2,901 failing endpoints) because post-synthesis timing uses estimated wire delays prior to clock-tree routing. During <code>impl_1</code>, <code>route_design</code> balanced clock skew and closed hold cleanly at <code>WHS = +0.047 ns</code> (0 failing endpoints).</li>
   <li><strong>No critical-path penalty from <code>snn_hwpe</code>:</strong> Adding <code>snn_hwpe</code> left post-synthesis setup slack unchanged (<code>+8.788 ns</code>), and post-route setup closed with <code>+12.338 ns</code> margin across all 62,961 endpoints.</li>
-  <li><strong>LUT fit &amp; optional headroom:</strong> <code>opt_design</code> LUT combining reduced total LUTs from <code>95.1%</code> (<code>60,308</code>) to <code>91.4%</code> (<code>57,946</code>), routing all <code>80,651</code> nets with zero errors and generating <code>xilinx_pulpissimo.bit</code> (<code>3.7 MB</code>). All standard peripherals remain intact; if future RTL additions ever require extra routing margin, unused blocks inside <code>soc_peripherals_i</code> (<code>udma_hyper</code>, <code>udma_camera</code>, <code>udma_i2s</code>, <code>udma_filter</code>, <code>apb_adv_timer</code>) can be disabled to reclaim thousands of LUTs without affecting SNN operation.</li>
+  <li><strong>LUT fit &amp; optional headroom:</strong> post-synthesis utilisation was <code>95.1%</code> (<code>60,308</code> LUTs) and post-implementation utilisation was <code>91.4%</code> (<code>57,946</code> LUTs), routing all <code>80,651</code> nets with zero errors and generating <code>xilinx_pulpissimo.bit</code> (<code>3.7 MB</code>). All standard peripherals remain intact; if future RTL additions ever require extra routing margin, unused blocks inside <code>soc_peripherals_i</code> (<code>udma_hyper</code>, <code>udma_camera</code>, <code>udma_i2s</code>, <code>udma_filter</code>, <code>apb_adv_timer</code>) can be disabled to reclaim thousands of LUTs without affecting SNN operation.</li>
 </ul>
 
 </body>

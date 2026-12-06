@@ -12,3 +12,10 @@ This directory contains only the custom and modified files applied on top of ups
 - `target/fpga/pulpissimo-nexys/{reports_unmod, reports_hwpe, reports_hwpe_impl}/` — Vivado 2023.1 synthesis and post-route reports on `xc7a100tcsg324-1`.
 
 See `docs/reports/PULPissimo_SNN_HWPE_Integration_Report.pdf` for full interconnect, Verilator, and Vivado documentation.
+
+This directory is a subset overlay, not a standalone tree. It must be applied on top of an
+upstream PULPissimo checkout, and the checked-in files alone cannot build because the upstream
+sources and the full `cv32e40p` package are not vendored. The full verified tree from commit
+`d7bbe4e` can be restored with `git checkout d7bbe4e -- pulpissimo` before running Bender.
+The FPGA build disables the FPU (`USE_FPU = 0`) and keeps all other peripherals.
+

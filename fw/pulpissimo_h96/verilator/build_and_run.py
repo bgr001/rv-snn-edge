@@ -1,20 +1,62 @@
 #!/usr/bin/env python3
-import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-SCRATCH = Path("/Users/kaankarabiyik/.gemini/antigravity/brain/3e7f19bd-151f-4597-a4dd-6f02eb899817/scratch")
-BENDER = SCRATCH / "bin/bin/bender"
-PULP_LINK = Path("/private/tmp/pulp_verilator/pulpissimo")
-PULP_REAL = "/Users/kaankarabiyik/Desktop/RISC-V graduation project/pulpissimo"
-WORK = Path("/private/tmp/pulp_verilator")
+SCRIPT_DIR = Path(__file__).resolve().parent
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+WORK = Path(os.environ.get("PULP_VERILATOR_WORK", REPO_ROOT / "build" / "pulp_verilator"))
+PULP_LINK = Path(os.environ.get("PULP_ROOT", REPO_ROOT / "pulpissimo"))
+PULP_REAL = os.environ.get("PULP_REAL_ROOT", str(PULP_LINK))
 HEX_DIR = WORK / "hex"
+
+
+def fail(message):
+    print(f"build_and_run.py: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+if not (PULP_LINK / "hw").is_dir():
+    fail(
+        f"PULPissimo tree not found at {PULP_LINK}. Set PULP_ROOT to an upstream "
+        "checkout (the checked-in overlay alone is not buildable)."
+    )
+
+bender_env = os.environ.get("BENDER")
+if bender_env:
+    BENDER = Path(bender_env)
+else:
+    found = shutil.which("bender")
+    if not found:
+        fail("no Bender found. Set BENDER to the bender binary or put it on PATH.")
+    BENDER = Path(found)
+
+if not BENDER.exists():
+    fail(f"Bender not found at {BENDER}. Set BENDER to the bender binary.")
+
 HEX_DIR.mkdir(parents=True, exist_ok=True)
-args = [a for a in sys.argv[1:] if not a.startswith("--")]
-SREC = Path(args[0]) if args else (SCRATCH / "pulp_hello/hello.s19")
+args = [a for a in sys.argv[1:] if not a.startswith(("--", "+"))]
+if args:
+    SREC = Path(args[0])
+elif os.environ.get("PULP_SREC"):
+    SREC = Path(os.environ["PULP_SREC"])
+else:
+    fail(
+        "no input SREC given. Pass one as the first argument or set PULP_SREC "
+        "to the .s19 file to load."
+    )
+if not SREC.is_file():
+    fail(f"SREC not found: {SREC}. Pass an existing .s19 as the first argument or set PULP_SREC.")
+
 RUN_ONLY = "--run-only" in sys.argv
-MAX_CYCLES = next((a for a in sys.argv[1:] if a.startswith("--max-cycles=")), "--max-cycles=200000")
+cycle_args = [a for a in sys.argv[1:] if a.startswith(("--max-cycles=", "+max_cycles="))]
+if cycle_args:
+    max_cycles = cycle_args[-1].split("=", 1)[1]
+else:
+    max_cycles = "2000000"
 
 def srec_to_bank_hex(srec_path: Path, out_dir: Path):
     mem = {}
@@ -109,7 +151,7 @@ with flist.open("w") as f:
         f.write(f"+define+{d}\n")
     for p in files:
         f.write(f"{p}\n")
-    f.write(f"{SCRATCH / 'pulp_verilator/tb_soc_verilator.sv'}\n")
+    f.write(f"{SCRIPT_DIR / 'tb_soc_verilator.sv'}\n")
 
 print(f"[verilator] Generated {flist}: {len(files)} RTL files, {len(incdirs)} incdirs, defines={defines}", flush=True)
 
@@ -121,10 +163,10 @@ if not RUN_ONLY:
         "-Wno-fatal", "--timing",
         "-CFLAGS", "-O2",
         "-f", str(flist),
-        str(SCRATCH / "pulp_verilator/tb_soc_verilator.cpp"),
+        str(SCRIPT_DIR / "tb_soc_verilator.cpp"),
     ]
     print("[verilator] Building Vtb_soc_verilator...", flush=True)
     subprocess.run(vcmd, check=True)
 
 print(f"[verilator] Running PULPissimo soc_domain ({SREC.name})...", flush=True)
-subprocess.run([str(WORK / "obj_soc/Vtb_soc_verilator"), f"+HEX_DIR={HEX_DIR}", MAX_CYCLES], check=True)
+subprocess.run([str(WORK / "obj_soc/Vtb_soc_verilator"), f"+HEX_DIR={HEX_DIR}", f"+max_cycles={max_cycles}"], check=True)

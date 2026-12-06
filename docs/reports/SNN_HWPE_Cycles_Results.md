@@ -133,6 +133,10 @@ The software's `mulsrn15` calculates:
 (v * beta + 16384) >> 15
 ```
 
+This section documents the earlier standalone engine, whose decay truncated. The integrated
+overlay in `pulpissimo/` now rounds with `+2^14` before the shift, matching the software. The
+stored states below belong to the truncating variant and do not describe the current overlay.
+
 The current hardware calculates the signed equivalent of:
 
 ```text

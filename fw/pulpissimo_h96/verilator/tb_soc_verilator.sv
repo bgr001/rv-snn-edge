@@ -73,7 +73,7 @@ module tb_soc_verilator #(
   initial begin
     string hex_dir;
     if (!$value$plusargs("HEX_DIR=%s", hex_dir)) begin
-      hex_dir = "/private/tmp/pulp_verilator/hex";
+      hex_dir = "hex";
     end
     $readmemh({hex_dir, "/pri0.hex"},  i_dut.i_pulp_soc.l2_ram_i.bank_sram_pri0_i.sram);
     $readmemh({hex_dir, "/pri1.hex"},  i_dut.i_pulp_soc.l2_ram_i.bank_sram_pri1_i.sram);

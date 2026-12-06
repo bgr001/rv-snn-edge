@@ -1,26 +1,46 @@
 #!/usr/bin/env python3
 """Extract DVS Gesture Sample 0 (256 steps) + L2-placed h96 weights for PULPissimo 320 KB L2."""
+import os
 import re
+import sys
 from pathlib import Path
 
-SRC = Path("/Users/kaankarabiyik/.gemini/antigravity/brain/3e7f19bd-151f-4597-a4dd-6f02eb899817/scratch/dvs_test")
-DST = Path("/Users/kaankarabiyik/.gemini/antigravity/brain/3e7f19bd-151f-4597-a4dd-6f02eb899817/scratch/pulp_dvs_h96")
+SCRIPT_DIR = Path(__file__).resolve().parent
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+SRC = Path(os.environ.get("SNN_DVS_SRC", REPO_ROOT / "vectors" / "generated"))
+DST = Path(os.environ.get("SNN_DVS_DST", SCRIPT_DIR))
+PARAMS = Path(os.environ.get("SNN_PARAMS_H", REPO_ROOT / "fw" / "src" / "snn_params.h"))
+VECTORS = SRC / "snn_dvs_vectors.h"
+
+
+def fail(message):
+    print(f"gen_dvs_sample0.py: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+if not PARAMS.is_file():
+    fail(f"parameter header not found: {PARAMS}. Set SNN_PARAMS_H to snn_params.h.")
+if not VECTORS.is_file():
+    fail(f"vector header not found: {VECTORS}. Set SNN_DVS_SRC to the directory holding snn_dvs_vectors.h.")
+
 DST.mkdir(parents=True, exist_ok=True)
 
 # 1. Copy snn_params.h placing W1 and W2 in .l2_intl_ro (256 KB Interleaved L2)
-params_txt = (SRC / "snn_params.h").read_text()
-params_txt = params_txt.replace(
-    "static const int8_t W1[196608] __attribute__((aligned(4)))",
-    'static const int8_t W1[196608] __attribute__((section(".l2_intl_ro"), aligned(16)))',
-)
-params_txt = params_txt.replace(
-    "static const int8_t W2[1152] __attribute__((aligned(4)))",
-    'static const int8_t W2[1152] __attribute__((section(".l2_intl_ro"), aligned(16)))',
-)
+params_txt = PARAMS.read_text()
+for name, size in (("W1", 196608), ("W2", 1152)):
+    old = f"static const int8_t {name}[{size}] __attribute__((aligned(4)))"
+    new = f'static const int8_t {name}[{size}] __attribute__((section(".l2_intl_ro"), aligned(16)))'
+    if old not in params_txt:
+        fail(
+            f"{PARAMS} does not contain the h96 declaration for {name}[{size}]. "
+            "Point SNN_PARAMS_H at the h96 training header."
+        )
+    params_txt = params_txt.replace(old, new)
 (DST / "snn_params_l2.h").write_text(params_txt)
 
 # 2. Extract Sample 0 from snn_dvs_vectors.h
-lines = (SRC / "snn_dvs_vectors.h").read_text().splitlines()
+lines = VECTORS.read_text().splitlines()
 
 def parse_ints(line):
     m = re.search(r"\{(.*)\}", line)

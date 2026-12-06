@@ -616,7 +616,9 @@ end
             V2_q[i] <= '0;
         end
     end
-    else if(clear_state) begin
+    // A clear is honoured only while idle. A clear issued during a step would
+    // wipe the in-flight V1/V2 state before the result is committed.
+    else if(clear_state && state == IDLE) begin
         h_mask_q <= '0;
         h_fired_q <= '0;
         out_spikes_q <= 11'd0;
