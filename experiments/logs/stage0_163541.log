@@ -1,0 +1,211 @@
+binning: tick-anchored, 256 frames per 2000 ms window (step 256 ticks = 7.8125 ms)
+val holdout: subject-based, 3 subjects [9, 17, 20], 143 samples
+val class counts: 0:13 1:13 2:13 3:13 4:13 5:13 6:13 7:13 8:13 9:13 10:13
+eval subset: 264 samples, eval-seed 0
+DIAG train accuracy: fixed random subset of 512 of 934 training samples
+DIAG epoch 0: train accuracy = 0.4980
+epoch 0: QAT float val accuracy = 0.5175
+DIAG epoch 1: train accuracy = 0.6250
+epoch 1: QAT float val accuracy = 0.6084
+DIAG epoch 2: train accuracy = 0.7012
+epoch 2: QAT float val accuracy = 0.6224
+DIAG epoch 3: train accuracy = 0.7344
+epoch 3: QAT float val accuracy = 0.6923
+DIAG epoch 4: train accuracy = 0.7852
+epoch 4: QAT float val accuracy = 0.6993
+DIAG epoch 5: train accuracy = 0.8105
+epoch 5: QAT float val accuracy = 0.6993
+DIAG epoch 6: train accuracy = 0.8184
+epoch 6: QAT float val accuracy = 0.7762
+DIAG epoch 7: train accuracy = 0.7637
+epoch 7: QAT float val accuracy = 0.7203
+DIAG epoch 8: train accuracy = 0.7871
+epoch 8: QAT float val accuracy = 0.7133
+DIAG epoch 9: train accuracy = 0.8086
+epoch 9: QAT float val accuracy = 0.7972
+DIAG epoch 10: train accuracy = 0.8281
+epoch 10: QAT float val accuracy = 0.7273
+DIAG epoch 11: train accuracy = 0.8516
+epoch 11: QAT float val accuracy = 0.7762
+DIAG epoch 12: train accuracy = 0.8281
+epoch 12: QAT float val accuracy = 0.7343
+DIAG epoch 13: train accuracy = 0.8555
+epoch 13: QAT float val accuracy = 0.7622
+DIAG epoch 14: train accuracy = 0.8594
+epoch 14: QAT float val accuracy = 0.7762
+DIAG epoch 15: train accuracy = 0.8770
+epoch 15: QAT float val accuracy = 0.7832
+DIAG epoch 16: train accuracy = 0.8750
+epoch 16: QAT float val accuracy = 0.7972
+DIAG epoch 17: train accuracy = 0.9043
+epoch 17: QAT float val accuracy = 0.7762
+DIAG epoch 18: train accuracy = 0.9180
+epoch 18: QAT float val accuracy = 0.8252
+DIAG epoch 19: train accuracy = 0.9277
+epoch 19: QAT float val accuracy = 0.8392
+DIAG epoch 20: train accuracy = 0.9453
+epoch 20: QAT float val accuracy = 0.8042
+DIAG epoch 21: train accuracy = 0.9297
+epoch 21: QAT float val accuracy = 0.8112
+DIAG epoch 22: train accuracy = 0.9219
+epoch 22: QAT float val accuracy = 0.8462
+DIAG epoch 23: train accuracy = 0.9414
+epoch 23: QAT float val accuracy = 0.8322
+DIAG epoch 24: train accuracy = 0.9453
+epoch 24: QAT float val accuracy = 0.8182
+DIAG epoch 25: train accuracy = 0.9414
+epoch 25: QAT float val accuracy = 0.8322
+DIAG epoch 26: train accuracy = 0.9551
+epoch 26: QAT float val accuracy = 0.8671
+DIAG epoch 27: train accuracy = 0.9570
+epoch 27: QAT float val accuracy = 0.8741
+DIAG epoch 28: train accuracy = 0.9375
+epoch 28: QAT float val accuracy = 0.7832
+DIAG epoch 29: train accuracy = 0.9590
+epoch 29: QAT float val accuracy = 0.8671
+DIAG epoch 30: train accuracy = 0.9648
+epoch 30: QAT float val accuracy = 0.8531
+DIAG epoch 31: train accuracy = 0.9688
+epoch 31: QAT float val accuracy = 0.8531
+DIAG epoch 32: train accuracy = 0.9512
+epoch 32: QAT float val accuracy = 0.8462
+DIAG epoch 33: train accuracy = 0.9785
+epoch 33: QAT float val accuracy = 0.8951
+DIAG epoch 34: train accuracy = 0.9727
+epoch 34: QAT float val accuracy = 0.8601
+DIAG epoch 35: train accuracy = 0.9648
+epoch 35: QAT float val accuracy = 0.8322
+DIAG epoch 36: train accuracy = 0.9746
+epoch 36: QAT float val accuracy = 0.8741
+DIAG epoch 37: train accuracy = 0.9707
+epoch 37: QAT float val accuracy = 0.8741
+DIAG epoch 38: train accuracy = 0.9707
+epoch 38: QAT float val accuracy = 0.8322
+DIAG epoch 39: train accuracy = 0.9766
+epoch 39: QAT float val accuracy = 0.8741
+best val epoch 33: QAT float val accuracy = 0.8951
+DIAG grad-norm W1 epoch 0: mean 6.6942e-02 max 1.4987e-01 (59 steps)
+DIAG grad-norm Wout epoch 0: mean 3.3929e-01 max 6.7845e-01 (59 steps)
+DIAG grad-norm W1 epoch 1: mean 4.8249e-02 max 8.5928e-02 (59 steps)
+DIAG grad-norm Wout epoch 1: mean 2.8786e-01 max 6.0632e-01 (59 steps)
+DIAG grad-norm W1 epoch 2: mean 4.1607e-02 max 8.8567e-02 (59 steps)
+DIAG grad-norm Wout epoch 2: mean 2.5594e-01 max 6.3295e-01 (59 steps)
+DIAG grad-norm W1 epoch 3: mean 4.0935e-02 max 1.0008e-01 (59 steps)
+DIAG grad-norm Wout epoch 3: mean 2.6403e-01 max 6.0175e-01 (59 steps)
+DIAG grad-norm W1 epoch 4: mean 3.4703e-02 max 6.5278e-02 (59 steps)
+DIAG grad-norm Wout epoch 4: mean 2.2268e-01 max 3.6113e-01 (59 steps)
+DIAG grad-norm W1 epoch 5: mean 3.2789e-02 max 6.3436e-02 (59 steps)
+DIAG grad-norm Wout epoch 5: mean 1.8439e-01 max 3.3506e-01 (59 steps)
+DIAG grad-norm W1 epoch 6: mean 2.9490e-02 max 5.2481e-02 (59 steps)
+DIAG grad-norm Wout epoch 6: mean 1.6380e-01 max 2.5224e-01 (59 steps)
+DIAG grad-norm W1 epoch 7: mean 2.5883e-02 max 4.3359e-02 (59 steps)
+DIAG grad-norm Wout epoch 7: mean 1.4220e-01 max 2.4052e-01 (59 steps)
+DIAG grad-norm W1 epoch 8: mean 2.5552e-02 max 5.0115e-02 (59 steps)
+DIAG grad-norm Wout epoch 8: mean 1.4521e-01 max 4.3602e-01 (59 steps)
+DIAG grad-norm W1 epoch 9: mean 2.5003e-02 max 5.4019e-02 (59 steps)
+DIAG grad-norm Wout epoch 9: mean 1.2757e-01 max 2.6788e-01 (59 steps)
+DIAG grad-norm W1 epoch 10: mean 2.5106e-02 max 7.3028e-02 (59 steps)
+DIAG grad-norm Wout epoch 10: mean 1.2743e-01 max 3.8956e-01 (59 steps)
+DIAG grad-norm W1 epoch 11: mean 1.9853e-02 max 4.4273e-02 (59 steps)
+DIAG grad-norm Wout epoch 11: mean 1.0497e-01 max 2.1534e-01 (59 steps)
+DIAG grad-norm W1 epoch 12: mean 2.0551e-02 max 4.1882e-02 (59 steps)
+DIAG grad-norm Wout epoch 12: mean 1.0268e-01 max 3.0696e-01 (59 steps)
+DIAG grad-norm W1 epoch 13: mean 1.9713e-02 max 4.7461e-02 (59 steps)
+DIAG grad-norm Wout epoch 13: mean 1.0134e-01 max 2.6910e-01 (59 steps)
+DIAG grad-norm W1 epoch 14: mean 1.7982e-02 max 3.9261e-02 (59 steps)
+DIAG grad-norm Wout epoch 14: mean 9.5927e-02 max 1.9781e-01 (59 steps)
+DIAG grad-norm W1 epoch 15: mean 1.8189e-02 max 3.8426e-02 (59 steps)
+DIAG grad-norm Wout epoch 15: mean 1.0092e-01 max 1.9973e-01 (59 steps)
+DIAG grad-norm W1 epoch 16: mean 1.7570e-02 max 3.8595e-02 (59 steps)
+DIAG grad-norm Wout epoch 16: mean 8.5870e-02 max 1.5659e-01 (59 steps)
+DIAG grad-norm W1 epoch 17: mean 1.5975e-02 max 3.2233e-02 (59 steps)
+DIAG grad-norm Wout epoch 17: mean 8.3992e-02 max 1.7891e-01 (59 steps)
+DIAG grad-norm W1 epoch 18: mean 1.5219e-02 max 3.4109e-02 (59 steps)
+DIAG grad-norm Wout epoch 18: mean 8.2470e-02 max 1.4883e-01 (59 steps)
+DIAG grad-norm W1 epoch 19: mean 1.5408e-02 max 3.6363e-02 (59 steps)
+DIAG grad-norm Wout epoch 19: mean 7.9502e-02 max 2.0953e-01 (59 steps)
+DIAG grad-norm W1 epoch 20: mean 1.4092e-02 max 2.7604e-02 (59 steps)
+DIAG grad-norm Wout epoch 20: mean 7.3334e-02 max 1.4910e-01 (59 steps)
+DIAG grad-norm W1 epoch 21: mean 1.4118e-02 max 3.4724e-02 (59 steps)
+DIAG grad-norm Wout epoch 21: mean 7.0258e-02 max 1.2608e-01 (59 steps)
+DIAG grad-norm W1 epoch 22: mean 1.3905e-02 max 3.0214e-02 (59 steps)
+DIAG grad-norm Wout epoch 22: mean 7.0410e-02 max 1.4372e-01 (59 steps)
+DIAG grad-norm W1 epoch 23: mean 1.3122e-02 max 2.8205e-02 (59 steps)
+DIAG grad-norm Wout epoch 23: mean 6.6050e-02 max 1.3834e-01 (59 steps)
+DIAG grad-norm W1 epoch 24: mean 1.1892e-02 max 2.1531e-02 (59 steps)
+DIAG grad-norm Wout epoch 24: mean 5.9336e-02 max 1.1800e-01 (59 steps)
+DIAG grad-norm W1 epoch 25: mean 1.2339e-02 max 2.4744e-02 (59 steps)
+DIAG grad-norm Wout epoch 25: mean 6.2801e-02 max 1.2961e-01 (59 steps)
+DIAG grad-norm W1 epoch 26: mean 1.1580e-02 max 2.2308e-02 (59 steps)
+DIAG grad-norm Wout epoch 26: mean 5.9947e-02 max 1.5617e-01 (59 steps)
+DIAG grad-norm W1 epoch 27: mean 1.1604e-02 max 2.6338e-02 (59 steps)
+DIAG grad-norm Wout epoch 27: mean 6.1097e-02 max 1.7403e-01 (59 steps)
+DIAG grad-norm W1 epoch 28: mean 1.1999e-02 max 2.7213e-02 (59 steps)
+DIAG grad-norm Wout epoch 28: mean 5.9385e-02 max 1.4531e-01 (59 steps)
+DIAG grad-norm W1 epoch 29: mean 1.1394e-02 max 2.5835e-02 (59 steps)
+DIAG grad-norm Wout epoch 29: mean 5.4422e-02 max 9.7397e-02 (59 steps)
+DIAG grad-norm W1 epoch 30: mean 1.1115e-02 max 5.6413e-02 (59 steps)
+DIAG grad-norm Wout epoch 30: mean 5.4236e-02 max 2.7319e-01 (59 steps)
+DIAG grad-norm W1 epoch 31: mean 1.0886e-02 max 3.0432e-02 (59 steps)
+DIAG grad-norm Wout epoch 31: mean 5.4620e-02 max 1.5888e-01 (59 steps)
+DIAG grad-norm W1 epoch 32: mean 1.0034e-02 max 1.9788e-02 (59 steps)
+DIAG grad-norm Wout epoch 32: mean 4.9726e-02 max 1.2577e-01 (59 steps)
+DIAG grad-norm W1 epoch 33: mean 9.5533e-03 max 1.7119e-02 (59 steps)
+DIAG grad-norm Wout epoch 33: mean 4.6565e-02 max 9.1164e-02 (59 steps)
+DIAG grad-norm W1 epoch 34: mean 8.7976e-03 max 1.8524e-02 (59 steps)
+DIAG grad-norm Wout epoch 34: mean 4.3640e-02 max 8.5510e-02 (59 steps)
+DIAG grad-norm W1 epoch 35: mean 8.9166e-03 max 1.8944e-02 (59 steps)
+DIAG grad-norm Wout epoch 35: mean 4.0773e-02 max 7.6953e-02 (59 steps)
+DIAG grad-norm W1 epoch 36: mean 9.7214e-03 max 2.2998e-02 (59 steps)
+DIAG grad-norm Wout epoch 36: mean 4.7441e-02 max 1.2656e-01 (59 steps)
+DIAG grad-norm W1 epoch 37: mean 9.4014e-03 max 1.8280e-02 (59 steps)
+DIAG grad-norm Wout epoch 37: mean 4.7711e-02 max 1.0357e-01 (59 steps)
+DIAG grad-norm W1 epoch 38: mean 9.9579e-03 max 2.5004e-02 (59 steps)
+DIAG grad-norm Wout epoch 38: mean 5.0382e-02 max 1.2363e-01 (59 steps)
+DIAG grad-norm W1 epoch 39: mean 8.1036e-03 max 1.8679e-02 (59 steps)
+DIAG grad-norm Wout epoch 39: mean 4.0377e-02 max 9.4448e-02 (59 steps)
+DIAG hidden spikes (fixed train batch, 1 batch, 4096 neuron-timesteps): mean 0.3690 spikes/neuron/timestep
+DIAG hidden never-fire fraction (fixed batch): 0.2396
+DIAG hidden per-neuron rate min/median/max: 0.0000 / 0.3452 / 1.0000
+DIAG dead hidden neurons over full train pass: 21 of 96 = 0.2188 (59 batches, 239104 neuron-timesteps)
+DIAG weights W1: bits 8 frac_bits 7 mean|w| 7.6526 max|w| 82 frac at +limit 0.0000 frac at -limit 0.0000 (limit -128..127)
+DIAG weights Wout: bits 8 frac_bits 6 mean|w| 9.4290 max|w| 93 frac at +limit 0.0000 frac at -limit 0.0000 (limit -128..127)
+DIAG validation confusion matrix (rows = true, cols = pred):
+DIAG cm  0: 11 0 0 0 0 0 0 1 1 0 0
+DIAG cm  1: 0 12 0 1 0 0 0 0 0 0 0
+DIAG cm  2: 0 0 12 0 0 1 0 0 0 0 0
+DIAG cm  3: 0 0 0 10 3 0 0 0 0 0 0
+DIAG cm  4: 0 0 0 1 12 0 0 0 0 0 0
+DIAG cm  5: 0 0 0 0 0 12 1 0 0 0 0
+DIAG cm  6: 0 0 0 0 0 0 13 0 0 0 0
+DIAG cm  7: 0 0 0 0 0 0 0 13 0 0 0
+DIAG cm  8: 0 0 0 0 0 0 0 1 12 0 0
+DIAG cm  9: 0 0 0 0 0 0 0 0 0 13 0
+DIAG cm 10: 1 1 0 0 1 0 0 0 2 0 8
+DIAG recall 0: 0.8462 (11/13)
+DIAG recall 1: 0.9231 (12/13)
+DIAG recall 2: 0.9231 (12/13)
+DIAG recall 3: 0.7692 (10/13)
+DIAG recall 4: 0.9231 (12/13)
+DIAG recall 5: 0.9231 (12/13)
+DIAG recall 6: 1.0000 (13/13)
+DIAG recall 7: 1.0000 (13/13)
+DIAG recall 8: 0.9231 (12/13)
+DIAG recall 9: 1.0000 (13/13)
+DIAG recall 10: 0.6154 (8/13)
+QAT float val accuracy        : 0.8951
+QAT float test accuracy       : 0.7917
+integer clock-driven accuracy : 0.7917
+integer event-driven accuracy : 0.7917
+identical spike counts        : 0.9962 of samples
+steps processed (event mode)  : 1.000 of all steps
+largest |V| seen (limit 32767): 24232  (headroom x1.4)
+most active inputs in one step: 486
+avg active inputs / timestep  : 169.8 of 2048
+avg active inputs / used step : 169.9 of 2048
+STATS                         : {'max_v': 24232, 'saturations': 0}
+hardware safe                 : PASS  (max_v 24232 <= 32767, saturations 0)
+binning: boundary drops 0 over 0 transformed samples (max 0/sample)
+header constants: N_IN=2048 N_HID=96 N_OUT=11 BITMAP_WORDS=64 pool=4
+wrote snn_params_dvs_p4_h96_s8_seed2_val_cap7_w2000.h
+wrote snn_params_compat_dvs_p4_h96_s8_seed2_val_cap7_w2000.h
