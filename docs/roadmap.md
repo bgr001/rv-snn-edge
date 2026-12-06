@@ -49,3 +49,5 @@ design method and the validated deployment path.
 
 The int32 engine keeps the h64 N-MNIST geometry, so the h96 vectors run on the C runtime only. The parameterisation, testbench port and RTL vector replay that close this gap are planned in `hw/hwpe/int32_membrane/PLAN.md`.
 
+The staged accuracy work, with its evaluation protocol and compute cost, is in `accuracy_plan.md`.
+
