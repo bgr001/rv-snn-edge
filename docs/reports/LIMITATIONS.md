@@ -55,16 +55,13 @@ It is not based on switching activity.
 
 ## Buildability
 
-The checked-in `pulpissimo/` directory is an overlay subset, not a standalone
-tree. `Bender.local` points at a partial `cv32e40p` directory with no
-`Bender.yml`, and many `pulp_soc` sources are not vendored, so a fresh clone
-cannot build. Use the full tree from commit `d7bbe4e`, which can be restored with
-`git checkout d7bbe4e -- pulpissimo`, or apply the overlay onto an upstream
-checkout.
-
-The test and build scripts now default to paths inside the repository and accept
-`PULP_ROOT`, `PULP_VERILATOR_WORK`, `RISCV_GCC`, `BENDER` and related environment
-variables, but the required upstream trees are still not committed.
+Commit `fd45a93` adds the complete buildable PULPissimo RTL tree, and every
+source listed in the `pulp_soc` and `cv32e40p` Bender files now exists, so the
+earlier buildability limitation is resolved. Upstream documentation, CI files
+and camera test images are still omitted, and `bender checkout` is needed once
+to fetch the external IP dependencies. The test and build scripts default to
+paths inside the repository and accept `PULP_ROOT`, `PULP_VERILATOR_WORK`,
+`RISCV_GCC`, `BENDER` and related environment variables.
 
 ## Decay arithmetic
 
