@@ -854,6 +854,45 @@ class SymmetryAugment(Dataset):
             y = HFLIP_LABELS.get(y, y)
         return x, y
 
+
+class ShiftJitterAugment(Dataset):
+    """Training-only spatial shift and temporal jitter on built frame tensors.
+
+    x has shape [T, C, S, S]. --shift-px rolls the S x S grid by a uniform
+    dx/dy in [-N, N] with wraparound; --time-jitter rolls the frame sequence by
+    a uniform dt in [-N, N] along T and zero-fills the vacated frames. Labels
+    are unchanged. A per-dataset generator seeded from --seed plus a fixed
+    offset keeps the augmentation reproducible and consumes no RNG when off.
+    """
+
+    def __init__(self, base, shift_px=0, time_jitter=0, seed=0):
+        self.base = base
+        self.shift_px = int(shift_px)
+        self.time_jitter = int(time_jitter)
+        self.rng = np.random.default_rng(seed + 20000)
+
+    def __len__(self):
+        return len(self.base)
+
+    def __getitem__(self, i):
+        x, y = self.base[i]
+        if self.shift_px > 0:
+            dx = int(self.rng.integers(-self.shift_px, self.shift_px + 1))
+            dy = int(self.rng.integers(-self.shift_px, self.shift_px + 1))
+            if dx:
+                x = np.roll(x, dx, axis=3)
+            if dy:
+                x = np.roll(x, dy, axis=2)
+        if self.time_jitter > 0:
+            dt = int(self.rng.integers(-self.time_jitter, self.time_jitter + 1))
+            if dt:
+                x = np.roll(x, dt, axis=0)
+                if dt > 0:
+                    x[:dt] = 0
+                else:
+                    x[dt:] = 0
+        return x, y
+
 # ---------------------------------------------------------------- training
 @torch.no_grad()
 def rcs_crops(xs):
@@ -1022,9 +1061,10 @@ def _diag_report(net, train_dl, val_dl, dev, grad_epochs):
 
 def train(net, train_dl, test_dl, epochs, dev, val_dl=None,
           lr_decay_epoch=0, lr_gamma=0.1, lr_cosine=False,
-          diagnose=False, diag_seed=0):
+          diagnose=False, diag_seed=0, adamw=False, weight_decay=0.0):
     base_lr = 2e-3
-    opt = torch.optim.Adam(net.parameters(), lr=base_lr)
+    opt_cls = torch.optim.AdamW if adamw else torch.optim.Adam
+    opt = opt_cls(net.parameters(), lr=base_lr, weight_decay=weight_decay)
     cos_sched = None
     if lr_cosine:
         cos_sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
@@ -1413,13 +1453,18 @@ def run_event_conv(p, x):
 
 
 @torch.no_grad()
-def eval_integer(p, loader, n_eval):
+def eval_integer(p, loader, n_eval, dump_path=None):
     STATS["max_v"] = 0
     STATS["saturations"] = 0
     done = ok_clock = ok_event = agree = awake_steps = total_steps = 0
     peak_v = max_inputs = 0
     peak_l1 = peak_l2 = peak_l3 = 0
     sum_active = proc_active = all_steps = 0
+    dump_rows = []
+    if dump_path is not None:
+        ds = loader.dataset
+        dump_indices = (list(ds.indices) if isinstance(ds, Subset)
+                        else list(range(len(ds))))
     for x, y in loader:
         # dense: [T, B, N_IN]; conv: [T, B, C, S, S]
         x = x.double() if ARCH == "conv" else x.flatten(2).double()
@@ -1459,6 +1504,10 @@ def eval_integer(p, loader, n_eval):
             agree += int(torch.equal(c_clock, c_event))
             awake_steps += awake
             total_steps += int((xf.sum(1) > 0).nonzero().max()) + 1 if xf.sum() > 0 else 0
+            if dump_path is not None:
+                dump_rows.append((int(dump_indices[done]), int(y[b]),
+                                  [int(v) for v in c_clock.tolist()],
+                                  int(c_clock.argmax())))
             done += 1
             if done >= n_eval:
                 break
@@ -1483,6 +1532,14 @@ def eval_integer(p, loader, n_eval):
     cmp = "<=" if max_v <= V_MAX else ">"
     print(f"{'hardware safe':<30}: {'PASS' if safe else 'FAIL'}  "
           f"(max_v {max_v} {cmp} {V_MAX}, saturations {STATS['saturations']})")
+    if dump_path is not None:
+        with open(dump_path, "w") as fh:
+            fh.write("index label " + " ".join(f"s{k}" for k in range(N_OUT))
+                     + " pred\n")
+            for idx, lab, cnts, pred in dump_rows:
+                fh.write(f"{idx} {lab} " + " ".join(str(c) for c in cnts)
+                         + f" {pred}\n")
+        print(f"wrote predictions: {dump_path} ({len(dump_rows)} samples)")
 
 
 # ---------------------------------------------------------------- export
@@ -1649,6 +1706,20 @@ if __name__ == "__main__":
     ap.add_argument("--hflip", type=float, default=0.0,
                     help="probability of horizontally flipping training samples "
                          "with label swap (0 = off)")
+    ap.add_argument("--shift-px", type=int, default=0,
+                    help="training-only spatial shift: roll the frame grid by a "
+                         "uniform dx/dy in [-N, N] with wraparound (0 = off)")
+    ap.add_argument("--time-jitter", type=int, default=0,
+                    help="training-only temporal jitter: roll the frame sequence "
+                         "by a uniform dt in [-N, N], zero-filling vacated frames "
+                         "(0 = off)")
+    ap.add_argument("--adamw", action="store_true",
+                    help="use torch.optim.AdamW instead of Adam")
+    ap.add_argument("--weight-decay", type=float, default=0.0,
+                    help="optimizer weight decay (default 0.0)")
+    ap.add_argument("--dump-preds", default=None, metavar="PATH",
+                    help="write per-sample labels, integer spike counts and "
+                         "predictions for ensembling (usable with --eval-only)")
     ap.add_argument("--n-eval", type=int, default=10000,
                     help="class-balanced evaluation subset size (clamped to test size)")
     ap.add_argument("--seed", type=int, default=0,
@@ -1688,6 +1759,12 @@ if __name__ == "__main__":
         ap.error("--time-reverse must be within [0, 1]")
     if not (0.0 <= args.hflip <= 1.0):
         ap.error("--hflip must be within [0, 1]")
+    if args.shift_px < 0:
+        ap.error("--shift-px must be >= 0")
+    if args.time_jitter < 0:
+        ap.error("--time-jitter must be >= 0")
+    if args.weight_decay < 0.0:
+        ap.error("--weight-decay must be >= 0")
     if args.hidden2 < 0:
         ap.error("--hidden2 must be >= 0")
     if args.hidden2 > 0:
@@ -1757,6 +1834,12 @@ if __name__ == "__main__":
         print("event augmentation: polarity inversion at p 0.5", flush=True)
     if TEMPORAL_DRIFT:
         print("event augmentation: temporal drift within plus or minus 8 frames", flush=True)
+    if args.shift_px > 0 or args.time_jitter > 0:
+        print(f"frame augmentation: shift-px {args.shift_px}, "
+              f"time-jitter {args.time_jitter}, training only", flush=True)
+    if args.adamw or args.weight_decay != 0.0:
+        print(f"optimizer: {'AdamW' if args.adamw else 'Adam'}, "
+              f"weight decay {args.weight_decay:g}", flush=True)
     if MARGIN_LOSS > 0.0:
         print(f"margin loss: mirror pairs, weight {MARGIN_LOSS}", flush=True)
     if STOCH_ROUND:
@@ -1899,9 +1982,10 @@ if __name__ == "__main__":
         train_idx = train_idx[:n]
         print(f"train subset: {n} samples")
     if not args.eval_only:
+        frame_aug = args.shift_px > 0 or args.time_jitter > 0
         if holdout or args.max_train > 0:
             train_base = Subset(train_dl.dataset, train_idx)
-        elif args.time_reverse > 0.0 or args.hflip > 0.0:
+        elif args.time_reverse > 0.0 or args.hflip > 0.0 or frame_aug:
             train_base = train_dl.dataset
         else:
             train_base = None
@@ -1911,6 +1995,9 @@ if __name__ == "__main__":
                                              args.hflip, args.seed)
                 print(f"symmetry augmentation: time_reverse={args.time_reverse}, "
                       f"hflip={args.hflip}", flush=True)
+            if frame_aug:
+                train_base = ShiftJitterAugment(train_base, args.shift_px,
+                                                args.time_jitter, args.seed)
             train_dl = DataLoader(train_base, args.batch,
                                   shuffle=True, collate_fn=train_dl.collate_fn)
 
@@ -1927,14 +2014,16 @@ if __name__ == "__main__":
         print(f"loaded checkpoint: {args.checkpoint}")
         print(f"QAT float accuracy (same subset) : {eval_float(net, eval_loader, dev):.4f}")
         params = int_params(net)
-        eval_integer(params, eval_loader, len(eval_ds))
+        eval_integer(params, eval_loader, len(eval_ds),
+                     dump_path=args.dump_preds)
         report_drops()
         raise SystemExit(0)
 
     train(net, train_dl, test_dl, args.epochs, dev,
           val_dl=val_loader if holdout else None,
           lr_decay_epoch=args.lr_decay_epoch, lr_gamma=args.lr_gamma,
-          lr_cosine=args.lr_cosine, diagnose=args.diagnose, diag_seed=args.seed)
+          lr_cosine=args.lr_cosine, diagnose=args.diagnose, diag_seed=args.seed,
+          adamw=args.adamw, weight_decay=args.weight_decay)
     suffix = f"_dvs_p{POOL}_h{N_HID}_s{STEP_SHIFT}"
     if MERGED:
         suffix += "_merged"
@@ -1990,7 +2079,8 @@ if __name__ == "__main__":
               f"{eval_float(net, eval_loader, dev):.4f}")
     else:
         print(f"QAT float accuracy (same subset) : {eval_float(net, eval_loader, dev):.4f}")
-    eval_integer(params, eval_loader, len(eval_ds))
+    eval_integer(params, eval_loader, len(eval_ds),
+                 dump_path=args.dump_preds)
     report_drops()
     if ARCH == "conv":
         print("header export: DEFERRED for conv models "
