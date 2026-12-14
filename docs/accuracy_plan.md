@@ -130,6 +130,11 @@ to 4.76, and the paired test gain is 3.33 points with an interval from 1.49 to
 but has the lowest validation and is never selected, and the selected seed 4
 peaks at 28,791. The detail is in `experiments/stage2_length.md`.
 
+The recipe improved but the champion did not: the validation-selected seed
+tests slightly below the shipped model, so the length result is a recipe gain
+rather than a new single model. `experiments/stage2_length.md` records the
+selection detail.
+
 The cost is about 56 minutes per seed instead of 25. The next accuracy question
 is whether the 64-epoch budget also benefits from a light schedule or a smaller
 amount of regularization, now that there is room to regularize rather than

@@ -32,6 +32,20 @@ The arm is promoted. It clears the pre-committed 1.5-point rule on validation an
 
 Eight seeds pass the int16 gate with zero clamps. Seed 8 exceeds the limit at 41,553, but it has the lowest validation, so the escalation rule never selects it. The highest-validation seed, seed 4 at 0.9441, peaks at 28,791 and passes int16 comfortably. Under 32-bit voltage every seed passes.
 
+## Selection
+
+The recipe improved, but the champion did not. Under the current rule the seed is
+chosen by best validation, which selects seed 4 at 0.9441, and its test is 78.41
+percent, slightly below the shipped 40-epoch model at 79.17. The best test seed is
+seed 2 at 81.06, but its validation ranks third, so choosing it would be a
+selection on test data.
+
+The honest reading is that 64 epochs raises the recipe mean and gives a model with
+more validation headroom and a lower peak, while the single selected model is not
+demonstrably better than the shipped one. A new champion would need either a
+different selection signal that is fixed in advance, or enough extra seeds that
+the selected model's test improves through selection alone.
+
 ## Cost
 
 A 64-epoch seed takes about 56 minutes instead of 25 on the same nodes. The extra time buys roughly three and a half validation points and three and a third test points, which is larger than any architecture change screened so far.
