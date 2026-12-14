@@ -51,3 +51,5 @@ The int32 engine keeps the h64 N-MNIST geometry, so the h96 vectors run on the C
 
 The staged accuracy work, with its evaluation protocol and compute cost, is in `accuracy_plan.md`.
 
+The research direction that follows from the event-vision scan is in `research_direction.md`.
+
