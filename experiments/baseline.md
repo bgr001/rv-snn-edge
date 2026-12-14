@@ -1,4 +1,10 @@
-# Reference Arm
+# 20-epoch reference
+
+This is the first DVS reference arm on the cluster and the same-batch baseline for
+the early 20-epoch screens. It is historical. The current references are the
+nine-seed 40-epoch arm in `mechanism_enabling_arm.md` and the nine-seed 64-epoch
+arm in `stage2_length.md`; neither should be compared against this one without
+matching the epoch count.
 
 Recipe: dense h96, window 2000 ms, tick-anchored binning, pool 4, cap 7,
 beta 7/8, 20 epochs, validation subjects 9/17/20, full 264-recording test.

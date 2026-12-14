@@ -4,7 +4,7 @@ Raw stdout logs are in `logs/`. Every arm that was tried and not adopted is mark
 
 | Document | Question | Outcome |
 |---|---|---|
-| baseline.md | Reference recipe on the cluster | Reference arm |
+| baseline.md | 20-epoch reference recipe on the cluster | Historical reference |
 | symmetry_augmentation.md | Does time reversal and flipping help mirror pairs? | Rejected |
 | mixed_membrane_wide_voltage.md | Does mixed beta help once voltage is wide? | Rejected |
 | reset_mode.md | Does reset-to-zero help? | Rejected |
