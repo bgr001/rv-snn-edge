@@ -121,25 +121,20 @@ so 100 is already beyond the common budget.
 
 ## Stage 2 result
 
-Training length is the first promoted lever. Five completed seeds at 64 epochs
-average 0.9189 validation and 78.94 percent test, against 0.8788 and 75.50 at
-40 epochs. The paired validation gain is 3.36 points with an interval from 1.93
-to 4.79, which clears the pre-committed rule. The four incomplete seeds support
-the same direction, giving a nine-seed best-so-far mean of 0.9107. The cost is
-about 56 minutes per seed instead of 25, and peaks grow, so the selected model
-must pass the int16 gate. The detail is in `experiments/stage2_length.md`.
+Training length is the first promoted lever, and the nine-seed confirmation held.
+All nine seeds at 64 epochs average 0.9138 validation and 78.83 percent test,
+against 0.8788 and 75.50 at 40 epochs. Every seed improves on its own 40-epoch
+counterpart. The paired validation gain is 3.50 points with an interval from 2.24
+to 4.76, and the paired test gain is 3.33 points with an interval from 1.49 to
+5.16, so both are established. Eight seeds pass the int16 gate; seed 8 exceeds it
+but has the lowest validation and is never selected, and the selected seed 4
+peaks at 28,791. The detail is in `experiments/stage2_length.md`.
 
-The confirmation step is a full nine-seed rerun on nodes that do not kill the
-batch, or a second split. The next accuracy question is whether the 64-epoch
-budget also benefits from a light schedule, now that there is headroom to
-regularize rather than underfit.
-
-A five-checkpoint ensemble of the surviving 64-epoch models is also recorded.
-Count summing reaches 79.92 percent and a majority vote reaches 81.82, the
-highest test number so far. Both rules were compared on the test set, so the
-majority figure is an observation, not a promoted result; the rule must be
-fixed on validation and repeated with nine checkpoints. The detail is in
-`experiments/stage2_ensemble.md`.
+The cost is about 56 minutes per seed instead of 25. The next accuracy question
+is whether the 64-epoch budget also benefits from a light schedule or a smaller
+amount of regularization, now that there is room to regularize rather than
+underfit, and whether the checkpoint ensemble can be given a rule that is chosen
+on validation rather than on test.
 
 ## Stage 3, convolutional front end
 

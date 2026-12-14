@@ -4,32 +4,34 @@ The arm doubles training from 40 to 64 epochs. Everything else is the reference 
 
 ## Execution
 
-Slurm array 163591 ran all nine seeds. Eight of them were killed by the scheduler with signal 9 at the same second, 56:47, with no reason recorded; only seed 0 completed. Five checkpoints survived and were replayed in eval-only mode to recover their test numbers. Seeds 1, 3, 5 and 7 died before saving, so they have a best validation from the log but no test result. The replays had to run one at a time because concurrent jobs were being killed at about sixty seconds.
+The first array, 163591, was killed by the scheduler at 56:47; eight of nine seeds died with signal 9 and only seed 0 saved a checkpoint. Five surviving checkpoints were replayed for their test numbers, and the four lost seeds were retrained on idle nodes as 164013 with a two-hour limit. All nine seeds are now complete. Several batches were killed at about sixty seconds when run concurrently, so confirmation runs use fewer concurrent jobs.
 
-## Completed seeds
+## Result
 
 | Seed | Best validation | Test | Peak | int16 gate |
 |---:|---:|---:|---:|---|
 | 0 | 0.9371 | 78.03% | 27,724 | PASS |
+| 1 | 0.9371 | 80.68% | 30,440 | PASS |
 | 2 | 0.9161 | 81.06% | 22,973 | PASS |
+| 3 | 0.8671 | 76.89% | 28,670 | PASS |
 | 4 | 0.9441 | 78.41% | 28,791 | PASS |
+| 5 | 0.9231 | 80.68% | 23,797 | PASS |
 | 6 | 0.9091 | 78.41% | 21,171 | PASS |
+| 7 | 0.9021 | 76.52% | 31,358 | PASS |
 | 8 | 0.8881 | 78.79% | 41,553 | FAIL |
 
-The five completed seeds average 0.9189 best validation with standard deviation 0.0225, and 78.94 percent test with standard deviation 1.22.
-
-The four incomplete seeds had reached 0.9371, 0.8671, 0.8951 and 0.9021 at epoch 61 or 62. Including those best-so-far values, the nine-seed validation mean is 0.9107.
+The nine seeds average 0.9138 best validation with standard deviation 0.0252, and 78.83 percent test with standard deviation 1.65.
 
 ## Comparison
 
-Against the same-seed 40-epoch reference, the paired validation gain is 3.36 points with a 95 percent interval from 1.93 to 4.79. The interval excludes zero and the gain clears the pre-committed 1.5-point rule, so this is the first arm promoted on validation.
+Against the same nine seeds at 40 epochs, the paired validation gain is 3.50 points with a 95 percent interval from 2.24 to 4.76. All nine seeds improve on their own 40-epoch counterpart. The paired test gain is 3.33 points with an interval from 1.49 to 5.16, which excludes zero now that the full set is present.
 
-The paired test gain is 3.11 points with an interval from -0.64 to 6.86. The interval includes zero because one seed fell slightly, so the test improvement is consistent with the validation gain but not established by five seeds alone.
+The arm is promoted. It clears the pre-committed 1.5-point rule on validation and the test gain is also established, unlike the five-seed version where one seed pulled the interval across zero.
 
-Seed 8 exceeds the int16 limit at 41,553, but it also has the lowest validation, so the escalation rule never selects it. Every other seed passes the int16 gate with zero clamps. Under 32-bit voltage all seeds pass.
+## Gate and selection
 
-## Reading
+Eight seeds pass the int16 gate with zero clamps. Seed 8 exceeds the limit at 41,553, but it has the lowest validation, so the escalation rule never selects it. The highest-validation seed, seed 4 at 0.9441, peaks at 28,791 and passes int16 comfortably. Under 32-bit voltage every seed passes.
 
-Training length is a real lever. Doubling the epochs adds more than three validation points and about three test points, which is larger than any architecture change we screened. The cost is roughly 56 minutes per seed instead of 25, and the peak voltage grows, so the selected model should be checked against the int16 gate before deployment.
+## Cost
 
-The result is promoted provisionally. Four seeds are missing their test numbers, and the scheduler killed the batch for reasons outside the model, so the clean confirmation is a full nine-seed rerun or a second batch on different nodes. Until then, the five completed seeds carry the claim and the four partial validations support it.
+A 64-epoch seed takes about 56 minutes instead of 25 on the same nodes. The extra time buys roughly three and a half validation points and three and a third test points, which is larger than any architecture change screened so far.
