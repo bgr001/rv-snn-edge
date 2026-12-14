@@ -134,6 +134,13 @@ batch, or a second split. The next accuracy question is whether the 64-epoch
 budget also benefits from a light schedule, now that there is headroom to
 regularize rather than underfit.
 
+A five-checkpoint ensemble of the surviving 64-epoch models is also recorded.
+Count summing reaches 79.92 percent and a majority vote reaches 81.82, the
+highest test number so far. Both rules were compared on the test set, so the
+majority figure is an observation, not a promoted result; the rule must be
+fixed on validation and repeated with nine checkpoints. The detail is in
+`experiments/stage2_ensemble.md`.
+
 ## Stage 3, convolutional front end
 
 Two convolutional layers with max pooling, 80 to 120 epochs and the
