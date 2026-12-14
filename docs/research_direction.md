@@ -18,17 +18,105 @@ The community vocabulary confirms the vacancy. The UZH resource hub has zero REA
 
 The published energy numbers are mostly not system measurements. A 2026 energy taxonomy shows the SNN advantage over an equivalent quantized DNN only below roughly 5.7 percent spike rate and beyond about five timesteps, and notes that state, temporal, leakage and clock terms are routinely omitted. A 2026 edge review says full-pipeline size, weight and power is rarely reported. Quantized SNNs drift in activity by two to three and a half times at under one point of accuracy difference, but that has been shown only in float simulation on static images. Always-on interaction is evaluated as segmented classification, while deployment work treats false activations per hour as the decisive metric. Helios states that false positives under ego-motion are the requirement and that prior work ignores it.
 
+## Shortlist and recommendation
+
+The exhaustive read produced five defensible candidates. They are ranked by how
+much they use the project's actual assets rather than by how attractive they
+sound.
+
+The first is an energy-per-accepted-interaction study for always-on interaction.
+It is the only one with a direct user need and no published number: vendors do not
+publish worst-case latency, whole-chain power or false activations per hour on
+unscripted activity. It needs a camera, a power probe and our integer runtime, and
+it can fail informatively if false activations dominate.
+
+The second is activity drift of quantized SNNs on real event streams, measured in
+joules. The float literature already shows two to three and a half times firing
+divergence at under one point of accuracy difference, but nobody has connected it
+to event streams or to energy. It is the natural second chapter and the only place
+where our overflow diagnostics belong.
+
+The third is an event representation study on an MCU: Histo3D and Diff3D against
+voxel grids and time surfaces at matched accuracy, measured in energy and latency.
+The vendor supplies those formats as primitives, so the question is which
+representation is cheapest on a constrained integer pipeline. It is cheap, it can
+produce a design rule, and it risks being an ablation unless the boundary matters.
+
+The fourth is a sensor-side suppression or rate-limiting primitive with a hard
+latency bound. This is the highest-novelty option and the one that turns a
+measurement into a design. RPG has shown that suppression and learned re-tokenising
+cut event rates without losing accuracy; nobody has put that filter in line with a
+sensor as a bounded-latency integer block. It needs sensor access and an RTL
+implementation, and it risks being judged against a GPU baseline.
+
+The fifth is the event-driven-versus-clocked boundary itself: at which event rate
+and decay does exact timestep skipping stop paying in energy and accuracy. This is
+the one thing our project has that the sources do not discuss, and it is a real
+differentiator only if the boundary is surprising.
+
+The recommended thesis is the first two, with the third or fourth as an optional
+primitive if a knee appears. The fifth is a cheap auxiliary experiment that should
+run regardless.
+
 ## Recommended direction
 
-The project should become a measurement and design-rule thesis about the energy of always-on event-driven interaction, with the hardware as the instrument rather than the contribution.
+The project should become a measurement and design-rule thesis about the energy of
+always-on event-driven interaction, with the hardware as the instrument rather
+than the contribution.
 
-The headline quantity is energy per accepted interaction. It counts true activations and false activations, each multiplied by the measured cost of running the full network, plus standby. The comparison is an integer spiking model against an equivalent quantized dense model on the same board, at matched accuracy and across a sweep of decision thresholds, with the energy boundary drawn explicitly to include the sensor interface and the wake logic.
+The headline quantity is energy per accepted interaction: true and false
+activations multiplied by the measured cost of running the full network, plus
+standby. The comparison is an integer spiking model against an equivalent
+quantized dense model on the same board, at matched accuracy and across a sweep
+of decision thresholds, with the energy boundary drawn explicitly to include the
+sensor interface and the wake logic.
 
-The second chapter measures activity drift under quantization on real event streams. It sweeps bit width and clipping range, and reports accuracy with confidence intervals, spikes per inference, firing-distribution distance from a full-precision baseline, measured energy per inference, and saturation counts. This is where the old overflow intuition survives as a diagnostic.
+The second chapter measures activity drift under quantization on real event
+streams: bit width and clipping sweeps, accuracy with confidence intervals,
+spikes per inference, firing-distribution distance, measured energy per
+inference and saturation counts.
 
-A third chapter, optional and only if the first two produce a knee, adds one hardware primitive justified by the measurement: a sensor-governed rate limiter or an integer streaming suppression filter with a hard latency bound, evaluated on the always-on budget. This is the highest-novelty option and the one that turns a measurement into a design.
+A third chapter, optional and only if the first two produce a knee, adds one
+hardware primitive justified by the measurement: a sensor-governed rate limiter
+or an integer streaming suppression filter with a hard latency bound, evaluated
+on the always-on budget.
 
-The design rule to aim for is a sentence of the form: below a stated spike rate and false-activation rate, an integer spiking model saves a stated fraction of energy per accepted interaction; above it, a quantized dense model wins, and the sensor-side suppression budget must be at most a stated value to keep the advantage. If the measurements do not support such a rule, the negative result still constrains a claim the field makes loosely.
+The design rule to aim for is a sentence of the form: below a stated spike rate
+and false-activation rate, an integer spiking model saves a stated fraction of
+energy per accepted interaction; above it, a quantized dense model wins, and the
+sensor-side suppression budget must be at most a stated value to keep the
+advantage. If the measurements do not support such a rule, the negative result
+still constrains a claim the field makes loosely.
+
+## What the sources actually supply
+
+The UZH hub inventory is exhaustive: 1,416 bullet entries across 19 categories
+and 121 headings, with 214 dated 2024 to 2026. It has no benchmarks and
+competitions category, no gesture or human-action dataset section, and no entries
+for RISC-V, quantized inference, or energy and latency measurement. That is the
+clearest vacancy signal in the scan, and it also explains why the vacancy exists.
+
+Gallego's survey supplies 54 numbered open questions with page references, not a
+vague sense of future work. The Chakravarthi survey has no open-problems section
+at all and functions as a catalogue of innovations and datasets, with zero
+mentions of quantization or RISC-V and named MCU-tier platforms. The AECV
+programme and RPG projects show that dedicated spiking work is dormant since
+2023, and that ETHEREAL is an event-GNN accelerator, not an SNN.
+
+iniVation's "perfect reconstruction" claim is narrower than it sounds. The
+published phrase is "Lossless image reconstruction using adaptive multi-bit
+events", and the clarification is that all events are encoded losslessly except
+the single-bit events. It is a vendor claim about lossless encoding of sampled
+values, not a proof that the scene is reconstructed without information loss, and
+the bandwidth arithmetic does not support a naive interpretation. It is not a
+lever for this project.
+
+Sony's application taxonomy and Prophesee's ecosystem supply integration hooks
+rather than research problems: rate control, spatio-temporal contrast and
+anti-flicker filters, Histo3D and Diff3D frame formats, and low-power parts.
+EventDrive is a 471,543-sample, 17-task GPU benchmark with a Qwen2.5-VL backbone
+and a research-only warning, so it is an offline evaluation resource, not a
+deployable method.
 
 ## The first experiment
 
