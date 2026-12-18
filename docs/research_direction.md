@@ -50,7 +50,7 @@ sensor as a bounded-latency integer block. It needs sensor access and an RTL
 implementation, and it risks being judged against a GPU baseline.
 
 The fifth is the event-driven-versus-clocked boundary itself: at which event rate
-and decay does exact timestep skipping stop paying in energy and accuracy. This is
+and decay does table-based timestep skipping stop paying in energy and accuracy. This is
 the one thing our project has that the sources do not discuss, and it is a real
 differentiator only if the boundary is surprising.
 
